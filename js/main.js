@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 
-const { SITIOS, ZONAS, ESCENARIOS, MISIONES, MARU, AVISOS } = Isla.datos;
+const { SITIOS, ZONAS, ESCENARIOS, MISIONES, MARU, AVISOS, MENU } = Isla.datos;
 const P = Isla.paneles;
 const { creaControles } = Isla.controles;
 
@@ -20,7 +20,8 @@ function leeProgreso() {
 function guardaProgreso() { try { localStorage.setItem(CLAVE, JSON.stringify({ hechas: [...estado.hechas] })); } catch { /* sin almacenamiento */ } }
 
 const estado = { noche: false, cerca: null, zona: null, hechas: new Set(leeProgreso()), dia: 0, escenario: null };
-let mundo = null, arrancando = false, foto = 0, antes = 0;
+let mundo = null, arrancando = false, sinWebGL = false, primeraVez = true, foto = 0, antes = 0;
+const en3d = () => !!mundo && document.body.dataset.pantalla === 'mundo';
 
 // ---- logotipo letra a letra ----
 const LOGO = 'isla sonora', TONOS = ['naranja', 'amarillo', 'rosa', 'verde', '', 'amarillo', 'rojo', 'verde', 'naranja', 'rosa', 'amarillo'];
@@ -31,17 +32,19 @@ $('iconos').innerHTML = [['mapa', '◎', 'Mapa', 'cesped'], ['horarios', '♪', 
   .map(([id, g, n, c]) => `<button type="button" class="icono" data-hacer="panel" data-valor="${id}" style="--c:var(--${c})"><span aria-hidden="true">${g}</span><b>${n}</b></button>`).join('');
 
 const controles = creaControles($('mundo'), $('mandos'));
+$('ayuda').textContent = MENU.teclado;
 
 // ---- pintar la interfaz ----
 function pinta() {
   $('reloj').textContent = `Día 1 · Viernes · ${estado.noche ? '23:40' : '18:10'}`;
-  $('noche').textContent = estado.noche ? '☀ Amanecer (N)' : '☾ Anochecer (N)';
+  $('noche').textContent = `${estado.noche ? MENU.amanecer : MENU.anochecer} (N)`;
   const s = SITIOS[estado.cerca], zona = estado.zona ?? ESCENARIOS[estado.cerca]?.zona;   // en la puerta de un escenario ya cuenta su zona
   $('zona').textContent = zona ? `Estás en la zona ${ZONAS[zona]}` : `Zona común · ${s?.nombre ?? 'Plaza'}`;
   $('zona').className = `chip chip--zona tono-${zona ?? 'arena'}`;
   $('aviso').hidden = !s;
   if (s) { $('aviso').className = `aviso-e tono-${s.tono}`; $('aviso').innerHTML = `Pulsa <kbd>E</kbd> · ${s.accion}`; }
   const n = MISIONES.filter((m) => m.hecha(estado.hechas)).length;
+  $('ver-misiones').textContent = `Misiones ${n}/4`;
   $('misiones').innerHTML = `<h2>Misiones · ${n}/4</h2><ul class="mano">${MISIONES.map((m) => `<li ${m.hecha(estado.hechas) ? 'data-hecha' : ''}>${m.texto(estado.hechas)}</li>`).join('')}</ul>`;
 }
 let relojToast;
@@ -54,18 +57,29 @@ function marca(id) {
 
 // ---- paneles ----
 function abre(cual, extra = {}) {
-  controles.suelta();
+  controles.suelta(); muestraMisiones(false); $('menu').close();
   if (cual === 'maru') { $('panel').close(); $('dialogo').innerHTML = P.dialogoMaru(); if (!$('dialogo').open) $('dialogo').showModal(); return; }
   $('dialogo').close();
-  $('panel').innerHTML = P[cual]({ dia: estado.dia, escenario: estado.escenario, tengo: estado.hechas.has('entrada'), con3d: !!mundo, ...extra });
+  $('panel').innerHTML = P[cual]({ dia: estado.dia, escenario: estado.escenario, tengo: estado.hechas.has('entrada'), con3d: en3d(), ...extra });
   $('panel').dataset.cual = cual;
   if (!$('panel').open) $('panel').showModal();
 }
-function cierra() { $('panel').close(); $('dialogo').close(); }
-['panel', 'dialogo'].forEach((d) => {
-  $(d).addEventListener('close', () => { if (mundo) $('mundo').focus(); });
-  $(d).addEventListener('click', (e) => { if (e.target === $(d)) cierra(); });   // clic en el fondo
-});
+function cierra() { $('panel').close(); $('dialogo').close(); $('menu').close(); }
+['panel', 'dialogo', 'menu'].forEach((d) => $(d).addEventListener('click', (e) => { if (e.target === $(d)) cierra(); }));   // clic en el fondo
+// Al cerrar un panel se vuelve al mundo; al cerrar el menú, el navegador devuelve el foco al botón ☰.
+['panel', 'dialogo'].forEach((d) => $(d).addEventListener('close', () => { if (en3d()) $('mundo').focus(); }));
+
+// ---- móvil: píldora de misiones y menú ☰ ----
+// En pantallas pequeñas la tarjeta de misiones no cabe fija: se despliega al tocar la píldora.
+function muestraMisiones(si) { $('misiones').classList.toggle('abierta', si); $('ver-misiones').setAttribute('aria-expanded', si); }
+$('ver-misiones').addEventListener('click', () => muestraMisiones(!$('misiones').classList.contains('abierta')));
+$('mundo').addEventListener('pointerdown', () => muestraMisiones(false));
+function abreMenu() {
+  controles.suelta(); muestraMisiones(false);
+  $('menu').innerHTML = P.menu({ noche: estado.noche, en3d: en3d(), puede3d: !sinWebGL });
+  if (!$('menu').open) $('menu').showModal();
+}
+$('abre-menu').addEventListener('click', abreMenu);
 function visita(id) {
   if (id === 'tq') return abre('maru');
   if (id === 'info') return abre('libreta');
@@ -73,7 +87,7 @@ function visita(id) {
   if (['main', 's2', 's3'].includes(id)) { estado.escenario = id; estado.dia = 0; return abre('horarios'); }
   abre('sitio', { id });
 }
-const cambiaNoche = () => { estado.noche = !estado.noche; mundo?.ponNoche(estado.noche); document.body.dataset.noche = estado.noche; pinta(); avisa(estado.noche ? 'Se hace de noche en la isla' : 'Amanece en la isla'); };
+const cambiaNoche = () => { if (!en3d()) return; estado.noche = !estado.noche; mundo.ponNoche(estado.noche); document.body.dataset.noche = estado.noche; pinta(); avisa(estado.noche ? 'Se hace de noche en la isla' : 'Amanece en la isla'); };
 
 const HACER = {
   cerrar: cierra,
@@ -81,7 +95,10 @@ const HACER = {
   dia: (v) => { estado.dia = +v; abre('horarios'); $('panel').querySelector(`[data-hacer="dia"][data-valor="${v}"]`).focus(); },
   comprar: () => { cierra(); marca('entrada'); },
   camino: () => { cierra(); avisa(MARU.camino); },
-  ir: (v) => { cierra(); if (mundo) mundo.irA(v); else visita(v); },
+  ir: (v) => { cierra(); if (en3d()) mundo.irA(v); else visita(v); },
+  noche: () => { cierra(); cambiaNoche(); },
+  sin3d: () => aSin3d(),
+  con3d: () => { cierra(); monta(); },
   actuar: () => { if (estado.cerca) visita(estado.cerca); }
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-hacer]'); if (b) HACER[b.dataset.hacer](b.dataset.valor); });
@@ -90,9 +107,10 @@ $('noche').addEventListener('click', cambiaNoche);
 addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.body.dataset.pantalla === 'titulo') return;
   const k = e.key.toLowerCase(), abierto = document.querySelector('dialog[open]');
+  if (k === 'escape') muestraMisiones(false);
   if (k === 'e') { e.preventDefault(); abierto ? cierra() : HACER.actuar(); }
   if (abierto) return;
-  if (k === 'n' && mundo) cambiaNoche();
+  if (k === 'n') cambiaNoche();
   if (k === 'm') abre('mapa');
 });
 
@@ -100,23 +118,32 @@ addEventListener('keydown', (e) => {
 const ARCHIVOS_3D = ['matematicas', 'paleta', 'constructor', 'rotulos', 'recinto', 'personajes', 'shaders', 'motor', 'Mundo'];
 const cargaScript = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.append(s); });
 function entra(modo) {
-  document.body.dataset.pantalla = modo; $('titulo').hidden = true; $('hud').hidden = false; pinta();
-  if (modo === 'mundo' && estado.hechas.size) avisa(AVISOS.vuelta(MISIONES.filter((m) => m.hecha(estado.hechas)).length));
+  const con3d = modo === 'mundo';
+  document.body.dataset.pantalla = modo; $('titulo').hidden = true; $('hud').hidden = false;
+  $('mundo').hidden = !con3d; $('poster').hidden = con3d;   // sin 3D se ve el póster de fondo
+  pinta();
+  if (con3d && primeraVez && estado.hechas.size) avisa(AVISOS.vuelta(MISIONES.filter((m) => m.hecha(estado.hechas)).length));
+  if (con3d) primeraVez = false;
 }
+// Pasar a la versión sin 3D desde el mundo: se para el bucle (no gasta batería) y el mundo queda en memoria para volver.
+function aSin3d() { cierra(); controles.suelta(); cancelAnimationFrame(foto); entra('sin3d'); abre('mapa'); }
 
-$('sin3d').addEventListener('click', () => { entra('sin3d'); abre('mapa'); });
-$('comenzar').addEventListener('click', async () => {
+async function monta() {
+  if (mundo) { entra('mundo'); mundo.tamano(innerWidth, innerHeight); $('mundo').focus(); arranca(); return; }
   if (arrancando) return; arrancando = true;
-  $('comenzar').textContent = 'Montando la isla…';
+  $('comenzar').textContent = AVISOS.montando;
+  if (document.body.dataset.pantalla === 'sin3d') avisa(AVISOS.montando);
   // El 3D solo se descarga aquí: hasta pulsar COMENZAR la página es una imagen.
   for (const f of ARCHIVOS_3D) await cargaScript(`js/mundo/${f}.js`);
   mundo = await Isla.Mundo.crear($('mundo'), { calma });
-  if (!mundo) { entra('sin3d'); avisa('Este navegador no puede mostrar el mundo 3D'); return; }
-  $('mundo').hidden = false; $('poster').hidden = true; entra('mundo'); $('mundo').focus();
-  const ajusta = () => mundo.tamano(innerWidth, innerHeight); ajusta(); addEventListener('resize', ajusta);
+  if (!mundo) { sinWebGL = true; entra('sin3d'); avisa(AVISOS.sinWebGL); return; }
+  entra('mundo'); $('mundo').focus();
+  addEventListener('resize', () => mundo.tamano(innerWidth, innerHeight)); mundo.tamano(innerWidth, innerHeight);
   Isla.mundo = mundo;   // para probar cosas desde la consola del navegador
   arranca();
-});
+}
+$('sin3d').addEventListener('click', () => { entra('sin3d'); abre('mapa'); });
+$('comenzar').addEventListener('click', monta);
 function bucle(t) {
   foto = requestAnimationFrame(bucle);
   const dt = Math.min(0.05, (t - antes) / 1000); antes = t;
@@ -126,5 +153,5 @@ function bucle(t) {
   if (c !== estado.cerca || z !== estado.zona) { estado.cerca = c; estado.zona = z; pinta(); }
 }
 function arranca() { cancelAnimationFrame(foto); antes = performance.now(); foto = requestAnimationFrame(bucle); }
-document.addEventListener('visibilitychange', () => { if (!mundo) return; if (document.hidden) cancelAnimationFrame(foto); else arranca(); });
+document.addEventListener('visibilitychange', () => { if (!en3d()) return; if (document.hidden) cancelAnimationFrame(foto); else arranca(); });
 })();

@@ -16,7 +16,7 @@
 - Cámara: que no la tape el público ni los pilares.
 - Noche: el amarillo de Brisa se ve marrón; tiene que brillar tanto como Faro y Ola.
 - Vuelo de cámara al hablar con Maru, como en la pantalla 04.
-- Misiones en móvil (hoy no se ven): píldora «MISIONES 1/4» del diseño, y botón ☰ con «Anochecer», «Versión sin 3D» y la ayuda de controles.
+- ✓ Misiones en móvil: píldora «MISIONES 1/4» que despliega la tarjeta, y botón ☰ con «Anochecer», «Versión sin 3D» y la ayuda de controles. Sin 3D, el ☰ ofrece «Ver en 3D». En escritorio no cambia nada.
 - ✓ Guardar misiones y entrada en el navegador (`localStorage`). Al volver, aviso «Seguimos donde lo dejaste». Sin botón de borrar progreso, de momento.
 
 ## Fase 2 · Que se pueda jugar

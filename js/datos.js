@@ -56,8 +56,19 @@ const MISIONES = [
 
 // Avisos que salen en la píldora de abajo (toast).
 const AVISOS = {
-  vuelta: (n) => `Seguimos donde lo dejaste · Misiones ${n}/4`
+  vuelta: (n) => `Seguimos donde lo dejaste · Misiones ${n}/4`,
+  montando: 'Montando la isla…',
+  sinWebGL: 'Este navegador no puede mostrar el mundo 3D'
 };
 
-Isla.datos = { ESCENARIOS, ZONAS, DIAS, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MISIONES, AVISOS };
+// Menú ☰ del móvil y ayuda de controles.
+const MENU = {
+  titulo: 'Menú', anochecer: '☾ Anochecer', amanecer: '☀ Amanecer',
+  sin3d: 'Versión sin 3D', con3d: 'Ver en 3D',
+  ayudaTitulo: 'Cómo moverte',
+  tactil: [['▲', 'Andar'], ['◀ ▶', 'Girar'], ['↔', 'Arrastra la pantalla para mirar'], ['Salta', 'Saltar'], ['E', 'Hablar, entrar y ver horarios']],
+  teclado: 'W / ↑ andar · A D girar · Arrastra para mirar · Shift correr · Espacio saltar · E hablar · N día / noche'
+};
+
+Isla.datos = { ESCENARIOS, ZONAS, DIAS, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MISIONES, AVISOS, MENU };
 })();

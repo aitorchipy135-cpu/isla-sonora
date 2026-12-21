@@ -53,3 +53,20 @@ dialog::backdrop { background: rgb(58 30 160 / .5); }
   .boton--cerrar { width: 48px; padding: 0; } .libreta div { grid-template-columns: 1fr; }
   .opcion { width: 100%; } .mapa { flex-direction: column; } .panel__cabeza { gap: 10px; }
 }
+
+/* Menú ☰ del móvil: una tarjeta que cae bajo el botón, no un panel a pantalla completa. */
+.menu { width: min(360px, calc(100vw - 2 * var(--margen))); max-height: calc(100dvh - 2 * var(--margen)); margin: max(var(--margen), env(safe-area-inset-top)) var(--margen) auto auto; padding: 0; overflow: auto; background: var(--trama), var(--hueso); border: var(--linea-fuerte) solid var(--tinta); border-radius: 24px; box-shadow: var(--sombra-fuerte); }
+.menu__caja { padding: 16px 18px 20px; }
+.menu__cabeza { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.menu__cabeza h2 { font: 900 34px/1 var(--titular); letter-spacing: -.03em; text-transform: lowercase; }
+.menu__botones { display: flex; flex-direction: column; align-items: stretch; gap: 12px; margin-top: 16px; }
+.menu__botones .chip { min-height: 48px; font-size: 14px; }
+[data-noche="true"] .menu .chip--noche { --t1: var(--amarillo); --t2: var(--amarillo); }
+.menu__antetitulo { margin-top: 22px; padding-bottom: 6px; font-size: 12px; letter-spacing: .05em; color: var(--violeta); border-bottom: 4px solid var(--tinta); }
+.menu__ayuda > div { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+.menu__ayuda dt { flex: none; width: 62px; text-align: center; }
+.menu__ayuda kbd { display: inline-block; min-width: 40px; padding: 4px 8px; font: inherit; font-size: 12px; background: var(--tinta); color: var(--hueso); border-radius: 10px; }
+.menu__ayuda dd { margin: 0; font: 20px/1.05 var(--mano-f); }
+.menu__teclado { margin-top: 12px; font-size: 10px; line-height: 1.6; color: var(--violeta); }
+.menu .boton--cerrar { width: 48px; padding: 0; }
+.menu .pildora--boton:hover { background: var(--violeta); color: var(--hueso); }

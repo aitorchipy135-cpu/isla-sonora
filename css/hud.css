@@ -4,6 +4,11 @@
 .logo-mini { padding: 6px 18px; font: 900 26px/1.2 var(--titular); letter-spacing: -.03em; text-transform: lowercase; background: var(--trama), var(--naranja); border: var(--linea-fuerte) solid var(--tinta); border-radius: 999px; box-shadow: var(--sombra); }
 .reloj { padding: 8px 16px; font-size: 14px; background: var(--tinta); color: var(--amarillo); border-radius: 999px; }
 .chip--noche { --t1: var(--hueso); --t2: var(--hueso); } [data-noche="true"] .chip--noche { --t1: var(--amarillo); --t2: var(--amarillo); }
+.chip--misiones, .boton-menu { display: none; }   /* solo en móvil */
+.chip--misiones { min-height: 40px; padding: 6px 12px; font-size: 11px; box-shadow: none; }
+.chip--misiones[aria-expanded="true"] { --t1: var(--amarillo); --t2: var(--amarillo); }
+.boton-menu { flex: none; width: 48px; height: 48px; padding: 0; font: 900 24px/1 var(--titular); background: var(--trama), var(--amarillo); border: var(--linea) solid var(--tinta); border-radius: 50%; box-shadow: var(--sombra); }
+.boton-menu:active { translate: 2px 3px; box-shadow: 1px 1px 0 var(--tinta); }
 .chip--zona { position: absolute; left: var(--margen); top: calc(var(--margen) + 68px); }
 
 .iconos { position: absolute; right: var(--margen); top: var(--margen); display: flex; flex-direction: column; gap: 10px; }
@@ -27,11 +32,14 @@
 .mando { padding: 0; font-size: 22px; background: var(--trama), var(--hueso); border: var(--linea-fuerte) solid var(--tinta); border-radius: 18px; box-shadow: var(--sombra); touch-action: none; user-select: none; }
 .mando--arriba { grid-area: 1 / 2; } .mando--izq { grid-area: 2 / 1; } .mando--salta { grid-area: 2 / 2; font-size: 11px; background: var(--trama), var(--rosa); } .mando--der { grid-area: 2 / 3; } .mando--e { grid-area: 1 / 4 / 3 / 5; background: var(--trama), var(--amarillo); }
 
-[data-pantalla="sin3d"] :is(.mandos, .ayuda, .aviso-e, .chip--zona, .misiones, .reloj, .chip--noche) { display: none; }
+[data-pantalla="sin3d"] :is(.mandos, .ayuda, .aviso-e, .chip--zona, .misiones, .chip--misiones, .reloj, .chip--noche) { display: none !important; }
 
 @media (max-width: 1000px) { .reloj { display: none; } }
 @media (max-width: 760px), (max-height: 560px) {
-  .logo-mini { font-size: 20px; border-width: 4px; } .chip--noche { font-size: 11px; min-height: 40px; }
+  .logo-mini { font-size: 20px; border-width: 4px; }
+  /* Arriba: logo · MISIONES n/4 · ☰. Anochecer y la ayuda pasan al menú. */
+  .hud .chip--noche { display: none; } .chip--misiones { display: block; } .boton-menu { display: grid; place-items: center; }
+  .misiones.abierta { display: block; z-index: 2; left: auto; right: var(--margen); top: calc(var(--margen) + 60px); width: min(300px, calc(100vw - 2 * var(--margen))); }
   .iconos { flex-direction: row; justify-content: space-between; left: var(--margen); top: calc(var(--margen) + 58px); }
   .icono > span { width: 50px; height: 50px; font-size: 21px; border-width: 4px; } .icono b { font-size: 10px; padding: 1px 6px; }
   .chip--zona { top: calc(var(--margen) + 146px); font-size: 11px; }
@@ -41,4 +49,6 @@
   .mando--e { grid-area: 1 / 5 / 3 / 6; font-size: 32px; border-radius: 41px; align-self: center; height: 82px; }
   .toast { top: 210px; }
 }
-@media (max-height: 560px) and (min-width: 761px) { .iconos { left: auto; gap: 12px; top: var(--margen); } .chip--zona { top: calc(var(--margen) + 56px); } }
+/* En vertical la barra ocupa todo el ancho; en horizontal los iconos van a la derecha y la barra se queda a la izquierda. */
+@media (max-width: 760px) { .hud__arriba { right: var(--margen); gap: 8px; } .chip--misiones { margin-left: auto; } }
+@media (max-height: 560px) and (min-width: 761px) { .misiones.abierta { left: var(--margen); right: auto; } .iconos { left: auto; gap: 12px; top: var(--margen); } .chip--zona { top: calc(var(--margen) + 56px); } }

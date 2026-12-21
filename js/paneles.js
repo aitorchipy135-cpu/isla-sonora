@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 
-const { DIAS, ESCENARIOS, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA } = Isla.datos;
+const { DIAS, ESCENARIOS, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MENU } = Isla.datos;
 
 const marco = (antetitulo, titulo, cuerpo, pie = '') => `
   <header class="panel__cabeza">
@@ -45,5 +45,18 @@ const dialogoMaru = () => `
     <button type="button" class="opcion mano" data-hacer="cerrar">▶ Luego vuelvo</button>
   </div>`;
 
-Isla.paneles = { horarios, entradas, libreta, mapa, sitio, dialogoMaru };
+// Menú ☰ del móvil. Sin 3D solo ofrece volver al 3D (si el navegador puede).
+const menu = ({ noche, en3d, puede3d }) => `<div class="menu__caja">
+  <header class="menu__cabeza"><h2 id="menu-titulo">${MENU.titulo}</h2>
+    <button class="boton boton--cerrar" type="button" data-hacer="cerrar" aria-label="Cerrar">✕</button></header>
+  <div class="menu__botones">
+    ${en3d ? `<button type="button" class="chip chip--noche" data-hacer="noche">${noche ? MENU.amanecer : MENU.anochecer}</button>` : ''}
+    ${en3d || puede3d ? `<button type="button" class="pildora pildora--boton" data-hacer="${en3d ? 'sin3d' : 'con3d'}">${en3d ? MENU.sin3d : MENU.con3d}</button>` : ''}
+  </div>
+  ${en3d ? `<h3 class="menu__antetitulo">${MENU.ayudaTitulo}</h3>
+  <dl class="menu__ayuda">${MENU.tactil.map(([k, t]) => `<div><dt><kbd>${k}</kbd></dt><dd>${t}</dd></div>`).join('')}</dl>
+  <p class="menu__teclado">${MENU.teclado}</p>` : ''}
+</div>`;
+
+Isla.paneles = { horarios, entradas, libreta, mapa, sitio, dialogoMaru, menu };
 })();
