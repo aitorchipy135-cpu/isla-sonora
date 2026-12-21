@@ -14,7 +14,7 @@
 ## Fase 1 · Pulir la base
 - Fluidez: medir en un móvil y un portátil reales. Falta por comprobar; objetivo, 60 fps en escritorio y 30 en móvil.
 - Cámara: que no la tape el público ni los pilares.
-- Noche: el amarillo de Brisa se ve marrón; tiene que brillar tanto como Faro y Ola.
+- ✓ Noche: el amarillo de Brisa se veía marrón. Ahora los focos de cada escenario iluminan su zona con su color (alcance ajustado al planeta de 104 m) y Brisa brilla como Faro y Ola.
 - Vuelo de cámara al hablar con Maru, como en la pantalla 04.
 - ✓ Misiones en móvil: píldora «MISIONES 1/4» que despliega la tarjeta, y botón ☰ con «Anochecer», «Versión sin 3D» y la ayuda de controles. Sin 3D, el ☰ ofrece «Ver en 3D». En escritorio no cambia nada.
 - ✓ Guardar misiones y entrada en el navegador (`localStorage`). Al volver, aviso «Seguimos donde lo dejaste». Sin botón de borrar progreso, de momento.

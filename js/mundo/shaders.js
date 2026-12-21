@@ -53,9 +53,11 @@ void main() {
     col *= mix(1., mix(.68, 1., smoothstep(0., 1.8, alto)), 1. - smoothstep(.75, .95, dot(n, arriba)));
     if (b < .1 && mod(px.x - px.y, 7.) < 1.6) col *= .9;       // tramado en la banda oscura
     // (Sin brillo de borde: el reflejo en el canto es lo que daba aspecto de plastilina.)
-    for (int i = 0; i < 4; i++) {                              // focos de zona, también por escalones
+    // Focos de zona: de noche cada escenario baña su explanada con su color (también por escalones).
+    // Alcance de unos 20 m; la luz envuelve (media Lambert) para que llegue al suelo aunque el foco esté bajo.
+    for (int i = 0; i < 4; i++) {
       vec3 lv = uPLp[i] - vW; float ld = length(lv);
-      float li = max(dot(n, lv / ld), 0.) * 10. / (3. + ld * ld * .6);
+      float li = (dot(n, lv / ld) * .5 + .5) * 1.6 / (1. + ld * ld * .005);
       li = floor(min(li, 1.) * 3.) / 3.;
       col += base * uPLc[i] * li;
     }

@@ -46,7 +46,7 @@ Personas a escala real (≈ 1,75 m) con proporciones de anime, como en Messenger
 Decididos con el diseñador: el planeta pasa de 52 a 104 m de radio, las zonas se separan y el acabado se acerca a un videojuego (sombras proyectadas, chaflanes, más polígonos) manteniendo el contorno, las bandas, el tramado y el grano. Después, personas a escala real con proporciones de anime, contorno de 2,4 px y sin brillo de borde: el punto de realismo de Messenger.
 
 ## Día y noche (tecla N)
-De noche, cada zona brilla con su color y se orienta por tres resplandores.
+De noche, cada zona brilla con su color y se orienta por tres resplandores. Los focos de cada escenario bañan su explanada (unos 20 m) con su propio color: así el amarillo de Brisa sigue siendo amarillo, porque un amarillo oscurecido con luz violeta se vuelve marrón.
 
 ## Tono y accesibilidad
 De tú, frases cortas. Sin sonido por defecto. El 3D no arranca hasta COMENZAR y se pausa con la pestaña oculta. Teclado, ratón y táctil. Versión sin 3D. Texto siempre en tarjeta o píldora.
