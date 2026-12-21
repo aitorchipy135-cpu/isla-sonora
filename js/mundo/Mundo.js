@@ -37,6 +37,8 @@ class Mundo {
     this.noche = false; this.nocheK = 0;
     this.vuelo = entrada && !calma ? 0 : 1;   // 0→1: la cámara baja del planeta al personaje
     this.charla = false; this.charlaK = 0;    // 0→1: la cámara vuela al plano de la conversación con Maru
+    this.brazo = 1;                           // 1 = cámara a su distancia; menos = recogida porque detrás hay algo sólido
+    this.solidos = SOLID.map((s) => ({ c: up(s.a, s.b), rr: s.r * D2R + 0.7 / R }));   // 70 cm de margen
 
     this.#construye();
   }
@@ -125,13 +127,27 @@ class Mundo {
     const k = Math.min(1, dt * 3.2);
     this.camF = norm(add(mulS(this.camF, 1 - k), mulS(this.f, k)));
     this.camF = norm(sub(this.camF, mulS(this.p, dot(this.camF, this.p))));
+    // Brazo de cámara: se recoge deprisa (para no asomar dentro de una caseta) y se estira despacio (para no marear).
+    const libre = this.#brazoLibre();
+    this.brazo += (libre - this.brazo) * Math.min(1, dt * (libre < this.brazo ? 14 : 2.5));
+  }
+
+  // Qué parte del brazo está libre: recorre el suelo desde el personaje hacia atrás hasta topar con algo sólido.
+  #brazoLibre() {
+    const dist = this.aspecto < 0.8 ? 8.6 : 7.4, H = mulS(this.p, R);
+    for (let i = 1; i <= 16; i++) {
+      const q = norm(sub(H, mulS(this.camF, dist * i / 16)));
+      if (this.solidos.some((s) => Math.acos(Math.min(1, dot(q, s.c))) < s.rr)) return Math.max(0.22, (i - 1) / 16);
+    }
+    return 1;
   }
 
   #camara() {
     const retrato = this.aspecto < 0.8;
     const dist = retrato ? 8.6 : 7.4, alto = retrato ? 5.4 : 4.2;   // detrás y por encima de una persona de 1,75 m
-    let ojo = add(mulS(this.p, R + alto), mulS(this.camF, -dist));
-    let mira = add(mulS(this.p, R + 0.6), mulS(this.camF, 3.2)), arriba = this.p;   // mira algo por debajo de la cabeza: el personaje queda por encima del aviso «PULSA E»
+    // Con el brazo recogido, la cámara se acerca y sube: mira por encima de lo que hay detrás.
+    let ojo = add(mulS(this.p, R + alto + (1 - this.brazo) * 3), mulS(this.camF, -dist * this.brazo));
+    let mira = add(mulS(this.p, R + 0.6), mulS(this.camF, 3.2 * this.brazo)), arriba = this.p;   // mira algo por debajo de la cabeza: el personaje queda por encima del aviso «PULSA E»
     if (this.vuelo < 1) {
       const k = suave(this.vuelo), plano = retrato ? PORTADA.alto : PORTADA.ancho;
       ojo = mix3(plano.ojo, ojo, k); mira = mix3(plano.mira, mira, k); arriba = norm(mix3([0, 1, 0], arriba, k));
@@ -207,17 +223,18 @@ class Mundo {
     const x = mulS(cross(this.f, this.p), -1), H = basis(x, this.p, this.f, mulS(this.p, R + this.h));
     const ritmo = Math.min(1, Math.abs(this.vel) / 5), sw = Math.sin(this.paso * 2.2) * ritmo * 0.8, bote = Math.abs(Math.sin(this.paso * 2.2)) * 0.045 * ritmo;
     for (const l of [-1, 1]) {
-      pon(g.pierna, mul(H, mul(T(l * CUERPO.cadera[0], CUERPO.cadera[1] + bote, 0), RX(-l * sw))));
-      pon(g.brazo, mul(H, mul(T(l * CUERPO.hombro[0], CUERPO.hombro[1] + bote, 0), mul(RX(l * sw * 0.8), RZ(l * 0.1)))));
+      pon(g.pierna, mul(H, mul(T(l * CUERPO.cadera[0], CUERPO.cadera[1] + bote, 0), RX(-l * sw))), { heroe: true });
+      pon(g.brazo, mul(H, mul(T(l * CUERPO.hombro[0], CUERPO.hombro[1] + bote, 0), mul(RX(l * sw * 0.8), RZ(l * 0.1)))), { heroe: true });
     }
-    pon(g.heroe, mul(H, T(0, bote, 0)));
+    pon(g.heroe, mul(H, T(0, bote, 0)), { heroe: true });
 
     // 2. Sombras: el sol dibuja la lista en su mapa. De noche apenas se notan (la luna da poca luz).
     const luzVP = this.#luzVP(), hay = motor.sombras(luzVP, lista);
 
     // 3. Cielo y mundo desde la cámara
     motor.empieza(luz.arriba, luz.abajo, luz.estrellas);
-    motor.camara(vp, ojo, { ...luz.comunes, uLuzVP: luzVP, uSombraK: hay ? 1 - nk * 0.75 : 0, uR: R });
+    motor.camara(vp, ojo, { ...luz.comunes, uLuzVP: luzVP, uSombraK: hay ? 1 - nk * 0.75 : 0, uR: R,
+      uHeroe: mulS(this.p, R + this.h + 1), uCorte: suave(this.vuelo) });   // en la portada no se abre nada
     const pinta = (malla, M, op) => motor.dibuja(malla, M, { borde, ...op });
     for (const [malla, M, op] of lista) pinta(malla, M, op);
     pinta(g.caminos, I(), { linea: false });

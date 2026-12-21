@@ -25,6 +25,8 @@ Versión con imágenes: `diseno/pantallas/manual-de-estilo.jpg` (es la V1: la «
 ## Técnica 3D
 Luz en 3 bandas con el canto suavizado · sombras proyectadas por el sol, de borde suave, que tiñen a violeta · oscurecimiento donde los objetos tocan el suelo · contorno negro constante de 2,4 px (era 3,2: con personas a escala, el grueso las volvía muñecos) · tramado diagonal en lo más oscuro · grano de cartel · sin brillo de borde (daba aspecto de plástico) · aristas achaflanadas y curvas con más polígonos · planeta de 104 m de radio, con recorrido a pie (de la plaza al Faro, unos 5 s andando). Colores llamativos de la paleta. Nada de texturas fotográficas ni reflejos.
 
+Cámara: lo que tapa al personaje (público, árboles, farolas) se abre en puntos con la misma trama de 5 px de los carteles; ante algo sólido (casetas, escenarios) la cámara se acerca y sube para no meterse dentro.
+
 Motor propio en WebGL, sin librerías.
 
 ## Explanada

@@ -24,7 +24,19 @@ uniform vec3 uL, uSun, uAmb, uFog, uInk, uTint;
 uniform vec3 uOjo;
 uniform float uFogN, uFogF, uEmK, uAlpha, uRim, uDpr, uR, uSombraK, uTexel;
 uniform sampler2D uTex, uSombras; uniform vec3 uPLp[4]; uniform vec3 uPLc[4];
+uniform vec3 uHeroe; uniform float uCorte, uHeroeK;
 float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// Lo que queda entre la cámara y el personaje (público, árboles, farolas) se abre en puntos,
+// con la misma trama de 5 px que los carteles: se ve a través sin que desaparezca de golpe.
+bool tapa(vec2 px) {
+  if (uCorte <= 0. || uHeroeK > .5 || length(vW) - uR < .15) return false;   // ni el personaje ni el suelo
+  // Hasta 30 cm más allá de su pecho: también se abre quien esté pegado a él o lo atraviese.
+  vec3 d = uHeroe - uOjo; float L = length(d), t = dot(vW - uOjo, d) / (L * L), fin = 1. + .3 / L;
+  if (t <= 0. || t >= fin) return false;
+  float r = length(vW - uOjo - d * t);
+  float k = (1. - smoothstep(.8, 1.3, r)) * smoothstep(fin, fin - .5 / L, t) * uCorte;
+  return length(fract(px / 5.) - .5) * 1.414 < k * .96;
+}
 float profundidad(vec2 p) { return dot(texture2D(uSombras, p), vec4(1., 1. / 255., 1. / 65025., 1. / 16581375.)); }
 // 1 = le da el sol, 0 = a la sombra. Promedia 9 muestras: el borde de la sombra sale suave, como difuminado a lápiz.
 float sol(float d) {
@@ -37,6 +49,7 @@ float sol(float d) {
 void main() {
   vec2 px = gl_FragCoord.xy / uDpr;
   float g = (h(floor(px)) - .5) * .075;                       // grano de cartel
+  if (tapa(px)) discard;
   #ifdef CONTORNO
     gl_FragColor = vec4(uInk + g * .6, 1.);
   #else

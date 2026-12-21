@@ -130,15 +130,17 @@ class Motor {
     return true;
   }
 
-  dibuja(malla, M, { linea = true, alfa = 1, tinte = [1, 1, 1], borde = 1 } = {}) {
-    const gl = this.gl;
+  // heroe: el personaje nunca se abre en trama aunque algo lo tape (ver tapa() en shaders.js).
+  dibuja(malla, M, { linea = true, alfa = 1, tinte = [1, 1, 1], borde = 1, heroe = false } = {}) {
+    const gl = this.gl, h = heroe ? 1 : 0;
     this.#usaMalla(malla);
     gl.useProgram(this.relleno.p);
     this.#envia(this.relleno, 'uM', M); this.#envia(this.relleno, 'uAlpha', alfa); this.#envia(this.relleno, 'uTint', tinte); this.#envia(this.relleno, 'uRim', borde);
+    this.#envia(this.relleno, 'uHeroeK', h);
     gl.drawArrays(gl.TRIANGLES, 0, malla.n);
     if (!linea) return;
     // Contorno: la misma malla, inflada y vista por dentro, en color tinta.
-    gl.cullFace(gl.FRONT); gl.useProgram(this.contorno.p); this.#envia(this.contorno, 'uM', M);
+    gl.cullFace(gl.FRONT); gl.useProgram(this.contorno.p); this.#envia(this.contorno, 'uM', M); this.#envia(this.contorno, 'uHeroeK', h);
     gl.drawArrays(gl.TRIANGLES, 0, malla.n);
     gl.cullFace(gl.BACK);
   }

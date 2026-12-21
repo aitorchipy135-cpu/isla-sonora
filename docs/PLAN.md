@@ -13,7 +13,7 @@
 
 ## Fase 1 · Pulir la base
 - Fluidez: medir en un móvil y un portátil reales. Falta por comprobar; objetivo, 60 fps en escritorio y 30 en móvil.
-- Cámara: que no la tape el público ni los pilares.
+- ✓ Cámara: que no la tape el público ni los pilares. Lo que se interpone se abre en trama de puntos (el personaje nunca); ante casetas y escenarios, brazo de cámara que se recoge y sube.
 - ✓ Noche: el amarillo de Brisa se veía marrón. Ahora los focos de cada escenario iluminan su zona con su color (alcance ajustado al planeta de 104 m) y Brisa brilla como Faro y Ola.
 - ✓ Vuelo de cámara al hablar con Maru, como en las pantallas 04 y M4: plano por encima del hombro en 0,9 s (corte directo con movimiento reducido) y vuelta al cerrar.
 - ✓ Arreglado de paso: al arrancar en un equipo lento, el personaje podía salir volando (tiempo negativo en el primer fotograma).
