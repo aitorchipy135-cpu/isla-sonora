@@ -2,13 +2,24 @@
 (function () {
 'use strict';
 
-const { SITIOS, ZONAS, ESCENARIOS, MISIONES, MARU } = Isla.datos;
+const { SITIOS, ZONAS, ESCENARIOS, MISIONES, MARU, AVISOS } = Isla.datos;
 const P = Isla.paneles;
 const { creaControles } = Isla.controles;
 
 const $ = (id) => document.getElementById(id);
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const estado = { noche: false, cerca: null, zona: null, hechas: new Set(), dia: 0, escenario: null };
+
+// ---- progreso guardado en el navegador ----
+// Misiones y entrada viven en localStorage: siguen ahí al cerrar la pestaña, también abriendo index.html con doble clic.
+// Si el navegador no deja guardar (modo privado, permisos), se juega igual, solo que sin recordar.
+const CLAVE = 'isla-sonora:progreso';
+function leeProgreso() {
+  try { const g = JSON.parse(localStorage.getItem(CLAVE)); return Array.isArray(g?.hechas) ? g.hechas.filter((x) => typeof x === 'string') : []; }
+  catch { return []; }
+}
+function guardaProgreso() { try { localStorage.setItem(CLAVE, JSON.stringify({ hechas: [...estado.hechas] })); } catch { /* sin almacenamiento */ } }
+
+const estado = { noche: false, cerca: null, zona: null, hechas: new Set(leeProgreso()), dia: 0, escenario: null };
 let mundo = null, arrancando = false, foto = 0, antes = 0;
 
 // ---- logotipo letra a letra ----
@@ -37,7 +48,7 @@ let relojToast;
 function avisa(t) { const e = $('toast'); e.textContent = t; e.classList.add('visible'); clearTimeout(relojToast); relojToast = setTimeout(() => e.classList.remove('visible'), 2600); }
 function marca(id) {
   const cuenta = () => MISIONES.filter((m) => m.hecha(estado.hechas)).length, a = cuenta();
-  estado.hechas.add(id); const d = cuenta(); pinta();
+  estado.hechas.add(id); guardaProgreso(); const d = cuenta(); pinta();
   if (d > a) avisa(d === 4 ? '¡Misiones completas! Ya conoces la isla' : `Misión cumplida · ${d}/4`);
 }
 
@@ -88,7 +99,10 @@ addEventListener('keydown', (e) => {
 // ---- arranque ----
 const ARCHIVOS_3D = ['matematicas', 'paleta', 'constructor', 'rotulos', 'recinto', 'personajes', 'shaders', 'motor', 'Mundo'];
 const cargaScript = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.append(s); });
-function entra(modo) { document.body.dataset.pantalla = modo; $('titulo').hidden = true; $('hud').hidden = false; pinta(); }
+function entra(modo) {
+  document.body.dataset.pantalla = modo; $('titulo').hidden = true; $('hud').hidden = false; pinta();
+  if (modo === 'mundo' && estado.hechas.size) avisa(AVISOS.vuelta(MISIONES.filter((m) => m.hecha(estado.hechas)).length));
+}
 
 $('sin3d').addEventListener('click', () => { entra('sin3d'); abre('mapa'); });
 $('comenzar').addEventListener('click', async () => {

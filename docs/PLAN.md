@@ -10,8 +10,8 @@
 - Cámara: que no la tape el público ni los pilares.
 - Noche: el amarillo de Brisa se ve marrón; tiene que brillar tanto como Faro y Ola.
 - Vuelo de cámara al hablar con Maru, como en la pantalla 04.
-- Misiones en móvil (hoy no se ven): píldora «MISIONES 1/4» del diseño.
-- Guardar misiones y entrada en el navegador.
+- Misiones en móvil (hoy no se ven): píldora «MISIONES 1/4» del diseño, y botón ☰ con «Anochecer», «Versión sin 3D» y la ayuda de controles.
+- ✓ Guardar misiones y entrada en el navegador (`localStorage`). Al volver, aviso «Seguimos donde lo dejaste». Sin botón de borrar progreso, de momento.
 
 ## Fase 2 · Que se pueda jugar
 - Subir a la noria: la cámara acompaña a la cabina.
@@ -40,7 +40,7 @@ Se diseñan en Claude Design con el mismo manual y se aprovechan imágenes del m
 
 ## Decisiones pendientes (preguntar, no decidir)
 1. **«¡Hola, viajera!»**: el protagonista no tiene género. Propuesta: «¡Hola! ¿Qué te apetece?».
-2. **Mando móvil**: el manual dice cruceta y las pantallas M2 y M3 dibujan un joystick. La base usa cruceta.
+2. ~~**Mando móvil**~~ Decidido: se queda la cruceta, como dice el manual (las pantallas M2 y M3 dibujan un joystick).
 3. **Versión sin 3D**: ahora son los mismos paneles sobre la imagen de portada. ¿Merece una pantalla propia?
 4. **«Admit one»** en las entradas: ¿se queda en inglés?
 

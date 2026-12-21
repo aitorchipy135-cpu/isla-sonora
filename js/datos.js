@@ -54,5 +54,10 @@ const MISIONES = [
   { texto: () => 'Sube a la noria', hecha: (h) => h.has('wheel') }
 ];
 
-Isla.datos = { ESCENARIOS, ZONAS, DIAS, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MISIONES };
+// Avisos que salen en la píldora de abajo (toast).
+const AVISOS = {
+  vuelta: (n) => `Seguimos donde lo dejaste · Misiones ${n}/4`
+};
+
+Isla.datos = { ESCENARIOS, ZONAS, DIAS, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MISIONES, AVISOS };
 })();
