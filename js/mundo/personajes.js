@@ -2,45 +2,94 @@
 (function () {
 'use strict';
 
-const { R, D2R, gm, T, RY, RZ, mul, frame, up } = Isla.mate;
+const { R, D2R, gm, T, RX, RY, RZ, mul, frame, up } = Isla.mate;
+const E = (x, y, z) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];   // escala (para aplanar formas)
 const { Builder } = Isla.constructor;
-const { C } = Isla.paleta;
+const { C, PIEL, PELO } = Isla.paleta;
 const { SEC, SOLID, far, rnd, ARBOLES } = Isla.recinto;
 
 // Grupos de público que botan a la vez. Cada grupo es UNA malla: así 300 personas cuestan 8 dibujos y no 300.
 const GRUPOS = 8;
+
+// Medidas de una persona (≈ 1,75 m, cabeza de 0,4 m: proporciones de anime, no de muñeco).
+// El protagonista mueve piernas y brazos desde estos puntos: Mundo.js los usa para animarlo.
+const CUERPO = { cadera: [0.1, 0.88], hombro: [0.23, 1.36] };
+
+// Brazo colgando desde el hombro (el origen). arriba: brazo en alto, como en un concierto.
+function brazo(b, lado, ropa, piel, s, arriba) {
+  b.push(RZ(lado * (arriba ? 2.75 : 0.1)));
+  b.color(ropa).cyl(0.068, 0.06, 0.3, s, 0, -0.3, 0, false);       // manga
+  b.color(piel).cyl(0.05, 0.043, 0.27, s, 0, -0.56, 0, false)       // antebrazo
+    .sph(0.055, 0.068, 0.045, 0, -0.62, 0.005, 5);           // mano
+  return b.pop();
+}
+// Pierna colgando desde la cadera (el origen), con su zapato.
+function pierna(b, pantalon, zapatos, s) {
+  b.color(pantalon).cyl(0.072, 0.088, 0.8, s, 0, -0.84, 0, false);
+  return b.color(zapatos).box(0.13, 0.1, 0.27, 0, -0.9, 0.045);
+}
+function pelo(b, o, y, s) {
+  var p = o.pelo;
+  b.color(p).sph(0.195, 0.16, 0.205, 0, 1.71 + y, -0.015, s).sph(0.185, 0.17, 0.15, 0, 1.64 + y, -0.07, s);
+  if (o.peinado === 'largo') b.color(p).box(0.34, 0.4, 0.09, 0, 1.3 + y, -0.13);
+  if (o.peinado === 'mono') b.color(p).sph(0.09, 0.09, 0.09, 0, 1.86 + y, -0.1, s);
+  if (o.peinado === 'gorra') b.color(o.gorro).sph(0.205, 0.12, 0.21, 0, 1.75 + y, 0, s).box(0.22, 0.03, 0.17, 0, 1.75 + y, 0.2);
+  if (o.peinado === 'sombrero') b.color(o.gorro).cyl(0.31, 0.29, 0.04, s, 0, 1.76 + y, 0).cyl(0.2, 0.17, 0.15, s, 0, 1.78 + y, 0);
+  if (o.peinado === 'gorro') b.color(o.gorro).sph(0.21, 0.19, 0.215, 0, 1.75 + y, -0.01, s).cyl(0.212, 0.212, 0.08, s, 0, 1.68 + y, -0.01);
+}
+// Una persona, de pie o sentada, en el constructor b. o: piel, ropa, pantalon, zapatos, pelo, peinado, gorro, brazos ('abajo' | 'uno' | 'dos').
+// conPiernas / conBrazos: el protagonista los lleva aparte para poder moverlos.
+function persona(b, o, s, sentada, conPiernas, conBrazos) {
+  var y = sentada ? -0.66 : 0;
+  if (conPiernas !== false) {
+    if (sentada) [-1, 1].forEach(function (l) { b.push(mul(T(l * 0.1, 0.1, 0.02), RX(Math.PI / 2))).color(o.pantalon).cyl(0.088, 0.075, 0.7, s, 0, 0, 0).pop().color(o.zapatos).box(0.13, 0.22, 0.1, l * 0.1, 0, 0.76); });
+    else [-1, 1].forEach(function (l) { b.push(T(l * CUERPO.cadera[0], CUERPO.cadera[1], 0)); pierna(b, o.pantalon, o.zapatos, s); b.pop(); });
+  }
+  b.color(o.pantalon).push(mul(T(0, 0.8 + y, 0), E(1, 1, 0.72))).cyl(0.175, 0.17, 0.16, s, 0, 0, 0, false).pop();      // cadera
+  b.color(o.ropa).push(mul(T(0, 0.92 + y, 0), E(1, 1, 0.68))).cyl(0.168, 0.2, 0.46, s, 0, 0, 0, false).pop()           // torso
+    .sph(0.21, 0.08, 0.14, 0, 1.38 + y, 0, Math.max(5, s - 2));                                                                 // hombros
+  b.color(o.piel).cyl(0.055, 0.058, 0.12, s, 0, 1.4 + y, 0, false).sph(0.18, 0.205, 0.19, 0, 1.66 + y, 0.01, s + 1);   // cuello y cabeza
+  b.color(C.ink).sph(0.022, 0.036, 0.012, -0.066, 1.655 + y, 0.192, 3).sph(0.022, 0.036, 0.012, 0.066, 1.655 + y, 0.192, 3);   // ojos
+  pelo(b, o, y, s);
+  if (conBrazos !== false) [-1, 1].forEach(function (l, k) {
+    b.push(T(l * CUERPO.hombro[0], CUERPO.hombro[1] + y, 0));
+    brazo(b, l, o.ropa, o.piel, s, o.brazos === 'dos' || (o.brazos === 'uno' && k === 1));
+    b.pop();
+  });
+  return b;
+}
 
 function construyePersonajes() {
   var CL = Builder(); for (var i = 0; i < 16; i++) { var a = 18 + rnd() * 60, b = rnd() * 360; CL.push(frame(a, b, rnd() * 360, 24 + rnd() * 14)); var n = 3 + Math.floor(rnd() * 3); for (var k = 0; k < n; k++) CL.color(C.bone, 0.35).sph(3 + rnd() * 1.8, 2 + rnd() * 1.2, 2.6, (k - n / 2) * 3, rnd() * 1, rnd() * 1.5, 12); CL.pop(); }
   var clouds = CL;
   var SB = Builder(); SB.color(C.yellow, 1).sph(9, 9, 9, 0, 0, 0, 20); var sunM = SB;
   var MB = Builder(); MB.color(C.bone, 1).sph(6, 6, 6, 0, 0, 0, 18).color(C.lilac, 1).sph(1.4, 1.4, 1.4, 2, 2, 5, 8).sph(1, 1, 1, -2.5, -1, 5.2, 8); var moonM = MB;
-  // Una persona dibujada en el constructor b (de pie: cuerpo flotando sobre las piernas, que van aparte).
-  // seg: lados de las esferas. El protagonista usa más; el público, menos (se ve de lejos y son muchos).
-  function persona(b, body, head, hat, seg, sentada) {
-    var y = sentada ? -0.75 : 0;
-    b.color(body).sph(0.62, sentada ? 0.6 : 0.72, 0.55, 0, 1.45 + y, 0, seg);
-    b.color(head || C.skin).sph(0.62, 0.58, 0.6, 0, 2.55 + y, 0, seg);
-    if (hat) b.color(hat).sph(0.66, 0.36, 0.64, 0, 2.86 + y, -0.02, seg).sph(0.18, 0.18, 0.18, 0, 3.22 + y, -0.05, 6);
-    b.color(C.ink).sph(0.07, 0.11, 0.05, -0.2, 2.6 + y, 0.55, 4).sph(0.07, 0.11, 0.05, 0.2, 2.6 + y, 0.55, 4);
-    b.color(C.pink).sph(0.1, 0.06, 0.04, -0.34, 2.42 + y, 0.5, 4).sph(0.1, 0.06, 0.04, 0.34, 2.42 + y, 0.5, 4);
-    return b;
-  }
-  function personB(body, head, hat) { return persona(Builder(1), body, head, hat, 9); }
-  var legB = Builder(); legB.color(C.ink).cyl(0.17, 0.15, 0.85, 8, 0, -0.85, 0).sph(0.22, 0.14, 0.3, 0, -0.88, 0.08, 8); var legM = legB;
-  var armB = Builder(); armB.color(C.pink).cyl(0.14, 0.12, 0.75, 8, 0, -0.75, 0).color(C.skin).sph(0.17, 0.17, 0.17, 0, -0.8, 0, 8); var armM = armB;
-  var hero = persona(Builder(), C.pink, C.skin, C.violet, 14);
-  var ROPA = [[C.blue, C.yellow], [C.orange, C.pink], [C.green, C.violet], [C.violet, C.orange], [C.yellow, C.blue], [C.red, C.mint], [C.bone, C.ink], [C.mint, C.red]];
-  var PIEL = [C.skin, '#E8A57A', '#B9734A', '#7A4A2E'];
-  var crowdM = ROPA.map(function (c, i) { return personB(c[0], PIEL[i % 4], i % 3 === 2 ? null : c[1]); });
-  var tipo = function () { var i = Math.floor(rnd() * ROPA.length); return [ROPA[i][0], PIEL[Math.floor(rnd() * 4)], rnd() < 0.3 ? null : ROPA[i][1]]; };
+  // Protagonista: ropa rosa, gorro violeta, pantalón tinta (manual). Sin rasgos de género.
+  var HEROE = { piel: C.skin, ropa: C.pink, pantalon: C.ink, zapatos: C.bone, pelo: PELO[1], peinado: 'gorro', gorro: C.violet };
+  var hero = persona(Builder(), HEROE, 12, false, false, false);
+  var legM = pierna(Builder(), HEROE.pantalon, HEROE.zapatos, 12);
+  var armM = brazo(Builder(), 0, HEROE.ropa, HEROE.piel, 12, false);   // recto: Mundo.js lo abre a cada lado
+
+  // Público: ropa de la paleta, pantalones de calle y peinados variados. Mismo público en las tres zonas (manual).
+  var ROPA = [C.blue, C.orange, C.green, C.violet, C.yellow, C.red, C.bone, C.mint, C.pink];
+  var PANTALON = [C.ink, C.denim, C.denim, C.gray, C.bone];
+  var PEINADOS = ['corto', 'corto', 'largo', 'mono', 'gorra', 'sombrero'];
+  var elige = function (lista) { return lista[Math.floor(rnd() * lista.length)]; };
+  var tipo = function (brazosArriba) {
+    var r = rnd();
+    return { piel: elige(PIEL), ropa: elige(ROPA), pantalon: elige(PANTALON), zapatos: rnd() < 0.6 ? C.bone : C.ink, pelo: elige(PELO.slice(0, rnd() < 0.85 ? 5 : 7)),
+      peinado: elige(PEINADOS), gorro: elige(ROPA), brazos: brazosArriba ? (r < 0.22 ? 'uno' : r < 0.32 ? 'dos' : 'abajo') : 'abajo' };
+  };
+  var crowdM = []; for (var i = 0; i < 8; i++) crowdM.push(persona(Builder(1), tipo(false), 7));   // paseantes
   var maruB = Builder();
+  maruB.push(E(0.62, 0.62, 0.62));   // Maru mide 1,5 m: a escala con la gente
   maruB.color(C.orange).sph(1.25, 1.1, 1.15, 0, 1.15, 0, 18);
   maruB.color(C.yellow).sph(0.8, 0.6, 0.4, 0, 0.95, 0.85, 12);
   maruB.push(mul(T(-0.65, 2.1, 0), RZ(0.35))).color(C.orange).cyl(0.42, 0, 0.9, 8, 0, 0, 0).pop().push(mul(T(0.65, 2.1, 0), RZ(-0.35))).color(C.orange).cyl(0.42, 0, 0.9, 8, 0, 0, 0).pop();
   maruB.color(C.bone).sph(0.28, 0.32, 0.12, -0.38, 1.5, 1.02, 10).sph(0.28, 0.32, 0.12, 0.38, 1.5, 1.02, 10);
   maruB.color(C.ink).sph(0.13, 0.17, 0.06, -0.36, 1.48, 1.12, 8).sph(0.13, 0.17, 0.06, 0.36, 1.48, 1.12, 8);
   maruB.color(C.violet).box(1.2, 0.5, 0.5, 0, 2.15, 0.05).color(C.yellow).box(0.5, 0.3, 0.1, 0, 2.2, 0.3);
+  maruB.pop();
   var maru = maruB;
   var MARU = [11.5 - gm(2.6), -60];   // delante del mostrador de la taquilla
   // Público de pie delante de cada escenario, repartido en GRUPOS mallas que botan a destiempo.
@@ -49,9 +98,9 @@ function construyePersonajes() {
   function addCrowd(a0, a1, bc, bw, n, libre) {
     for (var i = 0, intentos = 0; i < n && intentos < n * 6; intentos++) {
       var a = a0 + rnd() * (a1 - a0), b = bc - bw + rnd() * bw * 2;
-      if (!far(a, b, libre, 0) || !far(a, b, gente, 0.9)) continue;
+      if (!far(a, b, libre, 0) || !far(a, b, gente, 0.72)) continue;
       gente.push({ a: a, b: b, r: 0 });
-      var c = tipo(); publico[i % GRUPOS].push(frame(a, b, 180 + (rnd() - 0.5) * 30, 0.3)); persona(publico[i % GRUPOS], c[0], c[1], c[2], 9); publico[i % GRUPOS].pop();
+      publico[i % GRUPOS].push(frame(a, b, 180 + (rnd() - 0.5) * 30, 0)); persona(publico[i % GRUPOS], tipo(true), 6); publico[i % GRUPOS].pop();
       i++;
     }
   }
@@ -68,9 +117,9 @@ function construyePersonajes() {
       SB2.push(frame(a, bb, rnd() * 360, 0)).color(MANTAS[(k + Math.floor(rnd() * 6)) % 6]).box(3.4, 0.08, 2.6, 0, 0, 0);
       var n = 2 + Math.floor(rnd() * 3);
       for (var j = 0; j < n; j++) {
-        var an = j / n * Math.PI * 2 + rnd(), c = tipo();
+        var an = j / n * Math.PI * 2 + rnd();
         SB2.push(mul(T(Math.cos(an) * 1.2, 0.05, Math.sin(an) * 0.9), RY(Math.atan2(-Math.cos(an), -Math.sin(an)))));   // mirando al centro de la manta
-        persona(SB2, c[0], c[1], c[2], 9, true); SB2.pop();
+        persona(SB2, tipo(false), 6, true); SB2.pop();
       }
       SB2.pop(); ARBOLES.push({ a: a, b: bb, r: gm(2.5) }); k++;
     }
@@ -82,9 +131,9 @@ function construyePersonajes() {
   var STAGES = [{ f: frame(21, 0, 0, 0), y: 11.2, xs: [-6, -2, 2, 6], cols: [C.pink, C.orange, C.pink, C.yellow] }, { f: frame(24, 120, 0, 0), y: 8, xs: [-3, 3], cols: [C.blue, C.mint] }, { f: frame(24, -120, 0, 0), y: 8, xs: [-3, 3], cols: [C.yellow, C.orange] }];
   var PLIGHTS = [[19, 0, 7, SEC[0].light], [21, 120, 5, SEC[1].light], [21, -120, 5, SEC[2].light], [6, 180, 5, [1, 0.82, 0.3]]];
   var beamB = Builder(); beamB.outline(false).color(C.bone, 1).cyl(0.3, 5, 55, 14, 0, 0, 0, false); var beamM = beamB;
-  var shB = Builder(); shB.outline(false).color(C.ink).cyl(0.9, 0.9, 0.05, 18, 0, 0, 0); var shadowM = shB;
+  var shB = Builder(); shB.outline(false).color(C.ink).cyl(0.42, 0.42, 0.05, 18, 0, 0, 0); var shadowM = shB;
   return { clouds, sunM, moonM, legM, armM, hero, crowdM, maru, MARU, publico, sentados, strollers, STAGES, PLIGHTS, beamM, shadowM };
 }
 
-Isla.personajes = { construyePersonajes, GRUPOS };
+Isla.personajes = { construyePersonajes, GRUPOS, CUERPO };
 })();

@@ -23,7 +23,7 @@ Versión con imágenes: `diseno/pantallas/manual-de-estilo.jpg` (es la V1: la «
 - Logotipo: «isla sonora» letra a letra con colores de la paleta, contorno de 6 px y sombra dura. En pequeño, píldora naranja.
 
 ## Técnica 3D
-Luz en 3 bandas con el canto suavizado · sombras proyectadas por el sol, de borde suave, que tiñen a violeta · oscurecimiento donde los objetos tocan el suelo · contorno negro constante de 3,2 px · tramado diagonal en lo más oscuro · grano de cartel · aristas achaflanadas y curvas con más polígonos · planeta de 104 m de radio, con recorrido a pie (de la plaza al Faro, unos 5 s andando). Colores llamativos de la paleta. Nada de texturas fotográficas ni reflejos.
+Luz en 3 bandas con el canto suavizado · sombras proyectadas por el sol, de borde suave, que tiñen a violeta · oscurecimiento donde los objetos tocan el suelo · contorno negro constante de 2,4 px (era 3,2: con personas a escala, el grueso las volvía muñecos) · tramado diagonal en lo más oscuro · grano de cartel · sin brillo de borde (daba aspecto de plástico) · aristas achaflanadas y curvas con más polígonos · planeta de 104 m de radio, con recorrido a pie (de la plaza al Faro, unos 5 s andando). Colores llamativos de la paleta. Nada de texturas fotográficas ni reflejos.
 
 Motor propio en WebGL, sin librerías.
 
@@ -37,10 +37,13 @@ Motor propio en WebGL, sin librerías.
 Botón principal hueso, contorno de 5 px, uno por pantalla · chip de zona arriba a la izquierda · aviso «PULSA E» · iconos de mapa, horarios, entradas y libreta · misiones en tarjeta girada con tachado rojo · horario por escenario · entrada troquelada · diálogo con pestaña del personaje · avisos y controles táctiles.
 
 ## Personajes
-Protagonista de cuerpo redondo rosa, gorro violeta y piernas tinta, sin rasgos de género. Maru, criatura naranja de la taquilla. Público variado, igual en las tres zonas.
+Personas a escala real (≈ 1,75 m) con proporciones de anime, como en Messenger: cabeza, pelo, cuello, torso, brazos con manos, piernas y zapatos. Ojos sencillos, sin más rasgos. Nada de cuerpos en bola (parecían plastilina).
+- Protagonista: camiseta rosa, gorro violeta y pantalón tinta, sin rasgos de género.
+- Maru: criatura naranja de la taquilla, de 1,5 m.
+- Público variado, igual en las tres zonas: ropa de la paleta, vaqueros o pantalón oscuro, peinados distintos (corto, largo, moño, gorra, sombrero) y algún brazo en alto.
 
 ## Cambios V1.1 (diciembre 2026)
-Decididos con el diseñador: el planeta pasa de 52 a 104 m de radio, las zonas se separan y el acabado se acerca a un videojuego (sombras proyectadas, chaflanes, más polígonos) manteniendo el contorno, las bandas, el tramado y el grano.
+Decididos con el diseñador: el planeta pasa de 52 a 104 m de radio, las zonas se separan y el acabado se acerca a un videojuego (sombras proyectadas, chaflanes, más polígonos) manteniendo el contorno, las bandas, el tramado y el grano. Después, personas a escala real con proporciones de anime, contorno de 2,4 px y sin brillo de borde: el punto de realismo de Messenger.
 
 ## Día y noche (tecla N)
 De noche, cada zona brilla con su color y se orienta por tres resplandores.

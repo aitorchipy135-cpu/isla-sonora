@@ -8,7 +8,8 @@
 ## Hecho (cambio visual, diciembre 2026)
 - Planeta el doble de grande (radio 104 m): zonas separadas, más recorrido, árboles, pinos y palmeras, y unas 230 personas más (de pie, sentadas y paseando).
 - Acabado tipo videojuego con estética de dibujo: sombras proyectadas, bandas suavizadas, contacto con el suelo, cajas achaflanadas y el doble de segmentos en las curvas. Pósters de portada regenerados.
-- Ojo para la fase 1: unos 840.000 vértices y un paso más de dibujo (sombras). Hay que medir la fluidez en un móvil real.
+- Personas a escala real (≈ 1,75 m) con proporciones de anime, como en Messenger; cámara más cerca; contorno de 2,4 px y sin brillo de borde.
+- Ojo para la fase 1: unos 960.000 vértices y un paso más de dibujo (sombras). Hay que medir la fluidez en un móvil real.
 
 ## Fase 1 · Pulir la base
 - Fluidez: medir en un móvil y un portátil reales. Falta por comprobar; objetivo, 60 fps en escritorio y 30 en móvil.

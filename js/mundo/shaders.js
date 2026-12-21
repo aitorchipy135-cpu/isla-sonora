@@ -52,8 +52,7 @@ void main() {
     float alto = length(vW) - uR;
     col *= mix(1., mix(.68, 1., smoothstep(0., 1.8, alto)), 1. - smoothstep(.75, .95, dot(n, arriba)));
     if (b < .1 && mod(px.x - px.y, 7.) < 1.6) col *= .9;       // tramado en la banda oscura
-    float r = 1. - max(dot(n, v), 0.);
-    if (r > .7 && d > -.3) col += uSun * .16 * uRim;
+    // (Sin brillo de borde: el reflejo en el canto es lo que daba aspecto de plastilina.)
     for (int i = 0; i < 4; i++) {                              // focos de zona, también por escalones
       vec3 lv = uPLp[i] - vW; float ld = length(lv);
       float li = max(dot(n, lv / ld), 0.) * 10. / (3. + ld * ld * .6);

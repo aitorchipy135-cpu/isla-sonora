@@ -6,9 +6,10 @@ const { R, D2R, I, T, RX, RY, RZ, mul, mulS, add, sub, dot, cross, norm, basis, 
 const { C, CIELO } = Isla.paleta;
 const { pintaRotulos } = Isla.rotulos;
 const { SEC, ZONES, SOLID, secAt, rnd, reiniciaAzar, WHEEL, HUB, construyeRecinto } = Isla.recinto;
-const { construyePersonajes, GRUPOS } = Isla.personajes;
+const { construyePersonajes, GRUPOS, CUERPO } = Isla.personajes;
 
-const PIXELES_CONTORNO = 3.2, FOV = 54, LIMITE = 60 * D2R;   // LIMITE: hasta dónde se anda (60° = ya en la arena de la playa)
+const PIXELES_CONTORNO = 2.4, FOV = 54,   // contorno más fino que en la V1 (3,2): con personas a escala real, el grueso las volvía muñecos
+      LIMITE = 60 * D2R;   // LIMITE: hasta dónde se anda (60° = ya en la arena de la playa)
 const K = R / 52;   // el planeta se diseñó con radio 52; lo que se mide desde fuera (portada, sol, luna) crece con él
 // Plano de portada. Es el mismo encuadre que img/poster*.jpg, para que al pulsar COMENZAR no haya salto.
 // La cámara se acerca algo menos de lo que crece el planeta (KP < K): así el recinto se ve grande en la portada.
@@ -102,15 +103,15 @@ class Mundo {
     this.vuelo = Math.min(1, this.vuelo + dt / 2.4);
     const g = giro * dt * 2.4 + arrastre;
     if (g) this.f = norm(add(mulS(this.f, Math.cos(g)), mulS(cross(this.p, this.f), -Math.sin(g))));
-    this.vel += (avance * (corre ? 13 : 7.5) - this.vel) * Math.min(1, dt * 8);
+    this.vel += (avance * (corre ? 9 : 5.5) - this.vel) * Math.min(1, dt * 8);   // m/s: trote y carrera (un poco más rápido que en la vida real)
     const th = this.vel * dt / R;
     if (Math.abs(th) > 1e-6) {
       const np = norm(add(mulS(this.p, Math.cos(th)), mulS(this.f, Math.sin(th))));
       this.f = norm(sub(mulS(this.f, Math.cos(th)), mulS(this.p, Math.sin(th))));
       this.p = np; this.#choca();
     }
-    this.paso += Math.abs(this.vel) * dt * 1.25;
-    if (salta && this.h === 0) this.vh = 9;
+    this.paso += Math.abs(this.vel) * dt * 1.7;   // zancadas de pierna corta
+    if (salta && this.h === 0) this.vh = 6.5;   // ≈ 80 cm de salto
     this.vh -= 26 * dt; this.h = Math.max(0, this.h + this.vh * dt); if (this.h === 0) this.vh = Math.max(0, this.vh);
     const k = Math.min(1, dt * 3.2);
     this.camF = norm(add(mulS(this.camF, 1 - k), mulS(this.f, k)));
@@ -119,9 +120,9 @@ class Mundo {
 
   #camara() {
     const retrato = this.aspecto < 0.8;
-    const dist = retrato ? 15 : 13, alto = retrato ? 12 : 10;
+    const dist = retrato ? 8.6 : 7.4, alto = retrato ? 5.4 : 4.2;   // detrás y por encima de una persona de 1,75 m
     let ojo = add(mulS(this.p, R + alto), mulS(this.camF, -dist));
-    let mira = add(mulS(this.p, R + 1.2), mulS(this.camF, 6)), arriba = this.p;
+    let mira = add(mulS(this.p, R + 0.6), mulS(this.camF, 3.2)), arriba = this.p;   // mira algo por debajo de la cabeza: el personaje queda por encima del aviso «PULSA E»
     if (this.vuelo < 1) {
       const k = suave(this.vuelo), plano = retrato ? PORTADA.alto : PORTADA.ancho;
       ojo = mix3(plano.ojo, ojo, k); mira = mix3(plano.mira, mira, k); arriba = norm(mix3([0, 1, 0], arriba, k));
@@ -168,17 +169,17 @@ class Mundo {
 
     // gente. Botar = alejarse del centro del planeta. Escalar la malla desde el centro sube a cada persona en su sitio:
     // con R = 104 y medio metro de bote, crecen un 0,5 %, que no se nota.
-    for (const q of this.publico) pon(q.malla, escala(1 + Math.max(0, Math.sin(t * q.sp + q.ph)) * 0.5 / R));
+    for (const q of this.publico) pon(q.malla, escala(1 + Math.max(0, Math.sin(t * q.sp + q.ph)) * 0.22 / R));
     pon(g.sentados, I());
     for (const q of this.paseantes) pon(q.malla, mul(frame(q.a, q.b + q.d * t * q.w, q.d > 0 ? -90 : 90, 0), T(0, 0.85 + Math.abs(Math.sin(t * 6 + q.ph)) * 0.15, 0)));
     pon(g.maru, mul(this.maruM, T(0, Math.abs(Math.sin(t * 2.2)) * 0.25, 0)));
 
     // protagonista
     const x = mulS(cross(this.f, this.p), -1), H = basis(x, this.p, this.f, mulS(this.p, R + this.h));
-    const ritmo = Math.min(1, Math.abs(this.vel) / 5), sw = Math.sin(this.paso * 2.2) * ritmo * 0.8, bote = Math.abs(Math.sin(this.paso * 2.2)) * 0.12 * ritmo;
+    const ritmo = Math.min(1, Math.abs(this.vel) / 5), sw = Math.sin(this.paso * 2.2) * ritmo * 0.8, bote = Math.abs(Math.sin(this.paso * 2.2)) * 0.045 * ritmo;
     for (const l of [-1, 1]) {
-      pon(g.pierna, mul(H, mul(T(l * 0.26, 1, 0), RX(-l * sw))));
-      pon(g.brazo, mul(H, mul(T(l * 0.66, 1.95 + bote, 0), mul(RX(l * sw * 0.8), RZ(l * 0.35)))));
+      pon(g.pierna, mul(H, mul(T(l * CUERPO.cadera[0], CUERPO.cadera[1] + bote, 0), RX(-l * sw))));
+      pon(g.brazo, mul(H, mul(T(l * CUERPO.hombro[0], CUERPO.hombro[1] + bote, 0), mul(RX(l * sw * 0.8), RZ(l * 0.1)))));
     }
     pon(g.heroe, mul(H, T(0, bote, 0)));
 
