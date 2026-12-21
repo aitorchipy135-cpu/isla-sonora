@@ -1,5 +1,12 @@
 # Plan
 
+## Dónde lo dejamos (21 de diciembre de 2026)
+- Trabajo en la rama `claude/youthful-bell-64r01o` (sin fusionar con `main`). Todo está subido.
+- Fase 1 hecha salvo medir la fluidez en equipos reales: abrir `index.html` con `?fps&fija` en un portátil y un móvil y apuntar los números abajo.
+- Siguiente: cerrar la fase 1 con esos números y empezar la fase 2.
+- Sin decidir (de la comparación con las pantallas aprobadas): «TOCA E» en móvil en vez de «PULSA E», entradas y mapa en móvil, paneles en móvil, detalles de textos y la pantalla de noche.
+- Los pósters se regeneran desde el navegador: el encuadre está en `PORTADA` (`js/mundo/Mundo.js`).
+
 ## Hecho (base)
 - Mundo 3D completo con motor propio, sin librerías: tres zonas, plaza, noria, carpa, faro, público, Maru, día y noche.
 - Movimiento con teclado, ratón y táctil; choques; vuelo de entrada; misiones.
