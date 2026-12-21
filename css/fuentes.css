@@ -1,0 +1,4 @@
+/* Tipografías del manual, guardadas en la carpeta fuentes/ (licencia libre OFL). */
+@font-face { font-family: 'Bungee'; font-weight: 400; font-display: swap; src: url('../fuentes/bungee-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rubik'; font-weight: 900; font-display: swap; src: url('../fuentes/rubik-latin-900-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Patrick Hand'; font-weight: 400; font-display: swap; src: url('../fuentes/patrick-hand-latin-400-normal.woff2') format('woff2'); }

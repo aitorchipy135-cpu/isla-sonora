@@ -1,0 +1,52 @@
+# Plan
+
+## Hecho (base)
+- Mundo 3D completo con motor propio, sin librerías: tres zonas, plaza, noria, carpa, faro, público, Maru, día y noche.
+- Movimiento con teclado, ratón y táctil; choques; vuelo de entrada; misiones.
+- Horarios, entradas, libreta, mapa y diálogo, en escritorio y móvil. Versión sin 3D.
+
+## Fase 1 · Pulir la base
+- Fluidez: medir en un móvil y un portátil reales. Falta por comprobar; objetivo, 60 fps en escritorio y 30 en móvil.
+- Cámara: que no la tape el público ni los pilares.
+- Noche: el amarillo de Brisa se ve marrón; tiene que brillar tanto como Faro y Ola.
+- Vuelo de cámara al hablar con Maru, como en la pantalla 04.
+- Misiones en móvil (hoy no se ven): píldora «MISIONES 1/4» del diseño.
+- Guardar misiones y entrada en el navegador.
+
+## Fase 2 · Que se pueda jugar
+- Subir a la noria: la cámara acompaña a la cabina.
+- Interior de la carpa secreta.
+- Pantallas de los escenarios animadas. Público que reacciona al pasar.
+- Música opcional por zona, apagada por defecto. Con la Web Audio API del navegador. Hace falta música con licencia.
+- Objetos que se pueden empujar, con una física sencilla escrita a mano.
+
+## Fase 3 · Artistas invitados
+- Artistas ficticios: nombre, ciudad, texto breve, imagen propia y canción de referencia.
+- Ficha de artista desde los horarios y desde cada escenario. Primero se diseña la pantalla; aún no existe.
+- La ficha lleva el color del escenario donde toca, nunca el de su género.
+
+## Fase 4 · Modelos y acabado
+- Enriquecer los modelos combinando más formas del constructor, conservando el acabado.
+- Probar en Chrome, Safari y Firefox. Revisar accesibilidad y peso.
+
+## Fase 5 · Soportes de comunicación
+Se diseñan en Claude Design con el mismo manual y se aprovechan imágenes del mundo 3D:
+- cartel general y uno por escenario, mupi, y lona o banderola;
+- pulsera, entrada impresa y acreditación;
+- plano de mano, señalética y piezas para redes.
+
+## Fase 6 · Publicar
+- El código está en GitHub y la web se publica en Vercel. No se compila: se sirven los archivos tal cual.
+
+## Decisiones pendientes (preguntar, no decidir)
+1. **«¡Hola, viajera!»**: el protagonista no tiene género. Propuesta: «¡Hola! ¿Qué te apetece?».
+2. **Mando móvil**: el manual dice cruceta y las pantallas M2 y M3 dibujan un joystick. La base usa cruceta.
+3. **Versión sin 3D**: ahora son los mismos paneles sobre la imagen de portada. ¿Merece una pantalla propia?
+4. **«Admit one»** en las entradas: ¿se queda en inglés?
+
+## Cambios respecto al lienzo
+Se corrigieron para cumplir el manual; el lienzo sigue como estaba:
+- Brisa sin verde. Taquilla, cúpula de info y camión de zumos en arena (eran amarillos, el color de Brisa).
+- Rótulos en Bungee. Textos de portada e iconos en píldora.
+- «Cartel» pasa a «Horarios». La carpa secreta no sale en el mapa.
+- Botón de noche con texto en tinta. Planeta más bajo en la portada para que el logotipo no lo tape.

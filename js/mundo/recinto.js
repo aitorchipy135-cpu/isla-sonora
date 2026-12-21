@@ -1,0 +1,254 @@
+// La explanada: todo lo que está quieto en el mundo.
+// Coordenadas sobre el planeta: a = grados desde la plaza, b = dirección (0 Faro, 120 Ola, -120 Brisa).
+(function () {
+'use strict';
+
+const { R, D2R, V, T, RX, RY, RZ, mul, mulS, dot, up, hex, frame } = Isla.mate;
+const { Builder } = Isla.constructor;
+const { uvFor } = Isla.rotulos;
+const { C } = Isla.paleta;
+
+let seed = 7;
+function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+function reiniciaAzar() { seed = 7; }
+
+const SEC = [
+  { id: 'faro', name: 'Escenario Faro', b: 0, c: C.pink, c2: C.orange, lab: 'ESCENARIO FARO', light: [1, 0.36, 0.64] },
+  { id: 'ola', name: 'Escenario Ola', b: 120, c: C.blue, c2: C.mint, lab: 'ESCENARIO OLA', light: [0.2, 0.5, 1] },
+  { id: 'brisa', name: 'Escenario Brisa', b: -120, c: C.yellow, c2: C.orange, lab: 'ESCENARIO BRISA', light: [1, 0.85, 0.25] }
+];
+function dB(b1, b2) { var d = ((b1 - b2) % 360 + 540) % 360 - 180; return Math.abs(d); }
+function mixH(h1, h2, k) { var a = hex(h1), b = hex(h2); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+const ZONES = [
+  { id: 'tq', name: 'Taquilla', act: 'Hablar con Maru', a: 9.5, b: -60, r: 5 },
+  { id: 'info', name: 'Punto de info', act: 'Abrir la libreta', a: 10, b: 60, r: 5 },
+  { id: 'main', name: 'Escenario Faro', act: 'Ver cartel', a: 15, b: 0, r: 7 },
+  { id: 's2', name: 'Escenario Ola', act: 'Ver horarios', a: 18.5, b: 120, r: 6.5 },
+  { id: 's3', name: 'Escenario Brisa', act: 'Ver horarios', a: 18.5, b: -120, r: 6.5 },
+  { id: 'food', name: 'Comida', act: 'Pedir algo', a: 11, b: 180, r: 5.5 },
+  { id: 'wheel', name: 'Mirador', act: 'Subir a la noria', a: 25, b: -60, r: 6 },
+  { id: 'sec', name: 'Carpa secreta', act: 'Asomarte', a: 36, b: 60, r: 5.5 },
+  { id: 'faro', name: 'El faro', act: 'Mirar el mar', a: 46, b: 22, r: 6 }
+];
+const SOLID = [
+  { a: 21, b: 0, r: 9.5 }, { a: 24, b: 120, r: 6.8 }, { a: 24, b: -120, r: 6.8 }, { a: 30, b: -60, r: 4 },
+  { a: 11.5, b: -60, r: 3.2 }, { a: 12, b: 60, r: 2.6 }, { a: 14.5, b: 171, r: 3 }, { a: 14.5, b: 189, r: 3 }, { a: 40, b: 60, r: 4.2 }
+];
+function far(a, b, list, m) { var p = up(a, b); for (var i = 0; i < list.length; i++) { var q = up(list[i].a, list[i].b); if (Math.acos(Math.min(1, dot(p, q))) / D2R < list[i].r + m) return false; } return true; }
+function secAt(a, b) { if (a < 10 || a > 56) return null; for (var i = 0; i < 3; i++) if (dB(b, SEC[i].b) < 42) return SEC[i]; return null; }
+
+// ground: plaza neutra, lonas de color por zona, césped artificial entre zonas, playa y mar
+function suelo(W) {
+  (function () {
+    var seg = 120, sv = 120;
+    var pt = function (i, j) {
+      var u = i / seg * Math.PI * 2, v = j / sv * Math.PI; var n = [Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u)];
+      var deg = v / D2R, bd = u / D2R, rr = R, c;
+      if (deg > 64) { rr = R - 0.9; c = hex((Math.sin(u * 18 + v * 40) > 0.6) ? C.sea2 : C.sea); }
+      else if (deg > 57) { c = hex(C.sand); rr = R - (deg - 57) / 7 * 0.6; }
+      else if (deg < 9.5) { c = hex(Math.floor(deg / 1.6) % 2 ? C.plaza : C.plaza2); }
+      else {
+        var s = null; for (var k = 0; k < 3; k++) if (dB(bd, SEC[k].b) < 41) s = SEC[k];
+        if (s) { var stripe = Math.floor(deg / 2.4) % 2; c = mixH(stripe ? s.c : s.c2, C.plaza, stripe ? 0.42 : 0.52); }
+        else c = hex(Math.sin(u * 30) * Math.sin(v * 50) > 0.3 ? C.grass2 : C.grass);
+      }
+      return { p: mulS(n, rr), n: n, c: c };
+    };
+    for (var i = 0; i < seg; i++) for (var j = 0; j < sv; j++) {
+      var q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)];
+      var tri = function (a, b, c) { [a, b, c].forEach(function (k) { W.color(k.c); W.vtx(k.p, k.n, k.n); }); };
+      if (j > 0) tri(q[0], q[1], q[2]);
+      if (j < sv - 1) tri(q[0], q[2], q[3]);
+    }
+  })();
+}
+
+// caminos que se tiñen del color de su zona
+function caminos(W) {
+  var G = Builder();
+  function disc(a, b, r, colr) { G.outline(false).color(colr).push(frame(a, b, 0, -0.25)).cyl(r, r, 0.32, 28, 0, 0, 0).pop(); }
+  SEC.forEach(function (s) { for (var i = 0; i < 16; i++) { var t = i / 15, a = 8 + t * 9; disc(a, s.b, 1.4, mixH(C.plaza, s.c, Math.min(1, t * 1.15) * 0.85)); } });
+  [-60, 60, 180].forEach(function (b) { for (var i = 0; i < 4; i++) disc(7 + i * 1.3, b, 1.2, hex(C.plaza2)); });
+  disc(17, 0, 7.5, mixH(C.plaza, C.pink, 0.5)); disc(20.5, 120, 5, mixH(C.plaza, C.blue, 0.5)); disc(20.5, -120, 5, mixH(C.plaza, C.yellow, 0.5));
+  return G;
+}
+
+// poste de direcciones en la plaza
+function poste(W) {
+  W.push(frame(3.4, 35, 0, 0)).color(C.ink).cyl(0.28, 0.28, 5, 8, 0, 0, 0);
+  SEC.forEach(function (s, k) { var phi = (90 - (s.b - 35)) * D2R; W.push(mul(T(0, 2.4 + k * 0.95, 0), RY(phi))).color(s.c).box(3, 0.8, 0.25, 1.6, 0, 0).color(s.c).cyl(0.4, 0, 0.6, 4, 3.25, 0.1, 0).pop(); });
+  W.color(C.yellow).sph(0.45, 0.45, 0.45, 0, 5.2, 0, 10).pop();
+}
+
+// arco de entrada a cada zona + torres de luz + banderolas
+function kitDeZona(W) {
+  var LAB2 = { faro: 'FARO', ola: 'OLA', brisa: 'BRISA' };
+  SEC.forEach(function (s) {
+    W.push(frame(10.4, s.b, 0, 0));
+    [-1, 1].forEach(function (sd) {
+      W.color(s.c).box(1.3, 6.5, 1.3, sd * 4.2, 0, 0);
+      W.color(s.c2).box(1.7, 0.6, 1.7, sd * 4.2, 6.5, 0);
+      W.color(C.bone).box(4.2, 1.1, 0.3, sd * 4.2, 5.2, 0.8, uvFor(LAB2[s.id], 4.2, 1.1));
+      W.color(s.c, 1).sph(0.6, 0.6, 0.6, sd * 4.2, 7.6, 0, 10);
+    });
+    W.pop();
+    [-1, 1].forEach(function (sd) {
+      W.push(frame(14, s.b + sd * 14, 0, 0));
+      W.color(C.bone).cyl(0.14, 0.14, 7, 6, 0, 0, 0).color(s.c).box(0.12, 3.6, 1.3, 0, 3.2, 0.7).color(s.c2).box(0.13, 0.8, 1.3, 0, 3.2, 0.7);
+      W.pop();
+      W.push(frame(24, s.b + sd * 25, 0, 0));
+      W.color(C.ink).box(1, 12, 1, 0, 0, 0).color(s.c2).box(2.6, 1.2, 1.4, 0, 12, 0).color(s.c, 1).box(2.2, 0.8, 0.2, 0, 12.2, 0.75);
+      W.pop();
+    });
+  });
+}
+
+// ESCENARIO FARO (principal)
+function escenarioFaro(W) {
+  W.push(frame(21, 0, 0, 0));
+  W.color(C.orange).box(18, 1.4, 9, 0, -0.3, 0);
+  W.color(C.pink).box(18, 11, 1, 0, 1.1, -4);
+  W.color(C.yellow, 1).box(11, 5.6, 0.4, 0, 3.2, -3.4);
+  W.color(C.ink).box(11.8, 0.4, 0.5, 0, 2.9, -3.5);
+  W.color(C.bone).box(0.9, 12, 0.9, -9.4, -0.3, 4).box(0.9, 12, 0.9, 9.4, -0.3, 4).box(0.9, 12, 0.9, -9.4, -0.3, -4.6).box(0.9, 12, 0.9, 9.4, -0.3, -4.6);
+  W.color(C.bone).box(20, 1, 9.6, 0, 11.7, -0.3);
+  W.color(C.pink).box(0.5, 2.2, 0.5, -6, 12.6, -2).box(0.5, 2.2, 0.5, 6, 12.6, -2);
+  W.color(C.yellow).box(15, 2.6, 0.6, 0, 14.4, -2, uvFor('ISLA SONORA', 15, 2.6));
+  W.color(C.bone).box(12, 1.7, 0.4, 0, 9.4, -3.3, uvFor('ESCENARIO FARO', 12, 1.7));
+  for (var i = 0; i < 9; i++) W.color(i % 2 ? C.pink : C.orange, 1).sph(0.38, 0.38, 0.38, -8 + i * 2, 11.4, 4.7, 8);
+  [-1, 1].forEach(function (s) { W.color(C.ink).box(2.6, 5, 2.4, s * 11.6, 0, 2); W.push(mul(T(s * 11.6, 1.4, 3.21), RX(Math.PI / 2))).color(C.pink).cyl(0.8, 0.8, 0.12, 16, 0, 0, 0).pop(); W.push(mul(T(s * 11.6, 3.6, 3.21), RX(Math.PI / 2))).color(C.pink).cyl(0.55, 0.55, 0.12, 16, 0, 0, 0).pop(); });
+  W.pop();
+  W.push(frame(19.2, 0, 0, 0)); W.color(C.bone).box(16, 0.9, 0.3, 0, 0, 0); for (var i = -4; i <= 4; i++) W.color(C.bone).box(0.25, 1.1, 0.4, i * 2, 0, 0); W.pop();
+}
+
+// ESCENARIO OLA (secundario): lona tensada
+function escenarioOla(W) {
+  W.push(frame(24, 120, 0, 0));
+  W.color(C.blue).cyl(6.5, 6.5, 1.2, 24, 0, -0.2, 0);
+  for (var i = 0; i < 6; i++) { var an = i / 6 * Math.PI * 2 + 0.3; W.color(C.bone).box(0.5, 7.4, 0.5, Math.cos(an) * 5.8, 0.9, Math.sin(an) * 5.8); }
+  W.color(C.mint).cyl(7.8, 0, 3.6, 12, 0, 8.3, 0).color(C.bone).cyl(7.9, 7.9, 0.5, 12, 0, 7.9, 0);
+  W.color(C.mint, 1).box(6.5, 3.6, 0.4, 0, 2.6, -3);
+  W.color(C.bone).box(9, 1.4, 0.4, 0, 6.4, 5.8, uvFor('ESCENARIO OLA', 9, 1.4));
+  W.pop();
+}
+
+// ESCENARIO BRISA (secundario): concha de arcos
+function escenarioBrisa(W) {
+  W.push(frame(24, -120, 0, 0));
+  W.color(C.yellow).box(13, 1.2, 8, 0, -0.2, 0);
+  [[7.2, C.yellow], [6.1, C.orange], [5, C.yellow]].forEach(function (r, k) { var n = 14, L = r[0] * Math.PI / n + 0.15; for (var i = 0; i < n; i++) { var an = (i + 0.5) / n * Math.PI; W.push(mul(T(Math.cos(an) * r[0], 1 + Math.sin(an) * r[0], -2.4 + k * 1.1), RZ(an + Math.PI / 2))).color(r[1]).box(L, 0.8, 0.9, 0, -0.4, 0).pop(); } });
+  W.color(C.yellow, 1).box(6.5, 3.4, 0.4, 0, 1.1, -3.4);
+  W.color(C.bone).box(9.4, 1.4, 0.4, 0, 8.6, -2.4, uvFor('ESCENARIO BRISA', 9.4, 1.4));
+  W.pop();
+}
+
+// NORIA (zona común, al fondo)
+function noria(W) {
+  W.push(WHEEL);
+  [-1, 1].forEach(function (s) { W.push(mul(T(s * 3.2, 0, 1.3), RZ(s * 0.24))).color(C.violet).box(0.8, 13, 0.8, 0, -0.5, 0).pop(); W.push(mul(T(s * 3.2, 0, -1.3), RZ(s * 0.24))).color(C.violet).box(0.8, 13, 0.8, 0, -0.5, 0).pop(); });
+  W.color(C.bone).box(4.5, 1.6, 2.4, 6, 0, 3.2, uvFor('MIRADOR', 4.5, 1.6));
+  W.pop();
+  var RB = Builder();
+  RB.color(C.violet).torus(8.4, 0.38, 48, 8);
+  RB.push(T(0, 0, 0.9)).color(C.violet).torus(8.4, 0.25, 48, 6).pop();
+  for (var i = 0; i < 8; i++) RB.push(RZ(i / 8 * Math.PI)).color(C.bone).box(16.6, 0.3, 0.3, 0, -0.15, 0.4).pop();
+  RB.push(RX(Math.PI / 2)).color(C.yellow).cyl(1, 1, 2.4, 16, 0, -1.6, 0).pop();
+  var CB = []; [C.pink, C.blue, C.green, C.orange, C.pink, C.blue, C.green, C.yellow].forEach(function (c) { var b = Builder(); b.color(c).box(2.2, 1.8, 1.6, 0, -2.4, 0.4).color(C.bone).box(1.6, 0.7, 1.7, 0, -1.8, 0.4).color(c).box(2.5, 0.35, 1.9, 0, -0.65, 0.4).color(C.ink).box(0.15, 0.7, 0.15, 0, -0.65, 0.4); CB.push(b); });
+  return { rotor: RB, cabinas: CB };
+}
+
+// TAQUILLA (zona común)
+function taquilla(W) {
+  W.push(frame(11.5, -60, 0, 0));
+  W.color(C.plaza).box(5.4, 3.6, 3.4, 0, 0, 0);
+  W.color(C.ink).box(3.6, 1.6, 0.1, 0, 1.4, 1.7);
+  W.color(C.bone).box(4.6, 0.3, 0.8, 0, 1.25, 1.9);
+  for (var i = 0; i < 6; i++) W.push(mul(T(-2.75 + 0.46 + i * 0.92, 3.3, 2.1), RX(0.42))).color(i % 2 ? C.bone : C.violet).box(0.92, 0.18, 2, 0, 0, 0).pop();
+  W.color(C.violet).box(5.8, 0.5, 3.8, 0, 3.6, 0);
+  W.color(C.bone).box(5, 1.3, 0.3, 0, 4.1, 1.2, uvFor('TAQUILLA', 5, 1.3));
+  W.pop();
+}
+
+// INFO
+function info(W) {
+  W.push(frame(12, 60, 0, 0));
+  W.color(C.violet).cyl(1.9, 1.9, 3.6, 20, 0, 0, 0);
+  W.color(C.bone).cyl(2.05, 2.05, 0.5, 20, 0, 2.2, 0);
+  W.color(C.plaza).sph(2.1, 1.4, 2.1, 0, 3.6, 0, 18);
+  W.color(C.bone).box(3.2, 1.2, 0.3, 0, 5.3, 0.2, uvFor('INFO', 3.2, 1.2));
+  W.color(C.ink).box(0.25, 0.7, 0.25, 0, 4.7, 0.2);
+  W.pop();
+}
+
+// COMIDA (zona común)
+function comida(W) {
+  [[14.5, 171, C.violet, 'COMIDA'], [14.5, 189, C.plaza, 'ZUMOS']].forEach(function (t) {
+    W.push(frame(t[0], t[1], 0, 0));
+    W.color(t[2]).box(6, 3.4, 3, 0, 0.7, 0).box(2.4, 2.4, 3, 4.1, 0.7, 0);
+    W.color(C.bone).box(4, 1.3, 0.1, -0.3, 2, 1.5);
+    W.color(C.mint).box(1.6, 1, 0.1, 4.3, 1.9, 1.5);
+    for (var i = 0; i < 5; i++) W.push(mul(T(-2.3 + i * 1, 3.6, 1.9), RX(0.5))).color(i % 2 ? C.bone : C.violet).box(1, 0.15, 1.4, 0, 0, 0).pop();
+    [[-2, 1.4], [3.8, 1.4], [-2, -1.4], [3.8, -1.4]].forEach(function (w) { W.push(mul(T(w[0], 0.85, w[1] + (w[1] > 0 ? -0.2 : 0.2)), RX(Math.PI / 2))).color(C.ink).cyl(0.85, 0.85, 0.5, 14, 0, -0.25, 0).pop(); });
+    W.color(C.bone).box(4.4, 1.2, 0.3, -0.3, 4.4, 0, uvFor(t[3], 4.4, 1.2));
+    W.pop();
+  });
+  [[9, 172], [9, 188], [10.5, 180]].forEach(function (t) { W.push(frame(t[0], t[1], 0, 0)).color(C.bone).cyl(1.2, 1.2, 0.2, 14, 0, 1, 0).color(C.ink).box(0.2, 1, 0.2, 0, 0, 0).box(0.15, 4, 0.15, 0, 1.2, 0).color(C.violet).cyl(2.4, 0, 1, 8, 0, 3.6, 0).pop(); });
+}
+
+// CARPA SECRETA
+function carpaSecreta(W) {
+  W.push(frame(40, 60, 0, 0));
+  for (var i = 0; i < 10; i++) { W.color(i % 2 ? C.violet : C.lilac); W.push(RY(i / 10 * Math.PI * 2)).cyl(4.6, 0, 6.5, 2, 0, 0, 0, false).pop(); }
+  W.color(C.violet).cyl(4.6, 4.6, 0.6, 20, 0, 0, 0);
+  W.color(C.ink).box(2, 2.8, 0.6, 0, 0, 4.1);
+  W.color(C.yellow, 1).sph(0.5, 0.5, 0.5, 0, 6.8, 0, 10);
+  W.color(C.bone).box(4, 1, 0.3, 0, 3.2, 4.4, uvFor('¿SECRETO?', 4, 1));
+  W.pop();
+}
+
+// FARO real, en la playa detrás del escenario
+function faroReal(W) {
+  W.push(frame(56, 22, 0, 0));
+  W.color(C.bone).cyl(4, 4, 1, 20, 0, -0.4, 0);
+  for (var i = 0; i < 5; i++) { var r1 = 2.4 - i * 0.28, r2 = 2.4 - (i + 1) * 0.28; W.color(i % 2 ? C.bone : C.red).cyl(r1, r2, 2.4, 18, 0, 0.6 + i * 2.4, 0, false); }
+  W.color(C.ink).cyl(1.5, 1.5, 0.3, 16, 0, 12.6, 0);
+  W.color(C.yellow, 1).cyl(1.1, 1.1, 1.6, 12, 0, 12.9, 0);
+  W.color(C.red).cyl(1.6, 0, 1.6, 12, 0, 14.5, 0);
+  W.pop();
+}
+
+// césped artificial entre zonas: jardineras, toldos y bancos
+function cesped(W) {
+  [-60, 60, 180].forEach(function (b) {
+    for (var a = 16; a <= 52; a += 4.5) {
+      [-6, 6].forEach(function (o) {
+        if (!far(a, b + o, SOLID, 1.5)) return;
+        var s = 0.9 + rnd() * 0.4;
+        W.push(frame(a, b + o, rnd() * 90, 0)).color(C.bone).box(2.4, 1, 2.4, 0, 0, 0).color(C.brown).cyl(0.25, 0.22, 1.6 * s, 6, 0, 1, 0).color(rnd() < 0.5 ? C.grass : C.green).sph(1.5 * s, 1.3 * s, 1.5 * s, 0, 2.6 + 1.6 * s, 0, 12).pop();
+      });
+    }
+    W.push(frame(19, b, 0, 0)).color(C.bone).box(0.3, 4.6, 0.3, -3, 0, -2).box(0.3, 4.6, 0.3, 3, 0, -2).box(0.3, 4.6, 0.3, 0, 0, 2.6);
+    W.push(mul(T(0, 4.2, 0), RX(-0.12))).color(C.bone).box(7, 0.14, 5.6, 0, 0, 0.2).pop();
+    W.color(C.violet).box(4, 0.5, 1.2, 0, 0.5, 0).pop();
+  });
+}
+
+// farolas en la plaza
+function farolas(W) {
+  for (var i = 0; i < 6; i++) { var b = 30 + i * 60; W.push(frame(8.6, b, 0, 0)).color(C.ink).cyl(0.16, 0.16, 4.2, 6, 0, 0, 0).color(C.yellow, 1).sph(0.5, 0.5, 0.5, 0, 4.5, 0, 10).color(C.ink).cyl(0.6, 0, 0.4, 8, 0, 4.85, 0).pop(); }
+}
+
+const WHEEL = frame(30, -60, 0, 0), HUB = 12.5;
+
+function construyeRecinto() {
+  const W = Builder();
+  suelo(W);
+  const decals = caminos(W);
+  [poste, kitDeZona, escenarioFaro, escenarioOla, escenarioBrisa].forEach((f) => f(W));
+  const { rotor, cabinas } = noria(W);
+  [taquilla, info, comida, carpaSecreta, faroReal, cesped, farolas].forEach((f) => f(W));
+  return { world: W, decals, rotor, cabinas };
+}
+
+Isla.recinto = { rnd, reiniciaAzar, SEC, dB, ZONES, SOLID, far, secAt, WHEEL, construyeRecinto, HUB };
+})();

@@ -1,0 +1,182 @@
+// El mundo 3D. Usa motor.js (WebGL puro, sin librerías). No sabe nada de la interfaz: recibe órdenes y devuelve dónde está el personaje.
+(function () {
+'use strict';
+
+const { R, D2R, I, T, RX, RY, RZ, mul, mulS, add, sub, dot, cross, norm, basis, persp, lookAt, hex, up, frame, mix3 } = Isla.mate;
+const { C, CIELO } = Isla.paleta;
+const { pintaRotulos } = Isla.rotulos;
+const { SEC, ZONES, SOLID, secAt, rnd, reiniciaAzar, WHEEL, HUB, construyeRecinto } = Isla.recinto;
+const { construyePersonajes } = Isla.personajes;
+
+const PIXELES_CONTORNO = 3.2, FOV = 54, LIMITE = 54 * D2R;
+// Plano de portada. Es el mismo encuadre que public/poster*.jpg, para que al pulsar COMENZAR no haya salto.
+const PORTADA = { ancho: { ojo: [-92, 92, 26], mira: [0, 78, 0] }, alto: { ojo: [-118, 118, 33], mira: [0, 80, 0] } };
+
+const suave = (k) => k * k * (3 - 2 * k);
+
+class Mundo {
+  // Carga la tipografía de los rótulos y después construye. Devuelve null si no hay WebGL.
+  static async crear(canvas, opciones = {}) {
+    await document.fonts.load("40px 'Bungee'", 'ISLA¿?');
+    try { return new Mundo(canvas, opciones); } catch (e) { console.warn('Sin WebGL:', e); return null; }
+  }
+
+  constructor(canvas, { calma = false, entrada = true } = {}) {
+    this.calma = calma;                       // prefers-reduced-motion
+    this.motor = new Isla.Motor(canvas, pintaRotulos());
+    this.aspecto = 1; this.outK = 0;
+
+    this.p = [0, 1, 0]; this.f = [1, 0, 0]; this.camF = [1, 0, 0];
+    this.h = 0; this.vh = 0; this.paso = 0; this.vel = 0; this.t = 0;
+    this.noche = false; this.nocheK = 0;
+    this.vuelo = entrada && !calma ? 0 : 1;   // 0→1: la cámara baja del planeta al personaje
+
+    this.#construye();
+  }
+
+  #construye() {
+    reiniciaAzar();
+    const m = (B) => this.motor.malla(B), rec = construyeRecinto(), per = construyePersonajes();
+    this.g = {
+      recinto: m(rec.world), caminos: m(rec.decals), rotor: m(rec.rotor), cabinas: rec.cabinas.map(m), nubes: m(per.clouds),
+      sol: m(per.sunM), luna: m(per.moonM), pierna: m(per.legM), brazo: m(per.armM), heroe: m(per.hero), maru: m(per.maru),
+      haz: m(per.beamM), sombra: m(per.shadowM)
+    };
+    this.maruM = frame(per.MARU[0], per.MARU[1], 0, 0);
+    const tipos = new Map(per.crowdM.map((B) => [B, m(B)]));
+    this.publico = per.crowd.map((c) => ({ ...c, malla: tipos.get(c.m) }));
+    this.paseantes = per.strollers.map((c) => ({ ...c, malla: tipos.get(c.m) }));
+    this.haces = per.STAGES.flatMap((s, j) => s.xs.map((x, i) => ({ s, x, i, j, tinte: hex(s.cols[i]) })));
+    this.focos = per.PLIGHTS.map((q) => ({ p: mulS(up(q[0], q[1]), R + q[2]), c: q[3] }));
+  }
+
+  tamano(ancho, alto) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.motor.tamano(Math.round(ancho * dpr), Math.round(alto * dpr), dpr);
+    this.outK = PIXELES_CONTORNO * 2 * Math.tan(FOV * D2R / 2) / alto;   // el contorno se mide en píxeles de pantalla
+    this.aspecto = ancho / alto;
+  }
+
+  ponNoche(si, alMomento = false) { this.noche = si; if (alMomento) this.nocheK = si ? 1 : 0; }
+  ponEn(a, b, rumbo = 0) { const F = frame(a, b, rumbo, 0); this.p = up(a, b); this.f = norm([F[8], F[9], F[10]]); this.camF = this.f.slice(); }
+  miraA(a, b) { const q = up(a, b); this.f = norm(sub(q, mulS(this.p, dot(q, this.p)))); this.camF = this.f.slice(); }
+  irA(id) { const z = ZONES.find((x) => x.id === id); if (!z) return; this.ponEn(Math.max(0.5, z.a - z.r * 0.75), z.b); this.miraA(z.a, z.b); this.vuelo = 1; }
+
+  zonaColor() {
+    const a = Math.acos(Math.max(-1, Math.min(1, this.p[1]))) / D2R, b = Math.atan2(this.p[2], this.p[0]) / D2R;
+    return secAt(a, b)?.id ?? null;
+  }
+  cerca() {
+    let mejor = null, dm = Infinity;
+    for (const z of ZONES) { const d = Math.acos(Math.min(1, dot(this.p, up(z.a, z.b)))) / D2R; if (d < z.r && d < dm) { dm = d; mejor = z.id; } }
+    return mejor;
+  }
+
+  #choca() {
+    for (const s of SOLID) {
+      const c = up(s.a, s.b), rr = s.r * D2R;
+      if (Math.acos(Math.min(1, dot(this.p, c))) < rr) {
+        const t = norm(sub(this.p, mulS(c, dot(this.p, c))));
+        this.p = norm(add(mulS(c, Math.cos(rr)), mulS(t, Math.sin(rr))));
+      }
+    }
+    if (Math.acos(Math.max(-1, Math.min(1, this.p[1]))) > LIMITE) {
+      const t = norm([this.p[0], 0, this.p[2]]);
+      this.p = [t[0] * Math.sin(LIMITE), Math.cos(LIMITE), t[2] * Math.sin(LIMITE)];
+    }
+    this.f = norm(sub(this.f, mulS(this.p, dot(this.f, this.p))));
+  }
+
+  // orden = { avance: -1..1, giro: -1..1, arrastre: radianes, corre, salta }
+  avanza(dt, { avance = 0, giro = 0, arrastre = 0, corre = false, salta = false } = {}) {
+    this.t += dt;
+    this.nocheK += ((this.noche ? 1 : 0) - this.nocheK) * Math.min(1, dt * 2.5);
+    this.vuelo = Math.min(1, this.vuelo + dt / 2.4);
+    const g = giro * dt * 2.4 + arrastre;
+    if (g) this.f = norm(add(mulS(this.f, Math.cos(g)), mulS(cross(this.p, this.f), -Math.sin(g))));
+    this.vel += (avance * (corre ? 13 : 7.5) - this.vel) * Math.min(1, dt * 8);
+    const th = this.vel * dt / R;
+    if (Math.abs(th) > 1e-6) {
+      const np = norm(add(mulS(this.p, Math.cos(th)), mulS(this.f, Math.sin(th))));
+      this.f = norm(sub(mulS(this.f, Math.cos(th)), mulS(this.p, Math.sin(th))));
+      this.p = np; this.#choca();
+    }
+    this.paso += Math.abs(this.vel) * dt * 1.25;
+    if (salta && this.h === 0) this.vh = 9;
+    this.vh -= 26 * dt; this.h = Math.max(0, this.h + this.vh * dt); if (this.h === 0) this.vh = Math.max(0, this.vh);
+    const k = Math.min(1, dt * 3.2);
+    this.camF = norm(add(mulS(this.camF, 1 - k), mulS(this.f, k)));
+    this.camF = norm(sub(this.camF, mulS(this.p, dot(this.camF, this.p))));
+  }
+
+  #camara() {
+    const retrato = this.aspecto < 0.8;
+    const dist = retrato ? 15 : 13, alto = retrato ? 12 : 10;
+    let ojo = add(mulS(this.p, R + alto), mulS(this.camF, -dist));
+    let mira = add(mulS(this.p, R + 1.2), mulS(this.camF, 6)), arriba = this.p;
+    if (this.vuelo < 1) {
+      const k = suave(this.vuelo), plano = retrato ? PORTADA.alto : PORTADA.ancho;
+      ojo = mix3(plano.ojo, ojo, k); mira = mix3(plano.mira, mira, k); arriba = norm(mix3([0, 1, 0], arriba, k));
+    }
+    return { ojo, vp: mul(persp(FOV * D2R, this.aspecto, 0.4, 600), lookAt(ojo, mira, arriba)) };
+  }
+
+  // Todo lo que hay que contarle a los shaders en este fotograma.
+  #luz() {
+    const nk = this.nocheK, arriba = mix3(hex(CIELO.diaArriba), hex(CIELO.nocheArriba), nk), abajo = mix3(hex(CIELO.diaAbajo), hex(CIELO.nocheAbajo), nk);
+    const pulso = this.calma ? 0.5 : 0.5 + 0.5 * Math.sin(this.t * 7);
+    return {
+      arriba, abajo, estrellas: nk,
+      comunes: {
+        uL: norm([-0.35, 0.85, 0.55]), uInk: hex(C.ink), uOut: this.outK, uFogN: 60, uFogF: 190,
+        uSun: mix3([0.5, 0.48, 0.36], [0.16, 0.14, 0.36], nk), uAmb: mix3([0.6, 0.55, 0.8], [0.34, 0.26, 0.6], nk),
+        uFog: mix3(abajo, arriba, 0.25), uEmK: 0.35 + nk * 0.65,
+        uPLp: this.focos.flatMap((l) => l.p),
+        uPLc: this.focos.flatMap((l, i) => mulS(l.c, nk * (i < 3 ? 0.8 + pulso * 0.5 : 1)))
+      }
+    };
+  }
+
+  dibuja() {
+    const t = this.calma ? 0 : this.t, nk = this.nocheK, g = this.g, borde = 1 - nk * 0.5;
+    const { ojo, vp } = this.#camara(), luz = this.#luz(), motor = this.motor;
+    motor.empieza(luz.arriba, luz.abajo, luz.estrellas);
+    motor.camara(vp, ojo, luz.comunes);
+    const pinta = (malla, M, op) => motor.dibuja(malla, M, { borde, ...op });
+
+    // recinto, cielo y noria
+    pinta(g.recinto, I()); pinta(g.caminos, I(), { linea: false }); pinta(g.nubes, RY(t * 0.02));
+    const s = norm([-0.2, 0.75, -0.6]);
+    if (nk < 0.98) pinta(g.sol, T(s[0] * 230 * (1 + nk), s[1] * 230 - nk * 200, s[2] * 230), { borde: 0 });
+    if (nk > 0.02) pinta(g.luna, T(60, 150 - (1 - nk) * 220, -170), { borde: 0 });
+    const giro = t * 0.25, eje = mul(WHEEL, T(0, HUB, 0));
+    pinta(g.rotor, mul(eje, RZ(giro)));
+    g.cabinas.forEach((c, i) => { const an = giro + i / 8 * Math.PI * 2; pinta(c, mul(eje, T(Math.cos(an) * 8.4, Math.sin(an) * 8.4 + 0.2, 0))); });
+
+    // gente
+    for (const q of this.publico) pinta(q.malla, mul(q.M, T(0, Math.max(0, Math.sin(t * q.sp + q.ph)) * 0.5 + 0.3, 0)));
+    for (const q of this.paseantes) pinta(q.malla, mul(frame(q.a, q.b + q.d * t * 3, q.d > 0 ? -90 : 90, 0), T(0, 0.85 + Math.abs(Math.sin(t * 6 + q.ph)) * 0.15, 0)));
+    pinta(g.maru, mul(this.maruM, T(0, Math.abs(Math.sin(t * 2.2)) * 0.25, 0)));
+
+    // protagonista
+    const x = mulS(cross(this.f, this.p), -1), H = basis(x, this.p, this.f, mulS(this.p, R + this.h));
+    const ritmo = Math.min(1, Math.abs(this.vel) / 5), sw = Math.sin(this.paso * 2.2) * ritmo * 0.8, bote = Math.abs(Math.sin(this.paso * 2.2)) * 0.12 * ritmo;
+    for (const l of [-1, 1]) {
+      pinta(g.pierna, mul(H, mul(T(l * 0.26, 1, 0), RX(-l * sw))));
+      pinta(g.brazo, mul(H, mul(T(l * 0.66, 1.95 + bote, 0), mul(RX(l * sw * 0.8), RZ(l * 0.35)))));
+    }
+    pinta(g.heroe, mul(H, T(0, bote, 0)));
+
+    // transparencias, siempre al final
+    motor.mezcla('normal');
+    pinta(g.sombra, basis(x, this.p, this.f, mulS(this.p, R + 0.12)), { linea: false, alfa: 0.28 * Math.max(0.2, 1 - this.h / 4) });
+    if (nk > 0.05) {
+      motor.mezcla('suma');
+      for (const { s: st, x: bx, i, j, tinte } of this.haces) pinta(g.haz, mul(st.f, mul(T(bx, st.y, 1), mul(RZ(Math.sin(t * 0.9 + i * 1.3 + j) * 0.5), RX(-0.35)))), { linea: false, alfa: 0.16 * nk, tinte });
+    }
+    motor.mezcla('no');
+  }
+}
+
+Isla.Mundo = Mundo;
+})();

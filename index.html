@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Isla Sonora · Festival de música · 10—12 julio 2027</title>
+  <meta name="description" content="Isla Sonora, festival de música en la Playa del Faro. Recorre la explanada en 3D, mira los horarios y elige tu entrada.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#3E6BFF">
+  <link rel="stylesheet" href="css/fuentes.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/hud.css">
+  <link rel="stylesheet" href="css/paneles.css">
+</head>
+<body data-pantalla="titulo">
+  <canvas id="mundo" tabindex="0" aria-label="Explanada del festival en 3D. Flechas o WASD para moverte, E para interactuar." hidden></canvas>
+  <picture class="poster" id="poster">
+    <source media="(max-aspect-ratio: 4/5)" srcset="img/poster-movil.jpg">
+    <img src="img/poster.jpg" alt="Isla Sonora vista desde el espacio: un planeta pequeño con el festival encima">
+  </picture>
+
+  <main class="titulo" id="titulo">
+    <p class="pildora">Festival de música · 10—12 julio 2027 · Playa del Faro</p>
+    <h1 class="logo" aria-label="isla sonora"></h1>
+    <button class="boton boton--grande" id="comenzar" type="button">▶ Comenzar</button>
+    <button class="pildora pildora--boton" id="sin3d" type="button">Versión sin 3D</button>
+  </main>
+
+  <div class="hud" id="hud" hidden>
+    <header class="hud__arriba">
+      <span class="logo-mini">isla sonora</span>
+      <span class="reloj" id="reloj"></span>
+      <button class="chip chip--noche" id="noche" type="button"></button>
+    </header>
+    <p class="chip chip--zona" id="zona" role="status"></p>
+    <section class="misiones" id="misiones" aria-label="Misiones"></section>
+    <nav class="iconos" id="iconos" aria-label="Accesos"></nav>
+    <button class="aviso-e" id="aviso" type="button" hidden></button>
+    <p class="ayuda">W / ↑ andar · A D girar · Arrastra para mirar · Shift correr · Espacio saltar · E hablar · N día / noche</p>
+    <div class="mandos" id="mandos" aria-label="Controles táctiles"></div>
+  </div>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+  <dialog class="panel" id="panel" aria-labelledby="panel-titulo"></dialog>
+  <dialog class="dialogo" id="dialogo" aria-labelledby="dialogo-nombre"></dialog>
+
+  <!-- JavaScript sin librerías. El 3D (js/mundo/) lo carga main.js al pulsar COMENZAR. -->
+  <script>window.Isla = {};</script>
+  <script src="js/datos.js"></script>
+  <script src="js/paneles.js"></script>
+  <script src="js/controles.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

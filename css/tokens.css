@@ -1,0 +1,21 @@
+/* Manual de estilo en variables. No escribas colores ni fuentes sueltos en otros archivos. */
+:root {
+  --tinta: #121018; --hueso: #FFF6E5; --violeta: #5A3DF5; --arena: #F4E8D0; --cesped: #3FCF6E; --mar: #3A78FF;
+  --rosa: #FF5DA2; --naranja: #FF7A1F; --azul: #2F6BFF; --turquesa: #22D3EE; --amarillo: #FFD23F;
+  --verde: #22C55E; --rojo: #FF3B3B;   /* solo logotipo, avisos y tachado de misiones */
+
+  --interfaz: 'Bungee', sans-serif;
+  --titular: 'Rubik', sans-serif;
+  --mano-f: 'Patrick Hand', cursive;
+
+  --linea: 4px; --linea-fuerte: 5px;
+  --sombra: 4px 5px 0 var(--tinta); --sombra-fuerte: 8px 10px 0 var(--tinta);
+  --trama: radial-gradient(rgb(18 16 24 / .12) 1px, transparent 1.3px) 0 0 / 5px 5px;
+  --margen: clamp(14px, 2.5vw, 36px);
+}
+/* Un par de color por sitio. Se aplica con class="tono-…" y se usa con --t1 / --t2. */
+.tono-faro { --t1: var(--rosa); --t2: var(--naranja); }
+.tono-ola { --t1: var(--azul); --t2: var(--turquesa); }
+.tono-brisa { --t1: var(--amarillo); --t2: var(--naranja); }
+.tono-arena { --t1: var(--arena); --t2: var(--arena); }
+.tono-cesped { --t1: var(--cesped); --t2: var(--cesped); }

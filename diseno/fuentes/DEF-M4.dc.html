@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>M4 · Diálogo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rubik:wght@500;700;800;900&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0} button{font:inherit;cursor:pointer}</style>
+</helmet>
+<div style="{{root}}">
+  <img alt="Vista del mundo 3D del festival" src="/_blob/d1ef07c6fb40c210af73b9edd097ca61" style="{{bg}}">
+  <span aria-hidden="true" style="{{grain}}"></span>
+
+  <div style="{{intro}}">
+    <p style="{{kick}}">FESTIVAL DE MÚSICA<br>10—12 JULIO 2027 · PLAYA DEL FARO</p>
+    <h1 style="{{logoWrap}}"><sc-for list="{{lines}}" as="ln" hint-placeholder-count="2"><span style="display: flex; justify-content: center; gap: 1px"><sc-for list="{{ln.letters}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}">{{l.t}}</span></sc-for></span></sc-for></h1>
+    <button type="button" style="{{beginBtn}}">▶ COMENZAR</button>
+    <p style="{{introSub}}">SIN MÚSICA DE MOMENTO · VERSIÓN SIN 3D</p>
+  </div>
+
+  <div style="{{topBar}}">
+    <span style="{{logoMini}}">isla sonora</span>
+    <span style="{{mPill}}">MISIONES {{doneTxt}}</span>
+    <button type="button" aria-label="Menú" style="{{mMenu}}">≡</button>
+  </div>
+  <span style="{{zoneChip}}">{{zoneTxt}}</span>
+  <div style="{{iconsRow}}"><sc-for list="{{iconList}}" as="ic" hint-placeholder-count="4"><button type="button" aria-label="{{ic.label}}" style="{{ic.btn}}"><span style="{{ic.glyph}}">{{ic.g}}</span><span style="{{ic.lab}}">{{ic.label}}</span></button></sc-for></div>
+  <span style="{{prompt}}">TOCA <b style="{{keyCap}}">E</b> · {{promptTxt}}</span>
+  <div style="{{joy}}"><span style="{{joyKnob}}"></span></div>
+  <button type="button" style="{{jumpBtn}}">SALTA</button>
+  <button type="button" style="{{eBtn}}">E</button>
+
+  <span aria-hidden="true" style="{{dim}}"></span>
+  <div style="{{dialog}}">
+    <span style="{{nameTag}}">MARU · TAQUILLA</span>
+    <p style="{{dialogText}}">¡HOLA, VIAJERA! TENGO ABONOS PARA LOS TRES DÍAS, ENTRADAS DE UN DÍA Y ALGUNA SORPRESA VIP. ¿QUÉ TE APETECE?</p>
+    <sc-for list="{{options}}" as="op" hint-placeholder-count="3"><button type="button" style="{{op.s}}">{{op.t}}</button></sc-for>
+  </div>
+
+  <div style="{{sheet}}">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+      <div><p style="{{sKick}}">{{kickTxt}}</p><h2 style="{{sH}}">{{titleTxt}}</h2></div>
+      <button type="button" aria-label="Volver al planeta" style="{{closeBtn}}">✕</button>
+    </div>
+    <div style="{{tabs}}"><sc-for list="{{tabList}}" as="tb" hint-placeholder-count="3"><span style="{{tb.s}}">{{tb.t}}</span></sc-for></div>
+    <div style="{{stages}}">
+      <sc-for list="{{stageList}}" as="sg" hint-placeholder-count="3">
+        <div style="{{sg.box}}">
+          <span style="{{sg.head}}">{{sg.name}}</span>
+          <sc-for list="{{sg.slots}}" as="sl" hint-placeholder-count="2"><div style="{{sl.s}}"><span style="{{sl.ts}}">{{sl.t}}</span><span style="{{sl.ns}}">{{sl.n}}</span></div></sc-for>
+        </div>
+      </sc-for>
+    </div>
+    <div style="{{tickets}}">
+      <sc-for list="{{ticketList}}" as="tk" hint-placeholder-count="3">
+        <div style="{{tk.card}}"><div style="display: flex; flex-direction: column; gap: 2px"><span style="{{tk.ks}}">{{tk.k}}</span><span style="{{tk.ns}}">{{tk.n}}</span><span style="{{tk.ds}}">{{tk.d}}</span></div><span style="{{tk.ps}}">{{tk.p}}</span></div>
+      </sc-for>
+    </div>
+    <div style="{{mapBox}}">
+      <div style="{{mapViz}}"><span style="{{mapRing}}"></span><span style="{{mapCenter}}">PLAZA</span><sc-for list="{{mapLabels}}" as="ml" hint-placeholder-count="3"><span style="{{ml.s}}">{{ml.t}}</span></sc-for></div>
+      <sc-for list="{{legend}}" as="lg" hint-placeholder-count="5"><p style="{{lg.s}}"><span style="{{lg.dot}}"></span>{{lg.t}}</p></sc-for>
+    </div>
+    <p style="{{foot}}">{{footTxt}}</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const SC = 'dialogo';
+    const C = { violet: '#5A3DF5', blue: '#2F6BFF', orange: '#FF7A1F', pink: '#FF5DA2', red: '#FF3B3B', green: '#22C55E', yellow: '#FFD23F', bone: '#FFF6E5', ink: '#121018', mint: '#22D3EE', plaza: '#F4E8D0', lawn: '#3FCF6E' };
+    const GR = 'background-image: radial-gradient(rgba(18,16,24,0.14) 1px, transparent 1.3px); background-size: 5px 5px;';
+    const fill = (c, c2) => 'background-color: ' + c + '; background-image: radial-gradient(rgba(18,16,24,0.12) 1px, transparent 1.3px), linear-gradient(160deg, ' + c + ', ' + (c2 || c) + '); background-size: 5px 5px, 100% 100%;';
+    const show = (cond, s) => (cond ? s : 'display: none;');
+    const hand = "font-family: 'Patrick Hand', cursive; text-transform: uppercase;";
+    const head = "font-family: 'Rubik', sans-serif; font-weight: 900; letter-spacing: -0.03em;";
+    const bung = "font-family: 'Bungee', sans-serif;";
+    const card = 'background: ' + C.bone + '; ' + GR + ' border: 5px solid ' + C.ink + '; box-sizing: border-box; border-radius: 22px; box-shadow: 6px 7px 0 ' + C.ink + ';';
+    const isT = SC === 'titulo', isE = SC === 'explorar', isN = SC === 'noche', isD = SC === 'dialogo', isH = SC === 'horarios', isTk = SC === 'entradas', isM = SC === 'mapa';
+    const world = isE || isN;
+    const sheetOn = isH || isTk || isM;
+    const ZONE = { faro: [C.pink, C.orange, 'ZONA ESCENARIO FARO'], ola: [C.blue, C.mint, 'ZONA ESCENARIO OLA'], brisa: [C.yellow, C.orange, 'ZONA ESCENARIO BRISA'] };
+    const z = ZONE.faro;
+    const word = [['i', 's', 'l', 'a'], ['s', 'o', 'n', 'o', 'r', 'a']];
+    const lc = [[C.orange, C.yellow, C.pink, C.green], [C.yellow, C.red, C.green, C.orange, C.pink, C.yellow]];
+    const STG = [['ESCENARIO FARO · PRINCIPAL', C.pink, C.orange, [['17:30', 'Lumen'], ['19:15', 'Las Mareas'], ['21:00', 'Kiosko Azul']]], ['ESCENARIO OLA', C.blue, C.mint, [['17:00', 'Coral'], ['18:45', 'Dúo Faro']]], ['ESCENARIO BRISA', C.yellow, C.orange, [['16:30', 'Ola Lenta'], ['18:00', 'Duna']]]];
+    return {
+      root: 'width: 390px; height: 844px; position: relative; overflow: hidden; background: #3E6BFF;',
+      bg: 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;' + (sheetOn ? ' filter: blur(3px);' : ''),
+      grain: 'position: absolute; inset: 0; pointer-events: none; ' + GR + ' opacity: 0.25;',
+      intro: show(isT, 'position: absolute; left: 0; right: 0; top: 64px; display: flex; flex-direction: column; align-items: center; text-align: center;'),
+      kick: 'margin: 0; ' + bung + ' font-size: 12px; line-height: 1.5; letter-spacing: 0.06em; color: ' + C.bone + '; text-shadow: 2px 2px 0 ' + C.ink + ';',
+      logoWrap: 'margin: 14px 0 0; display: flex; flex-direction: column; gap: 0;',
+      lines: word.map((w, li) => ({ letters: w.map((ch, i) => ({ t: ch, s: "display: inline-block; font-family: 'Rubik', sans-serif; font-weight: 900; font-size: 96px; line-height: 0.95; letter-spacing: -0.04em; color: " + lc[li][i] + '; -webkit-text-stroke: 5px ' + C.ink + '; paint-order: stroke fill; text-shadow: 5px 6px 0 ' + C.ink + '; rotate: ' + [-6, 4, -3, 6, -5, 3][i] + 'deg;' })) })),
+      beginBtn: 'margin-top: 26px; padding: 16px 40px; font-size: 24px; letter-spacing: 0.04em; background: ' + C.bone + '; border: 5px solid ' + C.ink + '; border-radius: 999px; box-shadow: 5px 6px 0 ' + C.ink + '; color: ' + C.ink + '; ' + bung,
+      introSub: 'margin: 16px 0 0; ' + bung + ' font-size: 11px; color: ' + C.bone + '; text-shadow: 2px 2px 0 ' + C.ink + ';',
+      topBar: show(!isT, 'position: absolute; left: 16px; right: 16px; top: 18px; display: flex; align-items: center; justify-content: space-between;'),
+      logoMini: 'padding: 5px 14px; ' + head + ' font-size: 20px; ' + fill(C.orange) + ' border: 4px solid ' + C.ink + '; border-radius: 999px; box-shadow: 3px 4px 0 ' + C.ink + '; color: ' + C.ink + ';',
+      mPill: 'padding: 6px 10px; ' + bung + ' font-size: 11px; background: ' + C.bone + '; border: 4px solid ' + C.ink + '; border-radius: 999px; color: ' + C.ink + ';',
+      doneTxt: isN ? '2/4' : '1/4',
+      mMenu: 'width: 46px; height: 46px; border-radius: 50%; ' + fill(C.yellow) + ' border: 4px solid ' + C.ink + '; font-size: 24px; font-weight: 900; color: ' + C.ink + ';',
+      zoneChip: show(world || isD, 'position: absolute; left: 16px; top: 82px; padding: 7px 14px; ' + bung + ' font-size: 11px; ' + (isD ? 'background: ' + C.plaza + ';' : fill(z[0], z[1])) + ' border: 4px solid ' + C.ink + '; border-radius: 999px; box-shadow: 3px 4px 0 ' + C.ink + '; color: ' + C.ink + ';'),
+      zoneTxt: isD ? 'ZONA COMÚN · TAQUILLA' : (isN ? '☾ ' : '') + z[2],
+      iconsRow: show(world, 'position: absolute; left: 16px; right: 16px; top: 132px; display: flex; justify-content: space-between;'),
+      iconList: [['◎', 'MAPA', C.green], ['♪', 'HORARIOS', C.pink], ['▤', 'ENTRADAS', C.orange], ['✎', 'LIBRETA', C.yellow]].map((x) => ({ g: x[0], label: x[1], btn: 'display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: none; background: transparent;', glyph: 'display: flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 50%; ' + fill(x[2]) + ' border: 4px solid ' + C.ink + '; box-sizing: border-box; box-shadow: 3px 4px 0 ' + C.ink + '; font-size: 21px; font-weight: 900; color: ' + C.ink + ';', lab: 'display: none;' })),
+      prompt: show(world, 'position: absolute; left: 50%; top: 600px; translate: -50% 0; white-space: nowrap; padding: 9px 16px; ' + bung + ' font-size: 14px; ' + fill(z[0], z[1]) + ' border: 4px solid ' + C.ink + '; border-radius: 999px; box-shadow: 4px 5px 0 ' + C.ink + '; color: ' + C.ink + ';'),
+      promptTxt: 'VER HORARIOS',
+      keyCap: 'display: inline-block; padding: 0 6px; margin: 0 3px; border-radius: 5px; background: ' + C.ink + '; color: ' + C.bone + ';',
+      joy: show(world, 'position: absolute; left: 22px; bottom: 34px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,246,229,0.45); border: 5px solid ' + C.ink + '; box-sizing: border-box;'),
+      joyKnob: 'position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; translate: -50% -80%; border-radius: 50%; ' + fill(C.orange) + ' border: 5px solid ' + C.ink + '; box-sizing: border-box;',
+      jumpBtn: show(world, 'position: absolute; right: 120px; bottom: 44px; width: 66px; height: 66px; border-radius: 50%; ' + fill(C.bone) + ' border: 4px solid ' + C.ink + '; box-shadow: 3px 4px 0 ' + C.ink + '; ' + bung + ' font-size: 10px; color: ' + C.ink + ';'),
+      eBtn: show(world, 'position: absolute; right: 24px; bottom: 54px; width: 86px; height: 86px; border-radius: 50%; ' + fill(z[0], z[1]) + ' border: 5px solid ' + C.ink + '; box-shadow: 5px 6px 0 ' + C.ink + '; ' + bung + ' font-size: 36px; color: ' + C.ink + ';'),
+      dim: show(isD || sheetOn, 'position: absolute; inset: 0; background: ' + (isD ? 'linear-gradient(180deg, transparent 40%, rgba(58,30,160,0.55))' : 'rgba(58,30,160,0.5)') + ';'),
+      dialog: show(isD, 'position: absolute; left: 14px; right: 14px; bottom: 24px; padding: 28px 20px 18px; display: flex; flex-direction: column; gap: 8px; ' + card),
+      nameTag: 'position: absolute; left: 20px; top: -20px; padding: 6px 14px; ' + bung + ' font-size: 13px; ' + fill(C.pink) + ' border: 4px solid ' + C.ink + '; border-radius: 999px; color: ' + C.ink + ';',
+      dialogText: 'margin: 0 0 6px; ' + hand + ' font-size: 22px; line-height: 1.15; color: ' + C.ink + ';',
+      options: [['▶ ¿QUÉ ENTRADAS HAY?', true], ['▶ ¿DÓNDE ESTÁ EL ESCENARIO?', false], ['▶ LUEGO VUELVO', false]].map((o) => ({ t: o[0], s: 'align-self: stretch; text-align: left; padding: 7px 12px; ' + hand + ' font-size: 19px; border-radius: 10px; border: 4px solid ' + C.ink + '; background: ' + (o[1] ? C.yellow : C.bone) + '; color: ' + C.ink + ';' })),
+      sheet: show(sheetOn, 'position: absolute; left: 12px; right: 12px; top: 74px; bottom: 16px; padding: 20px 18px; display: flex; flex-direction: column; overflow: hidden; ' + card),
+      sKick: 'margin: 0; ' + bung + ' font-size: 10px; letter-spacing: 0.04em; color: ' + C.violet + ';',
+      kickTxt: isH ? 'EL COLOR ES EL SITIO, NO EL ESTILO' : isTk ? 'TAQUILLA DE MARU' : 'MAPA DE LA EXPLANADA',
+      sH: 'margin: 4px 0 0; ' + head + ' font-size: 40px; line-height: 0.95; color: ' + C.ink + ';',
+      titleTxt: isH ? 'horarios del viernes' : isTk ? 'elige tu entrada' : '¿adónde vamos?',
+      closeBtn: 'flex: none; width: 44px; height: 44px; border-radius: 50%; background: ' + C.bone + '; border: 4px solid ' + C.ink + '; box-shadow: 3px 4px 0 ' + C.ink + '; font-weight: 900; font-size: 16px; color: ' + C.ink + ';',
+      tabs: show(isH, 'display: flex; gap: 6px; margin-top: 14px;'),
+      tabList: ['VIE 10', 'SÁB 11', 'DOM 12'].map((t, i) => ({ t, s: 'padding: 6px 12px; ' + bung + ' font-size: 11px; border-radius: 999px; border: 4px solid ' + C.ink + '; color: ' + C.ink + '; ' + (i === 0 ? fill(C.orange) : 'background: ' + C.bone + ';') })),
+      stages: show(isH, 'display: flex; flex-direction: column; gap: 12px; margin-top: 14px;'),
+      stageList: STG.map((s) => ({ name: s[0], box: 'display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 16px; border: 4px solid ' + C.ink + '; ' + fill(s[1], s[2]), head: bung + ' font-size: 11px; color: ' + C.ink + ';', slots: s[3].map((x) => ({ t: x[0], n: x[1], s: 'display: flex; align-items: baseline; gap: 10px; padding: 7px 10px; background: ' + C.bone + '; border: 3px solid ' + C.ink + '; border-radius: 10px;', ts: bung + ' font-size: 11px; color: ' + C.ink + ';', ns: head + ' font-size: 19px; line-height: 1; color: ' + C.ink + ';' })) })),
+      tickets: show(isTk, 'display: flex; flex-direction: column; gap: 16px; margin-top: 18px;'),
+      ticketList: [['ADMIT ONE · Nº 001', 'abono 3 días', 'VIE · SÁB · DOM', '89 €', C.orange, -1.5], ['ADMIT ONE · Nº 002', 'entrada de día', 'ELIGE UN DÍA', '45 €', C.pink, 1], ['ADMIT ONE · Nº 003', 'experiencia vip', 'TRES DÍAS + ZONA VIP', '149 €', C.green, -1]].map((t) => ({ k: t[0], n: t[1], d: t[2], p: t[3], card: 'display: flex; justify-content: space-between; align-items: center; padding: 16px 16px; ' + fill(t[4]) + ' border: 5px solid ' + C.ink + '; border-radius: 16px; box-shadow: 5px 6px 0 ' + C.ink + '; rotate: ' + t[5] + 'deg;', ks: bung + ' font-size: 9px; color: ' + C.ink + ';', ns: head + ' font-size: 26px; line-height: 1; color: ' + C.ink + ';', ds: bung + ' font-size: 9px; color: ' + C.ink + ';', ps: head + ' font-size: 40px; color: ' + C.ink + ';' })),
+      mapBox: show(isM, 'display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 16px;'),
+      mapViz: 'position: relative; width: 220px; height: 220px; margin-bottom: 10px; border-radius: 50%; border: 5px solid ' + C.ink + '; box-sizing: border-box; background: conic-gradient(' + C.pink + ' 0 42deg, ' + C.lawn + ' 42deg 78deg, ' + C.blue + ' 78deg 162deg, ' + C.lawn + ' 162deg 198deg, ' + C.yellow + ' 198deg 282deg, ' + C.lawn + ' 282deg 318deg, ' + C.pink + ' 318deg 360deg); box-shadow: 6px 7px 0 ' + C.ink + ';',
+      mapRing: 'position: absolute; inset: 22%; border-radius: 50%; background: ' + C.plaza + '; border: 4px solid ' + C.ink + ';',
+      mapCenter: 'position: absolute; left: 50%; top: 50%; translate: -50% -50%; ' + bung + ' font-size: 11px; color: ' + C.ink + ';',
+      mapLabels: [['FARO', 50, 6], ['OLA', 86, 72], ['BRISA', 14, 72]].map((m) => ({ t: m[0], s: 'position: absolute; left: ' + m[1] + '%; top: ' + m[2] + '%; translate: -50% 0; padding: 1px 7px; ' + bung + ' font-size: 10px; background: ' + C.bone + '; border: 3px solid ' + C.ink + '; border-radius: 999px; color: ' + C.ink + ';' })),
+      legend: [[C.pink, 'ROSA · ESCENARIO FARO'], [C.blue, 'AZUL · ESCENARIO OLA'], [C.yellow, 'AMARILLO · ESCENARIO BRISA'], [C.plaza, 'ARENA · PLAZA Y SERVICIOS'], [C.lawn, 'CÉSPED · DESCANSO']].map((l) => ({ t: l[1], s: 'align-self: stretch; margin: 0; ' + hand + ' font-size: 18px; color: ' + C.ink + ';', dot: 'display: inline-block; width: 18px; height: 18px; margin-right: 10px; border-radius: 5px; border: 3px solid ' + C.ink + '; vertical-align: -3px; background: ' + l[0] + ';' })),
+      foot: show(sheetOn, 'margin: auto 0 0; padding-top: 12px; ' + hand + ' font-size: 16px; line-height: 1.1; color: ' + C.ink + ';'),
+      footTxt: isH ? 'CADA CONCIERTO LLEVA EL COLOR DE DÓNDE TOCA' : isTk ? 'PAGO SEGURO · DEVOLUCIÓN HASTA 14 DÍAS ANTES' : 'TOCA UNA ZONA Y APARECES DELANTE'
+    };
+  }
+}
+</script>
+</body>
+</html>
