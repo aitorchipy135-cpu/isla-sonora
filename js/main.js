@@ -58,7 +58,11 @@ function marca(id) {
 // ---- paneles ----
 function abre(cual, extra = {}) {
   controles.suelta(); muestraMisiones(false); $('menu').close();
-  if (cual === 'maru') { $('panel').close(); $('dialogo').innerHTML = P.dialogoMaru(); if (!$('dialogo').open) $('dialogo').showModal(); return; }
+  if (cual === 'maru') {
+    $('panel').close(); $('dialogo').innerHTML = P.dialogoMaru();
+    if (en3d()) mundo.conversa(true);   // la cámara vuela al plano de la charla
+    if (!$('dialogo').open) $('dialogo').showModal(); return;
+  }
   $('dialogo').close();
   $('panel').innerHTML = P[cual]({ dia: estado.dia, escenario: estado.escenario, tengo: estado.hechas.has('entrada'), con3d: en3d(), ...extra });
   $('panel').dataset.cual = cual;
@@ -68,6 +72,7 @@ function cierra() { $('panel').close(); $('dialogo').close(); $('menu').close();
 ['panel', 'dialogo', 'menu'].forEach((d) => $(d).addEventListener('click', (e) => { if (e.target === $(d)) cierra(); }));   // clic en el fondo
 // Al cerrar un panel se vuelve al mundo; al cerrar el menú, el navegador devuelve el foco al botón ☰.
 ['panel', 'dialogo'].forEach((d) => $(d).addEventListener('close', () => { if (en3d()) $('mundo').focus(); }));
+$('dialogo').addEventListener('close', () => mundo?.conversa(false));
 
 // ---- móvil: píldora de misiones y menú ☰ ----
 // En pantallas pequeñas la tarjeta de misiones no cabe fija: se despliega al tocar la píldora.
@@ -146,7 +151,8 @@ $('sin3d').addEventListener('click', () => { entra('sin3d'); abre('mapa'); });
 $('comenzar').addEventListener('click', monta);
 function bucle(t) {
   foto = requestAnimationFrame(bucle);
-  const dt = Math.min(0.05, (t - antes) / 1000); antes = t;
+  // El primer fotograma puede traer una marca anterior a «antes»: sin el 0, el tiempo negativo invertía la gravedad y el personaje salía volando.
+  const dt = Math.max(0, Math.min(0.05, (t - antes) / 1000)); antes = t;
   mundo.avanza(dt, document.querySelector('dialog[open]') ? {} : controles.orden());
   mundo.dibuja();
   const c = mundo.cerca(), z = mundo.zonaColor();

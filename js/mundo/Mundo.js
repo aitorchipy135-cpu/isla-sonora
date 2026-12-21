@@ -36,6 +36,7 @@ class Mundo {
     this.h = 0; this.vh = 0; this.paso = 0; this.vel = 0; this.t = 0;
     this.noche = false; this.nocheK = 0;
     this.vuelo = entrada && !calma ? 0 : 1;   // 0→1: la cámara baja del planeta al personaje
+    this.charla = false; this.charlaK = 0;    // 0→1: la cámara vuela al plano de la conversación con Maru
 
     this.#construye();
   }
@@ -50,6 +51,7 @@ class Mundo {
     };
     const g = this.g;
     this.maruM = frame(per.MARU[0], per.MARU[1], 0, 0);
+    this.maruP = mulS(up(per.MARU[0], per.MARU[1]), R);
     const tipos = new Map(per.crowdM.map((B) => [B, m(B)]));
     // El público va en GRUPOS mallas; cada una bota con su ritmo (ver dibuja()).
     this.publico = per.publico.map((B, i) => ({ malla: m(B), ph: i / GRUPOS * 6.28 + rnd(), sp: 6 + rnd() * 2 }));
@@ -69,6 +71,12 @@ class Mundo {
   ponNoche(si, alMomento = false) { this.noche = si; if (alMomento) this.nocheK = si ? 1 : 0; }
   ponEn(a, b, rumbo = 0) { const F = frame(a, b, rumbo, 0); this.p = up(a, b); this.f = norm([F[8], F[9], F[10]]); this.camF = this.f.slice(); }
   miraA(a, b) { const q = up(a, b); this.f = norm(sub(q, mulS(this.p, dot(q, this.p)))); this.camF = this.f.slice(); }
+  // Hablar con Maru: el personaje se gira hacia ella y la cámara vuela a un plano por encima del hombro (pantalla 04).
+  conversa(si) {
+    this.charla = si;
+    if (si) { const q = sub(this.maruP, mulS(this.p, dot(this.maruP, this.p))); if (Math.hypot(...q) > 1e-6) this.f = norm(q); }
+    if (this.calma) this.charlaK = si ? 1 : 0;   // con movimiento reducido, corte directo
+  }
   irA(id) { const z = ZONES.find((x) => x.id === id); if (!z) return; this.ponEn(Math.max(0.5, z.a - z.r * 0.75), z.b); this.miraA(z.a, z.b); this.vuelo = 1; }
 
   zonaColor() {
@@ -101,6 +109,7 @@ class Mundo {
     this.t += dt;
     this.nocheK += ((this.noche ? 1 : 0) - this.nocheK) * Math.min(1, dt * 2.5);
     this.vuelo = Math.min(1, this.vuelo + dt / 2.4);
+    if (!this.calma) this.charlaK = Math.max(0, Math.min(1, this.charlaK + (this.charla ? dt : -dt) / 0.9));   // vuelo de 0,9 s
     const g = giro * dt * 2.4 + arrastre;
     if (g) this.f = norm(add(mulS(this.f, Math.cos(g)), mulS(cross(this.p, this.f), -Math.sin(g))));
     this.vel += (avance * (corre ? 9 : 5.5) - this.vel) * Math.min(1, dt * 8);   // m/s: trote y carrera (un poco más rápido que en la vida real)
@@ -127,7 +136,27 @@ class Mundo {
       const k = suave(this.vuelo), plano = retrato ? PORTADA.alto : PORTADA.ancho;
       ojo = mix3(plano.ojo, ojo, k); mira = mix3(plano.mira, mira, k); arriba = norm(mix3([0, 1, 0], arriba, k));
     }
-    return { ojo, vp: mul(persp(FOV * D2R, this.aspecto, 0.4, 1400), lookAt(ojo, mira, arriba)) };
+    const proy = persp(FOV * D2R, this.aspecto, 0.4, 1400);
+    if (this.charlaK > 0) {
+      const k = suave(this.charlaK), c = this.#planoCharla(retrato);
+      ojo = mix3(ojo, c.ojo, k); mira = mix3(mira, c.mira, k);
+      // Desplazamiento de lente (como un objetivo descentrable): sube la imagen sin inclinar la cámara,
+      // para que los dos queden en la mitad de arriba y el diálogo ocupe la de abajo.
+      proy[9] = -(retrato ? 0.2 : 0.44) * k;
+    }
+    return { ojo, vp: mul(proy, lookAt(ojo, mira, arriba)) };
+  }
+
+  // Plano de la conversación: detrás y a la derecha del personaje, a la altura de la cabeza, mirando a Maru.
+  // El personaje queda a la izquierda y Maru en el centro, como en la pantalla 04.
+  #planoCharla(retrato) {
+    const arriba = this.p, H = mulS(this.p, R);
+    let d = sub(this.maruP, H); d = sub(d, mulS(arriba, dot(d, arriba)));
+    const L = Math.hypot(...d) || 1, fr = mulS(d, 1 / L), der = cross(fr, arriba);
+    const atras = retrato ? 3.4 : 2.4, lado = retrato ? 1.4 : 1.2;
+    const ojo = add(add(add(H, mulS(fr, -atras)), mulS(der, lado)), mulS(arriba, 2.4));
+    const mira = add(add(H, mulS(fr, Math.min(L, 3) * 0.6)), mulS(arriba, 1.1));
+    return { ojo, mira };
   }
 
   // Cámara del sol para el mapa de sombras: mira siempre igual (vista fija desde el sol) y solo se desplaza para
