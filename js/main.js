@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 
-const { SITIOS, ZONAS, ESCENARIOS, MISIONES, MARU, AVISOS, MENU } = Isla.datos;
+const { SITIOS, ZONAS, ESCENARIOS, MISIONES, MARU, AVISOS, MENU, FLUIDEZ } = Isla.datos;
 const P = Isla.paneles;
 const { creaControles } = Isla.controles;
 
@@ -32,6 +32,11 @@ $('iconos').innerHTML = [['mapa', '◎', 'Mapa', 'cesped'], ['horarios', '♪', 
   .map(([id, g, n, c]) => `<button type="button" class="icono" data-hacer="panel" data-valor="${id}" style="--c:var(--${c})"><span aria-hidden="true">${g}</span><b>${n}</b></button>`).join('');
 
 const controles = creaControles($('mundo'), $('mandos'));
+// ?fps muestra el contador; ?fps&fija mide sin bajar la resolución (para comparar equipos). También vale con # en vez de ?.
+const pide = new URLSearchParams((location.search + '&' + location.hash.slice(1)).replace(/^\?/, ''));
+const fluidez = Isla.fluidez.creaFluidez({
+  movil: matchMedia('(pointer: coarse)').matches, contador: pide.has('fps') ? $('contador') : null, fija: pide.has('fija'), texto: FLUIDEZ.contador
+});
 $('ayuda').textContent = MENU.teclado;
 
 // ---- pintar la interfaz ----
@@ -152,12 +157,13 @@ $('comenzar').addEventListener('click', monta);
 function bucle(t) {
   foto = requestAnimationFrame(bucle);
   // El primer fotograma puede traer una marca anterior a «antes»: sin el 0, el tiempo negativo invertía la gravedad y el personaje salía volando.
+  fluidez.fotograma(t - antes);
   const dt = Math.max(0, Math.min(0.05, (t - antes) / 1000)); antes = t;
   mundo.avanza(dt, document.querySelector('dialog[open]') ? {} : controles.orden());
   mundo.dibuja();
   const c = mundo.cerca(), z = mundo.zonaColor();
   if (c !== estado.cerca || z !== estado.zona) { estado.cerca = c; estado.zona = z; pinta(); }
 }
-function arranca() { cancelAnimationFrame(foto); antes = performance.now(); foto = requestAnimationFrame(bucle); }
+function arranca() { cancelAnimationFrame(foto); antes = performance.now(); fluidez.empieza(mundo); foto = requestAnimationFrame(bucle); }
 document.addEventListener('visibilitychange', () => { if (!en3d()) return; if (document.hidden) cancelAnimationFrame(foto); else arranca(); });
 })();

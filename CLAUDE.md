@@ -22,7 +22,7 @@ Web de un festival de música ficticio (10–12 de julio de 2027, Playa del Faro
 - `index.html`: estructura. Los paneles son `<dialog>`, que ya gestionan foco y Escape.
 - `js/datos.js`: TODO el contenido (artistas, horarios, precios, textos). No escribas contenido en otro sitio.
 - `js/main.js`: estado, eventos, arranque y bucle. Une interfaz y mundo.
-- `js/paneles.js` (HTML de cada panel) y `js/controles.js` (teclado, ratón y táctil).
+- `js/paneles.js` (HTML de cada panel), `js/controles.js` (teclado, ratón y táctil) y `js/fluidez.js` (contador `?fps` y resolución adaptable).
 - `css/`: `tokens.css` tiene el manual en variables; `.tono-faro|ola|brisa|arena` aplica el par de color de cada sitio. Fuentes locales en `fuentes/`.
 - `js/mundo/`:
   - `motor.js`: WebGL (mallas, cielo, dibujo con contorno). `shaders.js`: el acabado (bandas, tramado, grano).

@@ -31,6 +31,7 @@ class Mundo {
     this.calma = calma;                       // prefers-reduced-motion
     this.motor = new Isla.Motor(canvas, pintaRotulos());
     this.aspecto = 1; this.outK = 0;
+    this.escala = 1; this.medida = [1, 1];   // escala: parte de la resolución con que se dibuja el 3D (la baja la fluidez)
 
     this.p = [0, 1, 0]; this.f = [1, 0, 0]; this.camF = [1, 0, 0];
     this.h = 0; this.vh = 0; this.paso = 0; this.vel = 0; this.t = 0;
@@ -64,12 +65,15 @@ class Mundo {
   }
 
   tamano(ancho, alto) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.medida = [ancho, alto];
+    // Con menos escala hay menos píxeles que pintar; dpr sigue midiendo píxeles de pantalla, así la trama y el grano no cambian de tamaño.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2) * this.escala;
     this.motor.tamano(Math.round(ancho * dpr), Math.round(alto * dpr), dpr);
     this.outK = PIXELES_CONTORNO * 2 * Math.tan(FOV * D2R / 2) / alto;   // el contorno se mide en píxeles de pantalla
     this.aspecto = ancho / alto;
   }
 
+  ponEscala(k) { if (k === this.escala) return; this.escala = k; this.tamano(...this.medida); }
   ponNoche(si, alMomento = false) { this.noche = si; if (alMomento) this.nocheK = si ? 1 : 0; }
   ponEn(a, b, rumbo = 0) { const F = frame(a, b, rumbo, 0); this.p = up(a, b); this.f = norm([F[8], F[9], F[10]]); this.camF = this.f.slice(); }
   miraA(a, b) { const q = up(a, b); this.f = norm(sub(q, mulS(this.p, dot(q, this.p)))); this.camF = this.f.slice(); }

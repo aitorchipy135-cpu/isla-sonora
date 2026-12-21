@@ -61,6 +61,9 @@ const AVISOS = {
   sinWebGL: 'Este navegador no puede mostrar el mundo 3D'
 };
 
+// Contador de fluidez (solo con ?fps en la dirección).
+const FLUIDEZ = { contador: (fps, ms, pct) => `${fps} fps · ${ms} ms · 3D al ${pct} %` };
+
 // Menú ☰ del móvil y ayuda de controles.
 const MENU = {
   titulo: 'Menú', anochecer: '☾ Anochecer', amanecer: '☀ Amanecer',
@@ -70,5 +73,5 @@ const MENU = {
   teclado: 'W / ↑ andar · A D girar · Arrastra para mirar · Shift correr · Espacio saltar · E hablar · N día / noche'
 };
 
-Isla.datos = { ESCENARIOS, ZONAS, DIAS, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MISIONES, AVISOS, MENU };
+Isla.datos = { ESCENARIOS, ZONAS, DIAS, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MISIONES, AVISOS, MENU, FLUIDEZ };
 })();
