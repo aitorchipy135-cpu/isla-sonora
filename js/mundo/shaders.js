@@ -5,8 +5,8 @@
 
 const VERTICES = `
 attribute vec3 aO, aC; attribute float aE; attribute vec2 aU;
-attribute vec3 aP, aN; uniform mat4 uM, uVP; uniform vec3 uOjo; uniform float uOut;
-varying vec3 vN, vW, vC; varying float vE; varying vec2 vU;
+attribute vec3 aP, aN; uniform mat4 uM, uVP, uLuzVP; uniform vec3 uOjo; uniform float uOut;
+varying vec3 vN, vW, vC; varying float vE; varying vec2 vU; varying vec4 vLuz;
 void main() {
   vec4 w = uM * vec4(aP, 1.);
   #ifdef CONTORNO
@@ -14,16 +14,26 @@ void main() {
     w.xyz += (uM * vec4(aO, 0.)).xyz * uOut * length(w.xyz - uOjo);
   #endif
   vW = w.xyz; vN = (uM * vec4(aN, 0.)).xyz; vC = aC; vE = aE; vU = aU;
+  vLuz = uLuzVP * w;                                         // dónde cae este punto en el mapa de sombras del sol
   gl_Position = uVP * w;
 }`;
 
 const COLOR = `precision highp float;
-varying vec3 vN, vW, vC; varying float vE; varying vec2 vU;
+varying vec3 vN, vW, vC; varying float vE; varying vec2 vU; varying vec4 vLuz;
 uniform vec3 uL, uSun, uAmb, uFog, uInk, uTint;
 uniform vec3 uOjo;
-uniform float uFogN, uFogF, uEmK, uAlpha, uRim, uDpr;
-uniform sampler2D uTex; uniform vec3 uPLp[4]; uniform vec3 uPLc[4];
+uniform float uFogN, uFogF, uEmK, uAlpha, uRim, uDpr, uR, uSombraK, uTexel;
+uniform sampler2D uTex, uSombras; uniform vec3 uPLp[4]; uniform vec3 uPLc[4];
 float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float profundidad(vec2 p) { return dot(texture2D(uSombras, p), vec4(1., 1. / 255., 1. / 65025., 1. / 16581375.)); }
+// 1 = le da el sol, 0 = a la sombra. Promedia 9 muestras: el borde de la sombra sale suave, como difuminado a lápiz.
+float sol(float d) {
+  vec3 p = vLuz.xyz * .5 + .5;
+  if (uSombraK <= 0. || p.x < 0. || p.x > 1. || p.y < 0. || p.y > 1.) return 1.;
+  float sesgo = .0012 + .002 * (1. - clamp(d, 0., 1.)), s = 0.;
+  for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) s += step(p.z - sesgo, profundidad(p.xy + vec2(x, y) * uTexel * 1.5));
+  return mix(1., s / 9., uSombraK);
+}
 void main() {
   vec2 px = gl_FragCoord.xy / uDpr;
   float g = (h(floor(px)) - .5) * .075;                       // grano de cartel
@@ -32,10 +42,15 @@ void main() {
   #else
     vec3 base = vC * uTint;
     if (vU.x >= 0.) { vec4 t = texture2D(uTex, vU); base = mix(base, uInk, t.a); }
-    vec3 n = normalize(vN), v = normalize(uOjo - vW);
+    vec3 n = normalize(vN), v = normalize(uOjo - vW), arriba = normalize(vW);
     float d = dot(n, uL);
-    float b = d > .42 ? 1. : (d > -.05 ? .55 : 0.);            // tres bandas
+    // Tres bandas, con el canto suavizado (pincel, no tijera). La sombra proyectada baja a la banda oscura.
+    float b = .55 * smoothstep(-.1, -.02, d) + .45 * smoothstep(.36, .46, d);
+    b *= sol(d);
     vec3 col = base * (uAmb + uSun * b);                       // el ambiente tira a violeta
+    // Contacto con el suelo: las caras verticales se oscurecen al llegar abajo (da peso a los objetos).
+    float alto = length(vW) - uR;
+    col *= mix(1., mix(.68, 1., smoothstep(0., 1.8, alto)), 1. - smoothstep(.75, .95, dot(n, arriba)));
     if (b < .1 && mod(px.x - px.y, 7.) < 1.6) col *= .9;       // tramado en la banda oscura
     float r = 1. - max(dot(n, v), 0.);
     if (r > .7 && d > -.3) col += uSun * .16 * uRim;
@@ -49,6 +64,14 @@ void main() {
     col = mix(col, uFog, smoothstep(uFogN, uFogF, length(vW - uOjo)) * .9);
     gl_FragColor = vec4(col + g, uAlpha);
   #endif
+}`;
+
+// Mapa de sombras: el mundo visto desde el sol, guardando solo la distancia (repartida en los 4 canales RGBA para tener precisión).
+const SOMBRA_VERTICES = 'attribute vec3 aP; uniform mat4 uM, uLuzVP; void main() { gl_Position = uLuzVP * uM * vec4(aP, 1.); }';
+const SOMBRA_COLOR = `precision highp float;
+void main() {
+  vec4 e = fract(gl_FragCoord.z * vec4(1., 255., 65025., 16581375.));
+  gl_FragColor = e - e.yzww * vec4(1. / 255., 1. / 255., 1. / 255., 0.);
 }`;
 
 const CIELO_VERTICES = 'attribute vec2 aP; varying vec2 vP; void main() { vP = aP; gl_Position = vec4(aP, .999, 1.); }';
@@ -66,5 +89,5 @@ void main() {
   gl_FragColor = vec4(c + (h(floor(px) + 3.) - .5) * .06, 1.);
 }`;
 
-Isla.shaders = { VERTICES, COLOR, CIELO_VERTICES, CIELO_COLOR };
+Isla.shaders = { VERTICES, COLOR, CIELO_VERTICES, CIELO_COLOR, SOMBRA_VERTICES, SOMBRA_COLOR };
 })();

@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 
-const { R, D2R, V, T, RX, RY, RZ, mul, mulS, dot, up, hex, frame } = Isla.mate;
+const { R, D2R, gm, V, T, RX, RY, RZ, mul, mulS, dot, up, hex, frame } = Isla.mate;
 const { Builder } = Isla.constructor;
 const { uvFor } = Isla.rotulos;
 const { C } = Isla.paleta;
@@ -19,30 +19,34 @@ const SEC = [
 ];
 function dB(b1, b2) { var d = ((b1 - b2) % 360 + 540) % 360 - 180; return Math.abs(d); }
 function mixH(h1, h2, k) { var a = hex(h1), b = hex(h2); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+// r: radio en METROS (se pasa a grados abajo). ZONES: dónde sale «PULSA E». SOLID: lo que no se puede atravesar.
 const ZONES = [
-  { id: 'tq', name: 'Taquilla', act: 'Hablar con Maru', a: 9.5, b: -60, r: 5 },
-  { id: 'info', name: 'Punto de info', act: 'Abrir la libreta', a: 10, b: 60, r: 5 },
-  { id: 'main', name: 'Escenario Faro', act: 'Ver cartel', a: 15, b: 0, r: 7 },
-  { id: 's2', name: 'Escenario Ola', act: 'Ver horarios', a: 18.5, b: 120, r: 6.5 },
-  { id: 's3', name: 'Escenario Brisa', act: 'Ver horarios', a: 18.5, b: -120, r: 6.5 },
-  { id: 'food', name: 'Comida', act: 'Pedir algo', a: 11, b: 180, r: 5.5 },
-  { id: 'wheel', name: 'Mirador', act: 'Subir a la noria', a: 25, b: -60, r: 6 },
-  { id: 'sec', name: 'Carpa secreta', act: 'Asomarte', a: 36, b: 60, r: 5.5 },
-  { id: 'faro', name: 'El faro', act: 'Mirar el mar', a: 46, b: 22, r: 6 }
-];
+  { id: 'tq', name: 'Taquilla', act: 'Hablar con Maru', a: 9.5, b: -60, r: 6 },
+  { id: 'info', name: 'Punto de info', act: 'Abrir la libreta', a: 10, b: 60, r: 6 },
+  { id: 'main', name: 'Escenario Faro', act: 'Ver cartel', a: 15, b: 0, r: 9 },
+  { id: 's2', name: 'Escenario Ola', act: 'Ver horarios', a: 18.5, b: 120, r: 8 },
+  { id: 's3', name: 'Escenario Brisa', act: 'Ver horarios', a: 18.5, b: -120, r: 8 },
+  { id: 'food', name: 'Comida', act: 'Pedir algo', a: 11, b: 180, r: 7 },
+  { id: 'wheel', name: 'Mirador', act: 'Subir a la noria', a: 25, b: -60, r: 7 },
+  { id: 'sec', name: 'Carpa secreta', act: 'Asomarte', a: 36, b: 60, r: 7 },
+  { id: 'faro', name: 'El faro', act: 'Mirar el mar', a: 46, b: 22, r: 8 }
+].map((z) => ({ ...z, r: gm(z.r) }));
 const SOLID = [
-  { a: 21, b: 0, r: 9.5 }, { a: 24, b: 120, r: 6.8 }, { a: 24, b: -120, r: 6.8 }, { a: 30, b: -60, r: 4 },
-  { a: 11.5, b: -60, r: 3.2 }, { a: 12, b: 60, r: 2.6 }, { a: 14.5, b: 171, r: 3 }, { a: 14.5, b: 189, r: 3 }, { a: 40, b: 60, r: 4.2 }
-];
-function far(a, b, list, m) { var p = up(a, b); for (var i = 0; i < list.length; i++) { var q = up(list[i].a, list[i].b); if (Math.acos(Math.min(1, dot(p, q))) / D2R < list[i].r + m) return false; } return true; }
+  { a: 21, b: 0, r: 8.6 }, { a: 24, b: 120, r: 6.4 }, { a: 24, b: -120, r: 6.4 }, { a: 30, b: -60, r: 3.6 },
+  { a: 11.5, b: -60, r: 3.2 }, { a: 12, b: 60, r: 2.4 }, { a: 14.5, b: 171, r: 3 }, { a: 14.5, b: 189, r: 3 }, { a: 40, b: 60, r: 4.2 }
+].map((s) => ({ ...s, r: gm(s.r) }));
+// ¿Está (a, b) a más de m METROS de todo lo de la lista? (r de la lista, ya en grados)
+function far(a, b, list, m) { var p = up(a, b), mg = gm(m || 0); for (var i = 0; i < list.length; i++) { var q = up(list[i].a, list[i].b); if (Math.acos(Math.min(1, dot(p, q))) / D2R < list[i].r + mg) return false; } return true; }
 function secAt(a, b) { if (a < 10 || a > 56) return null; for (var i = 0; i < 3; i++) if (dB(b, SEC[i].b) < 42) return SEC[i]; return null; }
 
 // ground: plaza neutra, lonas de color por zona, césped artificial entre zonas, playa y mar
 function suelo(W) {
   (function () {
-    var seg = 120, sv = 120;
+    // Filas finas (0,6°) hasta el mar, que es donde se anda y se mira; gruesas (3°) en la cara oculta del planeta.
+    var seg = 240, filas = []; for (var g = 0; g < 66; g += 0.6) filas.push(g); for (var g2 = 66; g2 < 180; g2 += 3) filas.push(g2); filas.push(180);
+    var sv = filas.length - 1;
     var pt = function (i, j) {
-      var u = i / seg * Math.PI * 2, v = j / sv * Math.PI; var n = [Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u)];
+      var u = i / seg * Math.PI * 2, v = filas[j] * D2R; var n = [Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u)];
       var deg = v / D2R, bd = u / D2R, rr = R, c;
       if (deg > 64) { rr = R - 0.9; c = hex((Math.sin(u * 18 + v * 40) > 0.6) ? C.sea2 : C.sea); }
       else if (deg > 57) { c = hex(C.sand); rr = R - (deg - 57) / 7 * 0.6; }
@@ -217,20 +221,50 @@ function faroReal(W) {
   W.pop();
 }
 
-// césped artificial entre zonas: jardineras, toldos y bancos
+// césped entre zonas: árboles en jardinera, pinos piñoneros, toldos con bancos; palmeras en la playa.
+// Se reparten al azar (siempre el mismo azar: semilla fija) dejando aire entre ellos y con lo que no se puede atravesar.
+var ARBOLES = [];
+function arbolJardinera(W, s) {
+  W.color(C.bone).box(2.6, 0.9, 2.6, 0, 0, 0).color(C.brown).cyl(0.26, 0.2, 1.8 * s, 8, 0, 0.9, 0);
+  var verde = rnd() < 0.5 ? C.grass : C.green;
+  W.color(verde).sph(1.5 * s, 1.3 * s, 1.5 * s, 0, 2.9 + 1.6 * s, 0, 12).sph(1.05 * s, 0.95 * s, 1.05 * s, 0.9 * s, 2.5 + 1.4 * s, 0.4 * s, 10).sph(1 * s, 0.9 * s, 1 * s, -0.8 * s, 2.6 + 1.3 * s, -0.5 * s, 10);
+}
+function pino(W, s) {
+  W.color(C.brown).cyl(0.32, 0.2, 6 * s, 8, 0, 0, 0).push(mul(T(0, 4 * s, 0), RZ(0.5))).cyl(0.14, 0.1, 2 * s, 6, 0, 0, 0).pop();
+  W.color(C.green).sph(3 * s, 1 * s, 3 * s, 0, 6.2 * s, 0, 14).sph(1.9 * s, 0.8 * s, 1.9 * s, -1.6 * s, 5.6 * s, 0.6 * s, 12).color(C.grass).sph(1.6 * s, 0.7 * s, 1.6 * s, 1.5 * s, 6.7 * s, -0.5 * s, 12);
+}
+function palmera(W, s) {
+  for (var i = 0; i < 6; i++) W.push(mul(T(i * 0.12 * s, i * 1.1 * s, 0), RZ(-i * 0.04))).color(i % 2 ? C.brown : C.sand).cyl(0.34 - i * 0.025, 0.3 - i * 0.025, 1.15 * s, 8, 0, 0, 0).pop();
+  W.push(T(0.75 * s, 6.6 * s, 0));
+  for (var k = 0; k < 7; k++) W.push(mul(RY(k / 7 * Math.PI * 2), RZ(-1.05))).color(k % 2 ? C.green : C.grass).sph(0.5 * s, 2.4 * s, 0.22 * s, 0, 2.1 * s, 0, 8).pop();
+  W.pop();
+}
 function cesped(W) {
+  W.detalle(1);
+  // claros: toldos con banco y la entrada de la carpa secreta (que se vea si te acercas)
+  var claros = SOLID.concat([-60, 60, 180].map(function (b) { return { a: 19, b: b, r: gm(5) }; }), [{ a: 36, b: 60, r: gm(4) }, { a: 10, b: 180, r: gm(6) }]);
   [-60, 60, 180].forEach(function (b) {
-    for (var a = 16; a <= 52; a += 4.5) {
-      [-6, 6].forEach(function (o) {
-        if (!far(a, b + o, SOLID, 1.5)) return;
-        var s = 0.9 + rnd() * 0.4;
-        W.push(frame(a, b + o, rnd() * 90, 0)).color(C.bone).box(2.4, 1, 2.4, 0, 0, 0).color(C.brown).cyl(0.25, 0.22, 1.6 * s, 6, 0, 1, 0).color(rnd() < 0.5 ? C.grass : C.green).sph(1.5 * s, 1.3 * s, 1.5 * s, 0, 2.6 + 1.6 * s, 0, 12).pop();
-      });
+    var puestos = 0;
+    for (var intento = 0; intento < 900 && puestos < 34; intento++) {
+      var a = 13 + rnd() * 43, ancho = 17 - 4 * Math.max(0, (20 - a) / 7), bb = b + (rnd() * 2 - 1) * ancho;
+      var alto = a > 30 && rnd() < 0.55;           // lejos de la plaza, más pinos grandes
+      if (!far(a, bb, claros, alto ? 3.5 : 2.5) || !far(a, bb, ARBOLES, alto ? 6 : 4.5)) continue;
+      ARBOLES.push({ a: a, b: bb, r: gm(alto ? 1.5 : 1.3) });
+      var s = 0.85 + rnd() * 0.4;
+      W.push(frame(a, bb, rnd() * 360, 0)); (alto ? pino : arbolJardinera)(W, s); W.pop();
+      puestos++;
     }
     W.push(frame(19, b, 0, 0)).color(C.bone).box(0.3, 4.6, 0.3, -3, 0, -2).box(0.3, 4.6, 0.3, 3, 0, -2).box(0.3, 4.6, 0.3, 0, 0, 2.6);
     W.push(mul(T(0, 4.2, 0), RX(-0.12))).color(C.bone).box(7, 0.14, 5.6, 0, 0, 0.2).pop();
     W.color(C.violet).box(4, 0.5, 1.2, 0, 0.5, 0).pop();
   });
+  // palmeras en la arena, alrededor de toda la explanada (dejando libre el faro)
+  for (var i = 0; i < 26; i++) {
+    var pb = i / 26 * 360 + (rnd() - 0.5) * 8, pa = 59 + rnd() * 3;
+    if (!far(pa, pb, [{ a: 56, b: 22, r: gm(9) }], 0)) continue;
+    W.push(frame(pa, pb, rnd() * 360, -0.2)); palmera(W, 0.9 + rnd() * 0.35); W.pop();
+  }
+  W.detalle();
 }
 
 // farolas en la plaza
@@ -241,6 +275,7 @@ function farolas(W) {
 const WHEEL = frame(30, -60, 0, 0), HUB = 12.5;
 
 function construyeRecinto() {
+  ARBOLES.length = 0;
   const W = Builder();
   suelo(W);
   const decals = caminos(W);
@@ -250,5 +285,5 @@ function construyeRecinto() {
   return { world: W, decals, rotor, cabinas };
 }
 
-Isla.recinto = { rnd, reiniciaAzar, SEC, dB, ZONES, SOLID, far, secAt, WHEEL, construyeRecinto, HUB };
+Isla.recinto = { rnd, reiniciaAzar, SEC, dB, ZONES, SOLID, ARBOLES, far, secAt, WHEEL, construyeRecinto, HUB };
 })();

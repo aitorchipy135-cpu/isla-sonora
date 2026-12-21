@@ -1,8 +1,8 @@
 // Motor 3D mínimo escrito con la API WebGL del navegador. Sin librerías.
-// Sabe tres cosas: guardar mallas, pintar el cielo y dibujar una malla con su contorno.
+// Sabe cuatro cosas: guardar mallas, pintar el cielo, dibujar una malla con su contorno y calcular sombras.
 (function () {
 'use strict';
-const { VERTICES, COLOR, CIELO_VERTICES, CIELO_COLOR } = Isla.shaders;
+const { VERTICES, COLOR, CIELO_VERTICES, CIELO_COLOR, SOMBRA_VERTICES, SOMBRA_COLOR } = Isla.shaders;
 
 // Cada vértice ocupa 15 números, en este orden (los escribe constructor.js).
 const ATRIBUTOS = [['aP', 3], ['aN', 3], ['aO', 3], ['aC', 3], ['aE', 1], ['aU', 2]];
@@ -15,6 +15,8 @@ class Motor {
     this.relleno = this.#programa(VERTICES, COLOR);
     this.contorno = this.#programa('#define CONTORNO\n' + VERTICES, '#define CONTORNO\n' + COLOR);
     this.cielo = this.#programa(CIELO_VERTICES, CIELO_COLOR);
+    this.sombra = this.#programa(SOMBRA_VERTICES, SOMBRA_COLOR);
+    this.mapa = this.#mapaDeSombras();
     this.pantalla = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.pantalla);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -24,6 +26,24 @@ class Motor {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+
+  // Una textura donde el sol «dibuja» lo lejos que está cada cosa. Va en la unidad de textura 1 (la 0 es la de los rótulos).
+  #mapaDeSombras() {
+    const gl = this.gl, n = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+    const tex = gl.createTexture(), fbo = gl.createFramebuffer(), rb = gl.createRenderbuffer();
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((f) => gl.texParameteri(gl.TEXTURE_2D, f, gl.NEAREST));
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((w) => gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE));
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, n, n);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return ok ? { fbo, n } : null;   // si el navegador no puede, se juega sin sombras proyectadas
   }
 
   #programa(vertices, color) {
@@ -50,6 +70,7 @@ class Motor {
     const gl = this.gl, x = u[nombre];
     if (!x) return;
     if (x.type === gl.FLOAT_MAT4) gl.uniformMatrix4fv(x.donde, false, v);
+    else if (x.type === gl.SAMPLER_2D) gl.uniform1i(x.donde, v);
     else if (x.type === gl.FLOAT_VEC3) gl.uniform3fv(x.donde, v);
     else gl.uniform1f(x.donde, v);
   }
@@ -81,18 +102,37 @@ class Motor {
   camara(vp, ojo, comunes) {
     for (const prog of [this.relleno, this.contorno]) {
       this.gl.useProgram(prog.p);
-      Object.entries({ uVP: vp, uOjo: ojo, uDpr: this.dpr, ...comunes }).forEach(([n, v]) => this.#envia(prog, n, v));
+      Object.entries({ uVP: vp, uOjo: ojo, uDpr: this.dpr, uSombras: 1, uTexel: this.mapa ? 1 / this.mapa.n : 0, ...comunes }).forEach(([n, v]) => this.#envia(prog, n, v));
     }
+  }
+
+  #usaMalla(malla) {
+    if (this.actual === malla) return;
+    const gl = this.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, malla.buffer);
+    let o = 0;
+    ATRIBUTOS.forEach(([, n], i) => { gl.vertexAttribPointer(i, n, gl.FLOAT, false, 60, o * 4); o += n; });
+    this.actual = malla;
+  }
+
+  // Paso de sombras: dibuja la lista [malla, matriz] desde el sol. Va ANTES de empieza().
+  // Se dibujan las caras traseras (cullFace FRONT): así una superficie no se hace sombra a sí misma.
+  sombras(luzVP, lista) {
+    const gl = this.gl, S = this.mapa;
+    if (!S) return false;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, S.fbo); gl.viewport(0, 0, S.n, S.n);
+    gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);
+    gl.useProgram(this.sombra.p); this.#envia(this.sombra, 'uLuzVP', luzVP);
+    for (const [malla, M] of lista) { this.#usaMalla(malla); this.#envia(this.sombra, 'uM', M); gl.drawArrays(gl.TRIANGLES, 0, malla.n); }
+    gl.cullFace(gl.BACK); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.clearColor(0, 0, 0, 1);
+    return true;
   }
 
   dibuja(malla, M, { linea = true, alfa = 1, tinte = [1, 1, 1], borde = 1 } = {}) {
     const gl = this.gl;
-    if (this.actual !== malla) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, malla.buffer);
-      let o = 0;
-      ATRIBUTOS.forEach(([, n], i) => { gl.vertexAttribPointer(i, n, gl.FLOAT, false, 60, o * 4); o += n; });
-      this.actual = malla;
-    }
+    this.#usaMalla(malla);
     gl.useProgram(this.relleno.p);
     this.#envia(this.relleno, 'uM', M); this.#envia(this.relleno, 'uAlpha', alfa); this.#envia(this.relleno, 'uTint', tinte); this.#envia(this.relleno, 'uRim', borde);
     gl.drawArrays(gl.TRIANGLES, 0, malla.n);

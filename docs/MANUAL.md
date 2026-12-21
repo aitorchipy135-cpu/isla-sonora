@@ -1,11 +1,11 @@
-# Manual de estilo (V1 · definitivo)
-Versión con imágenes: `diseno/pantallas/manual-de-estilo.jpg`. Lienzo: https://claude.ai/artifact/23eNAPo9tBeRBsJ9HF2RFF
+# Manual de estilo (V1.1)
+Versión con imágenes: `diseno/pantallas/manual-de-estilo.jpg` (es la V1: la «Técnica 3D» y la explanada han cambiado, ver abajo). Lienzo: https://claude.ai/artifact/23eNAPo9tBeRBsJ9HF2RFF
 
 ## Principios
 - **Una sola identidad**: misma paleta, tipografía y acabado en todo.
 - **El color es el sitio**: orienta, como una línea de metro. Nunca describe un género, un público ni un día.
 - **Artificial y honesto**: montaje de festival (lonas, pilares, torres de luz), no paisajes inventados.
-- **3D hecho a mano**: una ilustración que se mueve, no un videojuego realista.
+- **3D hecho a mano**: un videojuego con acabado de dibujo, como Messenger (Abeto). Volumen y sombras de juego; nunca fotorrealista.
 
 ## Color
 - Base: Tinta #121018 · Hueso #FFF6E5 · Violeta #5A3DF5 · Arena #F4E8D0 · Césped #3FCF6E · Mar #3A78FF
@@ -23,13 +23,14 @@ Versión con imágenes: `diseno/pantallas/manual-de-estilo.jpg`. Lienzo: https:/
 - Logotipo: «isla sonora» letra a letra con colores de la paleta, contorno de 6 px y sombra dura. En pequeño, píldora naranja.
 
 ## Técnica 3D
-Luz en 3 bandas · sombra que tiñe a violeta · contorno negro constante de 3,2 px · tramado diagonal en lo más oscuro · grano de cartel · planeta de radio corto · formas simples y redondeadas. Nada de texturas fotográficas, reflejos ni sombras realistas.
+Luz en 3 bandas con el canto suavizado · sombras proyectadas por el sol, de borde suave, que tiñen a violeta · oscurecimiento donde los objetos tocan el suelo · contorno negro constante de 3,2 px · tramado diagonal en lo más oscuro · grano de cartel · aristas achaflanadas y curvas con más polígonos · planeta de 104 m de radio, con recorrido a pie (de la plaza al Faro, unos 5 s andando). Colores llamativos de la paleta. Nada de texturas fotográficas ni reflejos.
 
 Motor propio en WebGL, sin librerías.
 
 ## Explanada
 - Plaza neutra: taquilla con Maru, info, comida, farolas y poste de direcciones.
-- Faro delante; Ola y Brisa a los lados. Césped entre zonas, con la noria y la carpa secreta. Alrededor, playa y mar.
+- Faro delante; Ola y Brisa a los lados. Césped entre zonas, con la noria, la carpa secreta, árboles en jardinera y pinos. Alrededor, playa con palmeras y mar.
+- Público delante de los tres escenarios, en grupos sentados en el césped y paseando por la plaza.
 - Kit por zona: lona a rayas, entrada de dos pilares, dos torres de luz, banderolas, camino que se tiñe y escenario propio.
 
 ## Componentes
@@ -37,6 +38,9 @@ Botón principal hueso, contorno de 5 px, uno por pantalla · chip de zona arrib
 
 ## Personajes
 Protagonista de cuerpo redondo rosa, gorro violeta y piernas tinta, sin rasgos de género. Maru, criatura naranja de la taquilla. Público variado, igual en las tres zonas.
+
+## Cambios V1.1 (diciembre 2026)
+Decididos con el diseñador: el planeta pasa de 52 a 104 m de radio, las zonas se separan y el acabado se acerca a un videojuego (sombras proyectadas, chaflanes, más polígonos) manteniendo el contorno, las bandas, el tramado y el grano.
 
 ## Día y noche (tecla N)
 De noche, cada zona brilla con su color y se orienta por tres resplandores.
