@@ -15,9 +15,9 @@ dialog::backdrop { background: rgb(58 30 160 / .5); }
 .escenario[data-destacado] { box-shadow: var(--sombra-fuerte); translate: 0 -4px; }
 .escenario h3 { align-self: flex-start; padding: 4px 10px; font: 400 13px var(--interfaz); background: var(--hueso); border: 3px solid var(--tinta); border-radius: 999px; }
 .escenario ol { display: grid; gap: 10px; }
-.fila { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; background: var(--hueso); border: var(--linea) solid var(--tinta); border-radius: 12px; }
-button.fila:hover { background: var(--arena); } .fila__ver { margin-left: auto; font-size: 18px; }
-.escenario time { font-size: 13px; } .escenario strong { font: 900 24px/1 var(--titular); letter-spacing: -.03em; text-transform: none; }
+.fila { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 10px 12px; text-align: left; background: var(--hueso); border: var(--linea) solid var(--tinta); border-radius: 12px; }
+button.fila:hover { background: var(--arena); } .fila__ver { margin-left: auto; font-size: 16px; }
+.escenario time { flex: none; font-size: 13px; } .escenario strong { font: 900 22px/1 var(--titular); letter-spacing: -.04em; text-transform: none; }
 
 .columnas--entradas { gap: 26px; margin-top: 34px; }
 .entrada { display: flex; flex-direction: column; gap: 6px; padding: 22px; background: var(--trama), var(--c); border: 6px solid var(--tinta); border-radius: 18px; box-shadow: var(--sombra-fuerte); }

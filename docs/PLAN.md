@@ -5,7 +5,7 @@
 - Vercel publica una versión de prueba con cada commit de la rama. Enlace fijo a la última: https://isla-sonora-git-claude-youthful-bell-64r01o-aitor20.vercel.app (pide iniciar sesión en Vercel).
 - Fase 2 hecha: pantallas y público, pelotas y conos, noria, carpa de DJ y música (aprobada tal cual).
 - Fase 1 cerrada: fluidez medida en un ordenador (144 fps, tope de su pantalla) y en un iPhone 13 (54–55 fps, 3D al 100 %).
-- Fase 3 en marcha: ficha de artista propuesta con 3 artistas de ejemplo (Lumen, Coral, Los Anzuelos). Falta tu visto bueno; después, los 36.
+- Fase 3 hecha: ficha de artista aprobada y los 36 artistas del cartel (12 por día, 4 por escenario), con retrato 3D, texto y canción. Falta que la revises en el navegador.
 - Sin decidir (de la comparación con las pantallas aprobadas): «TOCA E» en móvil en vez de «PULSA E», entradas y mapa en móvil, paneles en móvil, detalles de textos y la pantalla de noche. Y las decisiones pendientes 1, 3 y 4 de abajo.
 - Los pósters se regeneran desde el navegador: el encuadre está en `PORTADA` (`js/mundo/Mundo.js`).
 
@@ -63,19 +63,20 @@ Orden acordado: pantallas y público → pelotas y conos → noria → carpa →
 - Choques: jardineras, pinos, palmeras, farolas y mantas de picnic ya no se atraviesan; el personaje resbala por su borde.
 - Movimiento: el giro arranca y frena en 0,15 s; la cámara va menos rezagada al girar; cadencia de persona (3 pasos/s al trote, antes 6,5); hacia atrás despacio y con las piernas hacia atrás; el cuerpo se inclina al correr y hacia dentro en las curvas.
 
-## Fase 3 · Artistas invitados
+## Fase 3 · Artistas invitados ✓
 - Artistas ficticios: nombre, ciudad, texto breve, imagen propia y canción de referencia.
 - Ficha de artista desde los horarios y desde cada escenario. Primero se diseña la pantalla; aún no existe.
 - La ficha lleva el color del escenario donde toca, nunca el de su género.
 
 Decidido (22 de diciembre): retrato 3D hecho con el motor del juego · 36 artistas distintos (4 por escenario y día) · la canción de referencia es una de las 6 CC0, según su estilo.
 
-Propuesta (pendiente de aprobar):
+Ficha (aprobada el 22 de diciembre):
 - En el horario, las filas con ficha son botones con «→». La ficha: antetítulo en píldora con escenario, día y hora; nombre en Rubik; retrato girado; ciudad en chip; texto en Patrick Hand; tarjeta de la canción con «▶ Escuchar»; vuelta al horario de ese día.
 - Color: la píldora, el fondo del retrato y la tarjeta de la canción llevan el par del escenario.
 - «Escuchar» calla la música de las zonas mientras suena y la devuelve al parar o cerrar. Funciona igual en «Versión sin 3D».
 - Retratos: `herramientas/retratos.html` dibuja a cada artista según su `look` en `datos.js` (piel, pelo, ropa, pose y objeto: micro, guitarra, cascos…) y guarda `img/artistas/<id>.jpg`. No es parte de la web; se abre solo para regenerarlos.
 - Desde cada escenario: hoy E abre el horario con ese escenario destacado, y de ahí la ficha.
+- Cartel: 36 artistas en `ARTISTAS` (`js/datos.js`), cada uno una vez. Los nombres de relleno que llevaban el nombre de una zona (Dúo Faro, Brisa 9, Ola Lenta) se cambiaron, porque confundían el color: Dúo Persiana, Nueve Lunas y Siesta Larga. Estilos repartidos en los tres escenarios (8 pop, 7 rock, 6 funk, 5 house, 5 reggae, 5 techno). Retratos: unos 3 MB en total, y cada uno se descarga solo al abrir su ficha.
 
 ## Fase 4 · Modelos y acabado
 - Enriquecer los modelos combinando más formas del constructor, conservando el acabado (adelantado en parte: chaflanes, más polígonos y sombras).
