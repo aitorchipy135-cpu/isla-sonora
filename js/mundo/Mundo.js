@@ -238,7 +238,8 @@ class Mundo {
     // 3. Cielo y mundo desde la cámara
     motor.empieza(luz.arriba, luz.abajo, luz.estrellas);
     motor.camara(vp, ojo, { ...luz.comunes, uLuzVP: luzVP, uSombraK: hay ? 1 - nk * 0.75 : 0, uR: R,
-      uHeroe: mulS(this.p, R + this.h + 1), uCorte: suave(this.vuelo) });   // en la portada no se abre nada
+      uHeroe: mulS(this.p, R + this.h + 1), uCorte: suave(this.vuelo),
+      uPisa: mulS(this.p, R), uT: this.calma ? 0 : this.t, uMueve: this.calma ? 0 : 1 });   // pantallas y público que salta   // en la portada no se abre nada
     const pinta = (malla, M, op) => motor.dibuja(malla, M, { borde, ...op });
     for (const [malla, M, op] of lista) pinta(malla, M, op);
     pinta(g.caminos, I(), { linea: false });

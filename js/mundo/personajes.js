@@ -100,7 +100,8 @@ function construyePersonajes() {
       var a = a0 + rnd() * (a1 - a0), b = bc - bw + rnd() * bw * 2;
       if (!far(a, b, libre, 0) || !far(a, b, gente, 0.72)) continue;
       gente.push({ a: a, b: b, r: 0 });
-      publico[i % GRUPOS].push(frame(a, b, 180 + (rnd() - 0.5) * 30, 0)); persona(publico[i % GRUPOS], tipo(true), 6); publico[i % GRUPOS].pop();
+      // El ancla (−1000 − a, b) dice al shader dónde está esta persona: así salta entera cuando el personaje pasa cerca.
+      publico[i % GRUPOS].ancla([-1000 - a, b]).push(frame(a, b, 180 + (rnd() - 0.5) * 30, 0)); persona(publico[i % GRUPOS], tipo(true), 6); publico[i % GRUPOS].pop().ancla(null);
       i++;
     }
   }

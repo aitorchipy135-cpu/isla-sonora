@@ -36,6 +36,8 @@ const SOLID = [
   { a: 11.5, b: -60, r: 3.2 }, { a: 12, b: 60, r: 2.4 }, { a: 14.5, b: 171, r: 3 }, { a: 14.5, b: 189, r: 3 }, { a: 40, b: 60, r: 4.2 }
 ].map((s) => ({ ...s, r: gm(s.r) }));
 // ¿Está (a, b) a más de m METROS de todo lo de la lista? (r de la lista, ya en grados)
+// uv de las pantallas de escenario: el shader dibuja en ellas un ecualizador animado (ver pantalla() en shaders.js).
+const PANTALLA = [2, 0, 3, 1];
 function far(a, b, list, m) { var p = up(a, b), mg = gm(m || 0); for (var i = 0; i < list.length; i++) { var q = up(list[i].a, list[i].b); if (Math.acos(Math.min(1, dot(p, q))) / D2R < list[i].r + mg) return false; } return true; }
 function secAt(a, b) { if (a < 10 || a > 56) return null; for (var i = 0; i < 3; i++) if (dB(b, SEC[i].b) < 42) return SEC[i]; return null; }
 
@@ -112,7 +114,7 @@ function escenarioFaro(W) {
   W.push(frame(21, 0, 0, 0));
   W.color(C.orange).box(18, 1.4, 9, 0, -0.3, 0);
   W.color(C.pink).box(18, 11, 1, 0, 1.1, -4);
-  W.color(C.yellow, 1).box(11, 5.6, 0.4, 0, 3.2, -3.4);
+  W.color(C.yellow, 1).box(11, 5.6, 0.4, 0, 3.2, -3.4, PANTALLA);
   W.color(C.ink).box(11.8, 0.4, 0.5, 0, 2.9, -3.5);
   W.color(C.bone).box(0.9, 12, 0.9, -9.4, -0.3, 4).box(0.9, 12, 0.9, 9.4, -0.3, 4).box(0.9, 12, 0.9, -9.4, -0.3, -4.6).box(0.9, 12, 0.9, 9.4, -0.3, -4.6);
   W.color(C.bone).box(20, 1, 9.6, 0, 11.7, -0.3);
@@ -131,7 +133,7 @@ function escenarioOla(W) {
   W.color(C.blue).cyl(6.5, 6.5, 1.2, 24, 0, -0.2, 0);
   for (var i = 0; i < 6; i++) { var an = i / 6 * Math.PI * 2 + 0.3; W.color(C.bone).box(0.5, 7.4, 0.5, Math.cos(an) * 5.8, 0.9, Math.sin(an) * 5.8); }
   W.color(C.mint).cyl(7.8, 0, 3.6, 12, 0, 8.3, 0).color(C.bone).cyl(7.9, 7.9, 0.5, 12, 0, 7.9, 0);
-  W.color(C.mint, 1).box(6.5, 3.6, 0.4, 0, 2.6, -3);
+  W.color(C.mint, 1).box(6.5, 3.6, 0.4, 0, 2.6, -3, PANTALLA);
   W.color(C.bone).box(9, 1.4, 0.4, 0, 6.4, 5.8, uvFor('ESCENARIO OLA', 9, 1.4));
   W.pop();
 }
@@ -141,7 +143,7 @@ function escenarioBrisa(W) {
   W.push(frame(24, -120, 0, 0));
   W.color(C.yellow).box(13, 1.2, 8, 0, -0.2, 0);
   [[7.2, C.yellow], [6.1, C.orange], [5, C.yellow]].forEach(function (r, k) { var n = 14, L = r[0] * Math.PI / n + 0.15; for (var i = 0; i < n; i++) { var an = (i + 0.5) / n * Math.PI; W.push(mul(T(Math.cos(an) * r[0], 1 + Math.sin(an) * r[0], -2.4 + k * 1.1), RZ(an + Math.PI / 2))).color(r[1]).box(L, 0.8, 0.9, 0, -0.4, 0).pop(); } });
-  W.color(C.yellow, 1).box(6.5, 3.4, 0.4, 0, 1.1, -3.4);
+  W.color(C.yellow, 1).box(6.5, 3.4, 0.4, 0, 1.1, -3.4, PANTALLA);
   W.color(C.bone).box(9.4, 1.4, 0.4, 0, 8.6, -2.4, uvFor('ESCENARIO BRISA', 9.4, 1.4));
   W.pop();
 }

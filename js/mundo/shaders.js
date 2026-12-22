@@ -5,10 +5,18 @@
 
 const VERTICES = `
 attribute vec3 aO, aC; attribute float aE; attribute vec2 aU;
-attribute vec3 aP, aN; uniform mat4 uM, uVP, uLuzVP; uniform vec3 uOjo; uniform float uOut;
+attribute vec3 aP, aN; uniform mat4 uM, uVP, uLuzVP; uniform vec3 uOjo, uPisa; uniform float uOut, uR, uT, uMueve;
 varying vec3 vN, vW, vC; varying float vE; varying vec2 vU; varying vec4 vLuz;
 void main() {
   vec4 w = uM * vec4(aP, 1.);
+  // Público que reacciona: quien está a menos de unos 3 m del personaje salta, cada uno a su ritmo.
+  // El uv guarda dónde está cada persona (a, b): así salta entera, sin deformarse.
+  if (aU.x < -500.) {
+    float a = radians(-aU.x - 1000.), b = radians(aU.y);
+    vec3 ancla = vec3(sin(a) * cos(b), cos(a), sin(a) * sin(b));
+    float k = 1. - smoothstep(1.6, 3.6, distance(ancla * uR, uPisa));
+    w.xyz += ancla * abs(sin(uT * 8. + aU.y * 9.1 + aU.x * 3.7)) * .4 * k * uMueve;
+  }
   #ifdef CONTORNO
     // Se infla con la distancia a la cámara: así la línea mide lo mismo en pantalla, cerca o lejos.
     w.xyz += (uM * vec4(aO, 0.)).xyz * uOut * length(w.xyz - uOjo);
@@ -24,7 +32,18 @@ uniform vec3 uL, uSun, uAmb, uFog, uInk, uTint;
 uniform vec3 uOjo;
 uniform float uFogN, uFogF, uEmK, uAlpha, uRim, uDpr, uR, uSombraK, uTexel;
 uniform sampler2D uTex, uSombras; uniform vec3 uPLp[4]; uniform vec3 uPLc[4];
-uniform vec3 uHeroe; uniform float uCorte, uHeroeK;
+uniform vec3 uHeroe; uniform float uCorte, uHeroeK, uT;
+// Pantallas de escenario: ecualizador de barras por escalones, en hueso con el pico en tinta, sobre el color de la pantalla.
+vec3 pantalla(vec2 uv, vec3 base) {
+  uv.y = 1. - uv.y;
+  float n = 14., i = floor(uv.x * n), x = fract(uv.x * n);
+  float alto = .12 + .74 * abs(sin(uT * (1.7 + mod(i, 3.) * .6) + i * 1.3 + base.b * 6.));
+  alto = floor(alto * 8.) / 8.;                                   // sube y baja a saltos, como un vúmetro
+  vec3 c = base;
+  if (x > .2 && x < .8 && uv.y > .08 && uv.y < alto) c = uv.y > alto - .07 ? uInk : vec3(1., .965, .9);
+  if (uv.y < .04 || uv.y > .96 || uv.x < .02 || uv.x > .98) c = uInk;   // marco
+  return c;
+}
 float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 // Lo que queda entre la cámara y el personaje (público, árboles, farolas) se abre en puntos,
 // con la misma trama de 5 px que los carteles: se ve a través sin que desaparezca de golpe.
@@ -54,7 +73,8 @@ void main() {
     gl_FragColor = vec4(uInk + g * .6, 1.);
   #else
     vec3 base = vC * uTint;
-    if (vU.x >= 0.) { vec4 t = texture2D(uTex, vU); base = mix(base, uInk, t.a); }
+    if (vU.x >= 2.) base = pantalla(vU - vec2(2., 0.), base);
+    else if (vU.x >= 0.) { vec4 t = texture2D(uTex, vU); base = mix(base, uInk, t.a); }
     vec3 n = normalize(vN), v = normalize(uOjo - vW), arriba = normalize(vW);
     float d = dot(n, uL);
     // Tres bandas, con el canto suavizado (pincel, no tijera). La sombra proyectada baja a la banda oscura.

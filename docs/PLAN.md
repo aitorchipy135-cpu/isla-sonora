@@ -31,11 +31,20 @@
 - ✓ Guardar misiones y entrada en el navegador (`localStorage`). Al volver, aviso «Seguimos donde lo dejaste». Sin botón de borrar progreso, de momento.
 
 ## Fase 2 · Que se pueda jugar
+Orden acordado: pantallas y público → pelotas y conos → noria → carpa → música.
+- ✓ Pantallas de los escenarios animadas (ecualizador por escalones, dibujado en el shader). Público que reacciona al pasar: quien está a unos 3 m salta. Quieto con movimiento reducido.
+- Objetos que se pueden empujar, con una física sencilla escrita a mano. Decidido: pelotas de playa gigantes en el césped y conos cerca de los servicios.
 - Subir a la noria: la cámara acompaña a la cabina.
-- Interior de la carpa secreta.
-- Pantallas de los escenarios animadas. Público que reacciona al pasar.
-- Música opcional por zona, apagada por defecto. Con la Web Audio API del navegador. Hace falta música con licencia.
-- Objetos que se pueden empujar, con una física sencilla escrita a mano.
+- Interior de la carpa secreta. Decidido: mini sala de DJ (se entra andando, la lona se abre en corte; cabina, bola de espejos, luces violeta y gente bailando).
+- Música opcional por zona, apagada por defecto. Se busca música libre de calidad (ver abajo); un archivo por escenario y otro para la carpa, en `musica/`.
+
+### Música libre: dónde buscar
+- FreePD (freepd.com): dominio público (CC0). Sin atribución. La opción más segura.
+- Pixabay Music: licencia de Pixabay, uso en webs sin atribución; no se puede ofrecer la canción suelta para descargar.
+- OpenGameArt e itch.io: bucles CC0 pensados para repetirse. Calidad desigual; algunos hechos con IA (mirar la ficha).
+- Incompetech (Kevin MacLeod): CC BY 4.0, obliga a citar autor y licencia (se pondría en la libreta).
+- Evitar: licencias «NC» o «ND» si la web se publica, la biblioteca de audio de YouTube y canciones comerciales.
+- Formato: MP3 (lo leen todos los navegadores, también Safari), bucles de 1–2 min a 128 kbps (≈1–2 MB cada uno).
 
 ## Fase 3 · Artistas invitados
 - Artistas ficticios: nombre, ciudad, texto breve, imagen propia y canción de referencia.

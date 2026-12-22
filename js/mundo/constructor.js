@@ -14,17 +14,19 @@ const BISEL = 0.14;   // metros de chaflán en las aristas de las cajas; con DET
 function Builder(detalle) {
   var det = detalle == null ? DETALLE : detalle;
   var S = function (seg) { return seg < 6 ? seg : Math.min(64, Math.round(seg * det)); };   // < 6 lados es una forma buscada (pirámide, lona), no se toca
-  var d = [], M = I(), st = [], col = [1, 1, 1], em = 0, ol = 1, uvR = null;
+  var d = [], M = I(), st = [], col = [1, 1, 1], em = 0, ol = 1, uvR = null, anc = null;
   var B = {
     data: d,
     // Cambia el nivel de detalle de lo que se construya a partir de aquí (la vegetación va con 1: se ve de lejos).
     detalle: function (n) { det = n == null ? DETALLE : n; return B; },
     color: function (h, e) { col = typeof h === 'string' ? hex(h) : h; em = e || 0; return B; },
     outline: function (on) { ol = on ? 1 : 0; return B; },
+    // Ancla: guarda en el uv de todo lo que siga un dato propio (p. ej. dónde está cada persona del público). null la quita.
+    ancla: function (uv) { anc = uv; return B; },
     push: function (m) { st.push(M); M = mul(M, m); return B; },
     pop: function () { M = st.pop(); return B; },
     vtx: function (p, n, o, uv) {
-      var P = tp(M, p), N = tv(M, n), O = tv(M, o);
+      var P = tp(M, p), N = tv(M, n), O = tv(M, o); uv = uv || anc;
       d.push(P[0], P[1], P[2], N[0], N[1], N[2], O[0] * ol, O[1] * ol, O[2] * ol, col[0], col[1], col[2], em, uv ? uv[0] : -1, uv ? uv[1] : -1);
     },
     quad: function (a, b, c, e, n, oa, ob, oc, oe, uvs) {
