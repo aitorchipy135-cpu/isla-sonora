@@ -5,7 +5,7 @@
 const { R, D2R, I, T, RX, RY, RZ, mul, mulS, add, sub, dot, cross, norm, basis, persp, orto, lookAt, tp, hex, up, frame, mix3 } = Isla.mate;
 const { C, CIELO } = Isla.paleta;
 const { pintaRotulos } = Isla.rotulos;
-const { SEC, ZONES, SOLID, secAt, rnd, reiniciaAzar, WHEEL, HUB, CABINA, CARPA, construyeRecinto } = Isla.recinto;
+const { SEC, ZONES, SOLID, ARBOLES, secAt, rnd, reiniciaAzar, WHEEL, HUB, CABINA, CARPA, construyeRecinto } = Isla.recinto;
 const { construyePersonajes, GRUPOS, CUERPO } = Isla.personajes;
 
 const PIXELES_CONTORNO = 2.4, FOV = 54,   // contorno más fino que en la V1 (3,2): con personas a escala real, el grueso las volvía muñecos
@@ -38,6 +38,7 @@ class Mundo {
 
     this.p = [0, 1, 0]; this.f = [1, 0, 0]; this.camF = [1, 0, 0];
     this.h = 0; this.vh = 0; this.paso = 0; this.vel = 0; this.t = 0;
+    this.giroV = 0; this.inclina = 0; this.ladea = 0;   // giro con arranque y frenada; el cuerpo se inclina al correr y al girar
     this.noche = false; this.nocheK = 0;
     this.vuelo = entrada && !calma ? 0 : 1;   // 0→1: la cámara baja del planeta al personaje
     this.charla = false; this.charlaK = 0;    // 0→1: la cámara vuela al plano de la conversación con Maru
@@ -72,6 +73,8 @@ class Mundo {
     this.publico = per.publico.map((B, i) => ({ malla: m(B), ph: i / GRUPOS * 6.28 + rnd(), sp: 6 + rnd() * 2 }));
     g.sentados = m(per.sentados);
     this.paseantes = per.strollers.map((c) => ({ ...c, malla: tipos.get(c.m) }));
+    // Troncos, jardineras, farolas y mantas: se rodean (se resbala por su borde). 30 cm de margen para el cuerpo.
+    this.troncos = ARBOLES.filter((o) => o.tronco).map((o) => ({ c: up(o.a, o.b), rr: (o.tronco + 0.3) / R }));
     this.haces = per.STAGES.flatMap((s, j) => s.xs.map((x, i) => ({ s, x, i, j, tinte: hex(s.cols[i]) })));
     this.focos = per.PLIGHTS.map((q) => ({ p: mulS(up(q[0], q[1]), R + q[2]), c: q[3] }));
   }
@@ -207,6 +210,12 @@ class Mundo {
         this.p = norm(add(mulS(c, Math.cos(rr)), mulS(t, Math.sin(rr))));
       }
     }
+    for (const s of this.troncos) {
+      if (Math.acos(Math.min(1, dot(this.p, s.c))) < s.rr) {
+        const t = norm(sub(this.p, mulS(s.c, dot(this.p, s.c))));
+        this.p = norm(add(mulS(s.c, Math.cos(s.rr)), mulS(t, Math.sin(s.rr))));
+      }
+    }
     if (Math.acos(Math.max(-1, Math.min(1, this.p[1]))) > LIMITE) {
       const t = norm([this.p[0], 0, this.p[2]]);
       this.p = [t[0] * Math.sin(LIMITE), Math.cos(LIMITE), t[2] * Math.sin(LIMITE)];
@@ -224,23 +233,32 @@ class Mundo {
     if (!this.calma) this.noriaK = Math.max(0, Math.min(1, this.noriaK + (this.noria ? dt : -dt) / 1.2));
     else this.noriaK = this.noria ? 1 : 0;
     if (this.noria) {   // montado: no se anda; el viaje mueve al personaje
-      this.#viaje(dt); this.vel = 0;
+      this.#viaje(dt); this.vel = 0; this.giroV = 0;
       Isla.objetos.avanza(this.cosas, dt, { p: this.p, f: this.f, vel: 0, h: this.h }, LIMITE / D2R);
       return;
     }
-    const g = giro * dt * 2.4 + arrastre;
+    // Giro: la velocidad de giro llega a su valor en ~0,1 s y se frena igual (antes arrancaba y paraba en seco).
+    this.giroV += (giro * 2.6 - this.giroV) * Math.min(1, dt * 12);
+    const g = this.giroV * dt + arrastre;
     if (g) this.f = norm(add(mulS(this.f, Math.cos(g)), mulS(cross(this.p, this.f), -Math.sin(g))));
-    this.vel += (avance * (corre ? 9 : 5.5) - this.vel) * Math.min(1, dt * 8);   // m/s: trote y carrera (un poco más rápido que en la vida real)
+    // m/s: trote y carrera (un poco más rápido que en la vida real). Hacia atrás, despacio: es un paso atrás, no una carrera.
+    const quiere = avance > 0 ? (corre ? 9 : 5.5) : avance < 0 ? -2.4 : 0;
+    this.vel += (quiere - this.vel) * Math.min(1, dt * (quiere ? 6 : 9));
     const th = this.vel * dt / R;
     if (Math.abs(th) > 1e-6) {
       const np = norm(add(mulS(this.p, Math.cos(th)), mulS(this.f, Math.sin(th))));
       this.f = norm(sub(mulS(this.f, Math.cos(th)), mulS(this.p, Math.sin(th))));
       this.p = np; this.#choca();
     }
-    this.paso += Math.abs(this.vel) * dt * 1.7;   // zancadas de pierna corta
+    // Zancada: cadencia de persona (unos 3 pasos/s al trote, casi 4 corriendo). Hacia atrás, las piernas van hacia atrás.
+    const rapidez = Math.abs(this.vel), cadencia = 1.8 + 0.22 * rapidez;
+    this.paso += dt * Math.PI * cadencia * Math.sign(this.vel) * Math.min(1, rapidez / 2);
+    const s = (x) => Math.min(1, dt * 8) * x;
+    this.inclina += s(Math.max(0, this.vel) / 9 * 0.1 - this.inclina);                                         // hacia delante al correr
+    this.ladea += s(Math.max(-0.12, Math.min(0.12, this.giroV * Math.max(0, this.vel) * 0.012)) - this.ladea);   // hacia dentro de la curva
     if (salta && this.h === 0) this.vh = 6.5;   // ≈ 80 cm de salto
     this.vh -= 26 * dt; this.h = Math.max(0, this.h + this.vh * dt); if (this.h === 0) this.vh = Math.max(0, this.vh);
-    const k = Math.min(1, dt * 3.2);
+    const k = 1 - Math.exp(-dt * 5.5);   // la cámara sigue al personaje sin ir tan rezagada al girar (y igual a 30 que a 144 fps)
     this.camF = norm(add(mulS(this.camF, 1 - k), mulS(this.f, k)));
     this.camF = norm(sub(this.camF, mulS(this.p, dot(this.camF, this.p))));
     Isla.objetos.avanza(this.cosas, dt, { p: this.p, f: this.f, vel: this.vel, h: this.h }, LIMITE / D2R);
@@ -289,6 +307,16 @@ class Mundo {
       proy[9] = -(retrato ? 0.2 : 0.44) * k;
     }
     return { ojo, vp: mul(proy, lookAt(ojo, mira, arriba)) };
+  }
+
+  // Dónde está un paseante en el instante t. Los pies en el suelo, con un bote de 4 cm por paso.
+  // Los del camino van y vuelven: frenan al llegar al final, se dan la vuelta y regresan.
+  #paseante(q, t) {
+    const bote = T(0, Math.abs(Math.sin(t * 5.4 + q.ph)) * 0.04, 0);
+    if (q.corro) return mul(frame(q.a, q.b + q.d * t * q.w, q.d > 0 ? -90 : 90, 0), bote);
+    const largo = q.a1 - q.a0, u = ((t * q.v / largo + q.fase) % 2 + 2) % 2, ida = u < 1;
+    const k = suave(ida ? u : 2 - u);
+    return mul(frame(q.a0 + largo * k, q.b, ida ? 180 : 0, 0), bote);
   }
 
   // Plano de la conversación: detrás y a la derecha del personaje, a la altura de la cabeza, mirando a Maru.
@@ -344,7 +372,7 @@ class Mundo {
     // con R = 104 y medio metro de bote, crecen un 0,5 %, que no se nota.
     for (const q of this.publico) pon(q.malla, escala(1 + Math.max(0, Math.sin(t * q.sp + q.ph)) * 0.22 / R));
     pon(g.sentados, I());
-    for (const q of this.paseantes) pon(q.malla, mul(frame(q.a, q.b + q.d * t * q.w, q.d > 0 ? -90 : 90, 0), T(0, 0.85 + Math.abs(Math.sin(t * 6 + q.ph)) * 0.15, 0)));
+    for (const q of this.paseantes) pon(q.malla, this.#paseante(q, t));
     pon(g.maru, mul(this.maruM, T(0, Math.abs(Math.sin(t * 2.2)) * 0.25, 0)));
     for (const c of this.cosas) pon(c.tipo === 'pelota' ? g.pelota : g.cono, Isla.objetos.matriz(c));
     // Carpa: la lona con su corte (de arriba a la cadera), la DJ, la gente bailando, las baldosas por turnos y la bola.
@@ -356,8 +384,9 @@ class Mundo {
     pon(g.bola, mul(CF, mul(T(0, 5.6, 0.6), RY(t * 0.8))));
 
     // protagonista
-    const x = mulS(cross(this.f, this.p), -1), H = this.noria ? this.heroeM : basis(x, this.p, this.f, mulS(this.p, R + this.h));
-    const ritmo = Math.min(1, Math.abs(this.vel) / 5), sw = Math.sin(this.paso * 2.2) * ritmo * 0.8, bote = Math.abs(Math.sin(this.paso * 2.2)) * 0.045 * ritmo;
+    const x = mulS(cross(this.f, this.p), -1), H = this.noria ? this.heroeM : mul(basis(x, this.p, this.f, mulS(this.p, R + this.h)), mul(RX(this.inclina), RZ(this.ladea)));
+    const rapidez = Math.abs(this.vel), abre = (0.42 + 0.26 * Math.min(1, rapidez / 9)) * Math.min(1, rapidez / 2.5);   // al correr se abren más las piernas
+    const sw = Math.sin(this.paso) * abre, bote = Math.abs(Math.sin(this.paso)) * 0.07 * abre;
     for (const l of [-1, 1]) {
       pon(g.pierna, mul(H, mul(T(l * CUERPO.cadera[0], CUERPO.cadera[1] + bote, 0), RX(-l * sw))), { heroe: true });
       pon(g.brazo, mul(H, mul(T(l * CUERPO.hombro[0], CUERPO.hombro[1] + bote, 0), mul(RX(l * sw * 0.8), RZ(l * 0.1)))), { heroe: true });

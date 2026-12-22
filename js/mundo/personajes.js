@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 
-const { R, D2R, gm, T, RX, RY, RZ, mul, frame, up } = Isla.mate;
+const { R, D2R, gm, T, RX, RY, RZ, mul, frame, sobre, up } = Isla.mate;
 const E = (x, y, z) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];   // escala (para aplanar formas)
 const { Builder } = Isla.constructor;
 const { C, PIEL, PELO } = Isla.paleta;
@@ -122,23 +122,31 @@ function construyePersonajes() {
         SB2.push(mul(T(Math.cos(an) * 1.2, 0.05, Math.sin(an) * 0.9), RY(Math.atan2(-Math.cos(an), -Math.sin(an)))));   // mirando al centro de la manta
         persona(SB2, tipo(false), 6, true); SB2.pop();
       }
-      SB2.pop(); ARBOLES.push({ a: a, b: bb, r: gm(2.5) }); k++;
+      SB2.pop(); ARBOLES.push({ a: a, b: bb, r: gm(2.5), tronco: 1.7 }); k++;   // no se pisa a quien está sentado
     }
   });
   var sentados = SB2;
 
-  // Paseantes: dan vueltas a la plaza y por los caminos, a paso de persona (m/s, no grados por segundo).
-  var strollers = []; for (var i = 0; i < 26; i++) { var a = 6 + rnd() * 30; strollers.push({ a: a, b: rnd() * 360, d: rnd() < 0.5 ? 1 : -1, w: (1 + rnd() * 0.6) / (R * Math.sin(a * D2R)) / D2R, m: crowdM[i % crowdM.length], ph: rnd() * 6 }); }
+  // Paseantes, a paso de persona (1–1,6 m/s). Solo por sitios libres: 12 dan vueltas a la plaza (entre el poste y las farolas)
+  // y 14 van y vuelven por los caminos que salen de ella, hasta donde empieza el público o la caseta.
+  // Mismo número de rnd() que antes: así el resto (pelotas, DJ, bailarines) no cambia de sitio.
+  var CAMINOS = [[0, 8.5, 12.6], [120, 8.5, 15.2], [-120, 8.5, 15.2], [60, 6.5, 9.6], [-60, 6.5, 9.3], [180, 6.5, 12.2]];
+  var strollers = []; for (var i = 0; i < 26; i++) {
+    var r1 = rnd(), r2 = rnd(), d = rnd() < 0.5 ? 1 : -1, v = 1 + rnd() * 0.6, ph = rnd() * 6, m = crowdM[i % crowdM.length];
+    if (i < 12) { var a = 4.6 + r1 * 2.6; strollers.push({ corro: true, a: a, b: r2 * 360, d: d, w: v / (R * Math.sin(a * D2R)) / D2R, m: m, ph: ph }); }
+    else { var cm = CAMINOS[(i - 12) % CAMINOS.length]; strollers.push({ corro: false, b: cm[0] + d * 0.8 / (R * Math.sin(cm[1] * D2R)) / D2R,   // 80 cm a un lado del centro del camino
+        a0: cm[1], a1: cm[2], v: v / R / D2R, fase: r1 * 2, m: m, ph: ph }); }
+  }
   var STAGES = [{ f: frame(21, 0, 0, 0), y: 11.2, xs: [-6, -2, 2, 6], cols: [C.pink, C.orange, C.pink, C.yellow] }, { f: frame(24, 120, 0, 0), y: 8, xs: [-3, 3], cols: [C.blue, C.mint] }, { f: frame(24, -120, 0, 0), y: 8, xs: [-3, 3], cols: [C.yellow, C.orange] }];
   var PLIGHTS = [[19, 0, 7, SEC[0].light], [21, 120, 5, SEC[1].light], [21, -120, 5, SEC[2].light], [6, 180, 5, [1, 0.82, 0.3]]];
   var beamB = Builder(); beamB.outline(false).color(C.bone, 1).cyl(0.3, 5, 55, 14, 0, 0, 0, false); var beamM = beamB;
   var shB = Builder(); shB.outline(false).color(C.ink).cyl(0.42, 0.42, 0.05, 18, 0, 0, 0); var shadowM = shB;
   // Carpa secreta: la DJ tras la cabina (mirando a la puerta) y gente bailando de cara a ella, en dos grupos que botan a destiempo.
   // Va al final para no cambiar dónde cae el resto del público.
-  var FC = frame(CARPA.a, CARPA.b, 0, 0), dj = Builder(1), baile = [Builder(1), Builder(1)];
-  dj.push(mul(FC, T(0, 0, -5.3))); persona(dj, tipo(true), 6); dj.pop();
+  var dj = Builder(1), baile = [Builder(1), Builder(1)];
+  dj.push(sobre(CARPA.a, CARPA.b, 0, -5.3, 0, 0)); persona(dj, tipo(true), 6); dj.pop();
   [[-2.2, -1.4], [1.8, -1.6], [-0.5, -0.2], [2.7, 0.4], [-2.9, 1], [0.9, 1.3], [-1.3, 2.6], [2.1, 2.8]].forEach(function (q, i) {
-    baile[i % 2].push(mul(FC, mul(T(q[0], 0, q[1]), RY(Math.PI + (rnd() - 0.5) * 0.8)))); persona(baile[i % 2], tipo(true), 6); baile[i % 2].pop();
+    baile[i % 2].push(mul(sobre(CARPA.a, CARPA.b, q[0], q[1], 0, 0), RY(Math.PI + (rnd() - 0.5) * 0.8))); persona(baile[i % 2], tipo(true), 6); baile[i % 2].pop();
   });
   return { clouds, sunM, moonM, legM, armM, hero, crowdM, maru, MARU, publico, sentados, strollers, STAGES, PLIGHTS, beamM, shadowM, dj, baile };
 }

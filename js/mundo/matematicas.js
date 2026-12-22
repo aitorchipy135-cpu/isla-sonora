@@ -38,7 +38,16 @@ function frame(a, b, yaw, lift) {
   return mul(basis(x, u, z, mulS(u, R + (lift || 0))), RY((yaw || 0) * D2R));
 }
 
+// Como frame(a, b) desplazado x metros a la derecha y z hacia la plaza, pero siguiendo la curva del planeta:
+// lo que se aleja varios metros del centro de su sitio sigue pisando el suelo (en un plano tangente, a 7 m ya flotaría 24 cm).
+function sobre(a, b, x, z, yaw, lift) {
+  var F = frame(a, b, 0, 0), U = [F[4], F[5], F[6]], X = [F[0], F[1], F[2]], Z = [F[8], F[9], F[10]], L = Math.hypot(x, z), p = U;
+  if (L > 1e-6) { var t = norm(add(mulS(X, x / L), mulS(Z, z / L))), g = L / R; p = add(mulS(U, Math.cos(g)), mulS(t, Math.sin(g))); }
+  var z2 = norm(sub(Z, mulS(p, dot(Z, p)))), x2 = cross(p, z2);
+  return mul(basis(x2, p, z2, mulS(p, R + (lift || 0))), RY((yaw || 0) * D2R));
+}
+
 function mix3(a, b, k) { return a.map((v, i) => v + (b[i] - v) * k); }
 
-Isla.mate = { R, D2R, gm, V, add, sub, mulS, dot, cross, norm, I, mul, T, RY, RX, RZ, basis, persp, orto, lookAt, tp, tv, hex, up, frame, mix3 };
+Isla.mate = { R, D2R, gm, V, add, sub, mulS, dot, cross, norm, I, mul, T, RY, RX, RZ, basis, persp, orto, lookAt, tp, tv, hex, up, frame, sobre, mix3 };
 })();

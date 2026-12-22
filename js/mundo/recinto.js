@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 
-const { R, D2R, gm, V, T, RX, RY, RZ, mul, mulS, dot, norm, up, hex, frame } = Isla.mate;
+const { R, D2R, gm, V, T, RX, RY, RZ, mul, mulS, add, dot, norm, up, hex, frame, sobre } = Isla.mate;
 const { Builder } = Isla.constructor;
 const { uvFor } = Isla.rotulos;
 const { C } = Isla.paleta;
@@ -51,7 +51,7 @@ function suelo(W) {
       var u = i / seg * Math.PI * 2, v = filas[j] * D2R; var n = [Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u)];
       var deg = v / D2R, bd = u / D2R, rr = R, c;
       if (deg > 64) { rr = R - 0.9; c = hex((Math.sin(u * 18 + v * 40) > 0.6) ? C.sea2 : C.sea); }
-      else if (deg > 57) { c = hex(C.sand); rr = R - (deg - 57) / 7 * 0.6; }
+      else if (deg > 57) { c = hex(C.sand); rr = R - Math.max(0, deg - 62) / 2 * 0.6; }   // arena plana hasta 62° (palmeras y personaje pisan el mismo suelo) y rampa corta hasta el mar
       else if (deg < 9.5) { c = hex(Math.floor(deg / 1.6) % 2 ? C.plaza : C.plaza2); }
       else {
         var s = null; for (var k = 0; k < 3; k++) if (dB(bd, SEC[k].b) < 41) s = SEC[k];
@@ -69,10 +69,32 @@ function suelo(W) {
   })();
 }
 
+// Disco que sigue la curva del planeta (uno plano de 15 m se despegaba 27 cm por el borde): cara de arriba a «arriba» m
+// del suelo y, si se pide «canto», un borde que baja hasta esa altura (dentro del suelo), para que se vea el escalón.
+function discoCurvo(G, a, b, r, colr, arriba, canto) {
+  var F = frame(a, b, 0, 0), c = up(a, b), X = [F[0], F[1], F[2]], Z = [F[8], F[9], F[10]];
+  var seg = 28, anillos = Math.max(1, Math.ceil(r / 1.5));
+  var dir = function (rho, th) { var t = add(mulS(X, Math.cos(th)), mulS(Z, Math.sin(th))), g = rho / R; return add(mulS(c, Math.cos(g)), mulS(t, Math.sin(g))); };
+  var en = function (d, h) { return mulS(d, R + h); };
+  G.color(colr);
+  for (var i = 0; i < seg; i++) {
+    var t0 = i / seg * Math.PI * 2, t1 = (i + 1) / seg * Math.PI * 2;
+    for (var j = 0; j < anillos; j++) {
+      var r0 = r * j / anillos, r1 = r * (j + 1) / anillos;
+      var p = [dir(r0, t0), dir(r1, t0), dir(r1, t1), dir(r0, t1)];
+      G.tri(en(p[0], arriba), en(p[1], arriba), en(p[2], arriba), p[1], p[0], p[1], p[2]);
+      if (j > 0) G.tri(en(p[0], arriba), en(p[2], arriba), en(p[3], arriba), p[0], p[0], p[2], p[3]);   // en el centro, el anillo es un punto
+    }
+    if (canto == null) continue;
+    var a0 = dir(r, t0), a1 = dir(r, t1), n = norm(add(mulS(X, Math.cos((t0 + t1) / 2)), mulS(Z, Math.sin((t0 + t1) / 2))));
+    G.tri(en(a0, arriba), en(a0, canto), en(a1, canto), n, n, n, n); G.tri(en(a0, arriba), en(a1, canto), en(a1, arriba), n, n, n, n);   // tri() no se encadena
+  }
+}
+
 // caminos que se tiñen del color de su zona
 function caminos(W) {
-  var G = Builder();
-  function disc(a, b, r, colr) { G.outline(false).color(colr).push(frame(a, b, 0, -0.25)).cyl(r, r, 0.32, 28, 0, 0, 0).pop(); }
+  var G = Builder(); G.outline(false);
+  function disc(a, b, r, colr) { discoCurvo(G, a, b, r, colr, 0.07, -0.25); }
   SEC.forEach(function (s) { for (var i = 0; i < 16; i++) { var t = i / 15, a = 8 + t * 9; disc(a, s.b, 1.4, mixH(C.plaza, s.c, Math.min(1, t * 1.15) * 0.85)); } });
   [-60, 60, 180].forEach(function (b) { for (var i = 0; i < 4; i++) disc(7 + i * 1.3, b, 1.2, hex(C.plaza2)); });
   disc(17, 0, 7.5, mixH(C.plaza, C.pink, 0.5)); disc(20.5, 120, 5, mixH(C.plaza, C.blue, 0.5)); disc(20.5, -120, 5, mixH(C.plaza, C.yellow, 0.5));
@@ -112,25 +134,25 @@ function kitDeZona(W) {
 // ESCENARIO FARO (principal)
 function escenarioFaro(W) {
   W.push(frame(21, 0, 0, 0));
-  W.color(C.orange).box(18, 1.4, 9, 0, -0.3, 0);
+  W.color(C.orange).box(18, 1.8, 9, 0, -0.7, 0);   // todo lo ancho baja hasta dentro del suelo: bajo 18 m el planeta se curva
   W.color(C.pink).box(18, 11, 1, 0, 1.1, -4);
   W.color(C.yellow, 1).box(11, 5.6, 0.4, 0, 3.2, -3.4, PANTALLA);
   W.color(C.ink).box(11.8, 0.4, 0.5, 0, 2.9, -3.5);
-  W.color(C.bone).box(0.9, 12, 0.9, -9.4, -0.3, 4).box(0.9, 12, 0.9, 9.4, -0.3, 4).box(0.9, 12, 0.9, -9.4, -0.3, -4.6).box(0.9, 12, 0.9, 9.4, -0.3, -4.6);
+  W.color(C.bone).box(0.9, 12.6, 0.9, -9.4, -0.9, 4).box(0.9, 12.6, 0.9, 9.4, -0.9, 4).box(0.9, 12.6, 0.9, -9.4, -0.9, -4.6).box(0.9, 12.6, 0.9, 9.4, -0.9, -4.6);
   W.color(C.bone).box(20, 1, 9.6, 0, 11.7, -0.3);
   W.color(C.pink).box(0.5, 2.2, 0.5, -6, 12.6, -2).box(0.5, 2.2, 0.5, 6, 12.6, -2);
   W.color(C.yellow).box(15, 2.6, 0.6, 0, 14.4, -2, uvFor('ISLA SONORA', 15, 2.6));
   W.color(C.bone).box(12, 1.7, 0.4, 0, 9.4, -3.3, uvFor('ESCENARIO FARO', 12, 1.7));
   for (var i = 0; i < 9; i++) W.color(i % 2 ? C.pink : C.orange, 1).sph(0.38, 0.38, 0.38, -8 + i * 2, 11.4, 4.7, 8);
-  [-1, 1].forEach(function (s) { W.color(C.ink).box(2.6, 5, 2.4, s * 11.6, 0, 2); W.push(mul(T(s * 11.6, 1.4, 3.21), RX(Math.PI / 2))).color(C.pink).cyl(0.8, 0.8, 0.12, 16, 0, 0, 0).pop(); W.push(mul(T(s * 11.6, 3.6, 3.21), RX(Math.PI / 2))).color(C.pink).cyl(0.55, 0.55, 0.12, 16, 0, 0, 0).pop(); });
+  [-1, 1].forEach(function (s) { W.color(C.ink).box(2.6, 5.9, 2.4, s * 11.6, -0.9, 2); W.push(mul(T(s * 11.6, 1.4, 3.21), RX(Math.PI / 2))).color(C.pink).cyl(0.8, 0.8, 0.12, 16, 0, 0, 0).pop(); W.push(mul(T(s * 11.6, 3.6, 3.21), RX(Math.PI / 2))).color(C.pink).cyl(0.55, 0.55, 0.12, 16, 0, 0, 0).pop(); });
   W.pop();
-  W.push(frame(19.2, 0, 0, 0)); W.color(C.bone).box(16, 0.9, 0.3, 0, 0, 0); for (var i = -4; i <= 4; i++) W.color(C.bone).box(0.25, 1.1, 0.4, i * 2, 0, 0); W.pop();
+  W.push(frame(19.2, 0, 0, 0)); W.color(C.bone).box(16, 1.3, 0.3, 0, -0.4, 0); for (var i = -4; i <= 4; i++) W.color(C.bone).box(0.25, 1.5, 0.4, i * 2, -0.4, 0); W.pop();
 }
 
 // ESCENARIO OLA (secundario): lona tensada
 function escenarioOla(W) {
   W.push(frame(24, 120, 0, 0));
-  W.color(C.blue).cyl(6.5, 6.5, 1.2, 24, 0, -0.2, 0);
+  W.color(C.blue).cyl(6.5, 6.5, 1.5, 24, 0, -0.5, 0);
   for (var i = 0; i < 6; i++) { var an = i / 6 * Math.PI * 2 + 0.3; W.color(C.bone).box(0.5, 7.4, 0.5, Math.cos(an) * 5.8, 0.9, Math.sin(an) * 5.8); }
   W.color(C.mint).cyl(7.8, 0, 3.6, 12, 0, 8.3, 0).color(C.bone).cyl(7.9, 7.9, 0.5, 12, 0, 7.9, 0);
   W.color(C.mint, 1).box(6.5, 3.6, 0.4, 0, 2.6, -3, PANTALLA);
@@ -141,7 +163,7 @@ function escenarioOla(W) {
 // ESCENARIO BRISA (secundario): concha de arcos
 function escenarioBrisa(W) {
   W.push(frame(24, -120, 0, 0));
-  W.color(C.yellow).box(13, 1.2, 8, 0, -0.2, 0);
+  W.color(C.yellow).box(13, 1.5, 8, 0, -0.5, 0);
   [[7.2, C.yellow], [6.1, C.orange], [5, C.yellow]].forEach(function (r, k) { var n = 14, L = r[0] * Math.PI / n + 0.15; for (var i = 0; i < n; i++) { var an = (i + 0.5) / n * Math.PI; W.push(mul(T(Math.cos(an) * r[0], 1 + Math.sin(an) * r[0], -2.4 + k * 1.1), RZ(an + Math.PI / 2))).color(r[1]).box(L, 0.8, 0.9, 0, -0.4, 0).pop(); } });
   W.color(C.yellow, 1).box(6.5, 3.4, 0.4, 0, 1.1, -3.4, PANTALLA);
   W.color(C.bone).box(9.4, 1.4, 0.4, 0, 8.6, -2.4, uvFor('ESCENARIO BRISA', 9.4, 1.4));
@@ -224,7 +246,7 @@ function carpaSecreta(W) {
   var F = frame(CARPA.a, CARPA.b, 0, 0), r = CARPA.r, n = CARPA.lados;
   var lona = Builder();
   // Paredes: paneles a rayas violeta y lila; falta el de delante (la puerta).
-  for (var i = 1; i < n; i++) lona.push(mul(F, mul(RY(i / n * Math.PI * 2), T(0, 0, r)))).color(i % 2 ? C.violet : C.lilac).box(2 * Math.PI * r / n * 1.03, 2.8, 0.18, 0, 0, 0).pop();
+  for (var i = 1; i < n; i++) lona.push(mul(F, mul(RY(i / n * Math.PI * 2), T(0, 0, r)))).color(i % 2 ? C.violet : C.lilac).box(2 * Math.PI * r / n * 1.03, 3.1, 0.18, 0, -0.3, 0).pop();   // baja 30 cm: a 7 m del centro el suelo ya se curva
   // Tejado en punta, en gajos de los mismos colores.
   var alto = 4.6, rr = r + 0.4, sube = [0, alto, 0];
   for (var j = 0; j < n; j++) {
@@ -236,14 +258,15 @@ function carpaSecreta(W) {
   }
   lona.push(F);
   lona.color(C.yellow, 1).sph(0.5, 0.5, 0.5, 0, 7.6, 0, 10);
-  [-1, 1].forEach(function (s) { lona.color(C.ink).box(0.26, 3.1, 0.34, s * (CARPA.puerta + 0.35), 0, r); });   // marco de la puerta
+  [-1, 1].forEach(function (s) { lona.color(C.ink).box(0.26, 3.4, 0.34, s * (CARPA.puerta + 0.35), -0.3, r); });   // marco de la puerta
   lona.color(C.ink).box(1.9, 0.3, 0.34, 0, 2.8, r);
   lona.color(C.bone).box(4, 1, 0.3, 0, 3.3, r + 0.5, uvFor('¿SECRETO?', 4, 1));
   lona.pop();
 
-  W.push(F);
-  W.color(C.ink).cyl(r - 0.05, r - 0.05, 0.06, 32, 0, 0, 0);                    // pista
-  W.color(C.violet).box(2.2, 0.06, 1.2, 0, 0, r + 0.4);                          // felpudo de la puerta
+  // Pista y felpudo siguen la curva del planeta; cabina y altavoces, sobre su trozo de suelo (sobre()), no sobre el centro.
+  discoCurvo(W, CARPA.a, CARPA.b, r - 0.05, C.ink, 0.03);                     // pista
+  W.push(sobre(CARPA.a, CARPA.b, 0, r + 0.4, 0, 0)).color(C.violet).box(2.2, 0.06, 1.2, 0, 0, 0).pop();   // felpudo de la puerta
+  W.push(sobre(CARPA.a, CARPA.b, 0, -4.4, 0, 0)); W.push(T(0, 0, 4.4));   // de aquí en adelante, medidas desde el centro de la carpa como antes
   // Cabina de DJ al fondo: mesa, frontal con franja que brilla, dos platos y mezclador.
   W.color(C.ink).box(3.4, 1.05, 1.1, 0, 0, -4.4);
   W.color(C.violet).box(3.5, 0.75, 0.12, 0, 0.12, -3.82).color(C.yellow, 1).box(3.5, 0.1, 0.13, 0, 0.62, -3.8);
@@ -254,13 +277,13 @@ function carpaSecreta(W) {
     W.color(C.ink).box(1.1, 2.2, 0.9, s * 2.9, 0, -4.6);
     [0.6, 1.5].forEach(function (y) { W.push(mul(T(s * 2.9, y, -4.14), RX(Math.PI / 2))).color(C.lilac).cyl(0.3, 0.3, 0.06, 14, 0, 0, 0).pop(); });
   });
-  W.pop();
+  W.pop(); W.pop();
 
   // Baldosas que se encienden: dos juegos que se alternan al ritmo.
   var baldosas = [Builder(1), Builder(1)], COL = [C.pink, C.blue, C.yellow, C.lilac];
   for (var x = -3; x <= 3; x++) for (var z = -3; z <= 3; z++) {
     if (Math.hypot(x, z - 0.3) > 3.6 || z < -2) continue;
-    baldosas[(x + z + 8) % 2].push(F).color(COL[(x * 3 + z * 5 + 40) % 4], 1).box(0.92, 0.05, 0.92, x * 1.05, 0.04, z * 1.05).pop();
+    baldosas[(x + z + 8) % 2].push(sobre(CARPA.a, CARPA.b, x * 1.05, z * 1.05, 0, 0)).color(COL[(x * 3 + z * 5 + 40) % 4], 1).box(0.92, 0.05, 0.92, 0, 0.02, 0).pop();
   }
   // Bola de espejos: facetas planas en hueso, lila y azul que brillan solas (cada cara con su normal: se ven los espejos).
   // Cuelga alta (5,6 m), algo por encima de la cámara: más baja, tapa la sala.
@@ -289,6 +312,7 @@ function faroReal(W) {
 
 // césped entre zonas: árboles en jardinera, pinos piñoneros, toldos con bancos; palmeras en la playa.
 // Se reparten al azar (siempre el mismo azar: semilla fija) dejando aire entre ellos y con lo que no se puede atravesar.
+// ARBOLES: también sirve de lista de choques. tronco: radio en METROS que el personaje no puede atravesar.
 var ARBOLES = [];
 function arbolJardinera(W, s) {
   W.color(C.bone).box(2.6, 0.9, 2.6, 0, 0, 0).color(C.brown).cyl(0.26, 0.2, 1.8 * s, 8, 0, 0.9, 0);
@@ -315,7 +339,7 @@ function cesped(W) {
       var a = 13 + rnd() * 43, ancho = 17 - 4 * Math.max(0, (20 - a) / 7), bb = b + (rnd() * 2 - 1) * ancho;
       var alto = a > 30 && rnd() < 0.55;           // lejos de la plaza, más pinos grandes
       if (!far(a, bb, claros, alto ? 3.5 : 2.5) || !far(a, bb, ARBOLES, alto ? 6 : 4.5)) continue;
-      ARBOLES.push({ a: a, b: bb, r: gm(alto ? 1.5 : 1.3) });
+      ARBOLES.push({ a: a, b: bb, r: gm(alto ? 1.5 : 1.3), tronco: alto ? 0.5 : 1.45 });   // pino: el tronco; jardinera: la caja de 2,6 m
       var s = 0.85 + rnd() * 0.4;
       W.push(frame(a, bb, rnd() * 360, 0)); (alto ? pino : arbolJardinera)(W, s); W.pop();
       puestos++;
@@ -328,14 +352,15 @@ function cesped(W) {
   for (var i = 0; i < 26; i++) {
     var pb = i / 26 * 360 + (rnd() - 0.5) * 8, pa = 59 + rnd() * 3;
     if (!far(pa, pb, [{ a: 56, b: 22, r: gm(9) }], 0)) continue;
-    W.push(frame(pa, pb, rnd() * 360, -0.2)); palmera(W, 0.9 + rnd() * 0.35); W.pop();
+    W.push(frame(pa, pb, rnd() * 360, -0.15)); palmera(W, 0.9 + rnd() * 0.35); W.pop();   // un poco hundida: el tronco sale de la arena
+    ARBOLES.push({ a: pa, b: pb, r: gm(0.4), tronco: 0.45 });
   }
   W.detalle();
 }
 
 // farolas en la plaza
 function farolas(W) {
-  for (var i = 0; i < 6; i++) { var b = 30 + i * 60; W.push(frame(8.6, b, 0, 0)).color(C.ink).cyl(0.16, 0.16, 4.2, 6, 0, 0, 0).color(C.yellow, 1).sph(0.5, 0.5, 0.5, 0, 4.5, 0, 10).color(C.ink).cyl(0.6, 0, 0.4, 8, 0, 4.85, 0).pop(); }
+  for (var i = 0; i < 6; i++) { var b = 30 + i * 60; ARBOLES.push({ a: 8.6, b: b, r: gm(0.2), tronco: 0.25 }); W.push(frame(8.6, b, 0, 0)).color(C.ink).cyl(0.16, 0.16, 4.2, 6, 0, 0, 0).color(C.yellow, 1).sph(0.5, 0.5, 0.5, 0, 4.5, 0, 10).color(C.ink).cyl(0.6, 0, 0.4, 8, 0, 4.85, 0).pop(); }
 }
 
 const WHEEL = frame(30, -60, 0, 0), HUB = 12.5, CABINA = { r: 8.4, z: 3.6, suelo: -2.78 };   // z: las cabinas cuelgan 3,6 m por delante de la rueda (SOLID de la noria: 5 m)
