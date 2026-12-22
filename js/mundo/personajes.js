@@ -39,11 +39,12 @@ function pelo(b, o, y, s) {
 }
 // Una persona, de pie o sentada, en el constructor b. o: piel, ropa, pantalon, zapatos, pelo, peinado, gorro, brazos ('abajo' | 'uno' | 'dos').
 // conPiernas / conBrazos: el protagonista los lleva aparte para poder moverlos.
-function persona(b, o, s, sentada, conPiernas, conBrazos) {
+// anda: marca piernas y brazos en el uv (−21 / −22 y el lado) para que el shader los mueva al andar (paseantes).
+function persona(b, o, s, sentada, conPiernas, conBrazos, anda) {
   var y = sentada ? -0.66 : 0;
   if (conPiernas !== false) {
     if (sentada) [-1, 1].forEach(function (l) { b.push(mul(T(l * 0.1, 0.1, 0.02), RX(Math.PI / 2))).color(o.pantalon).cyl(0.088, 0.075, 0.7, s, 0, 0, 0).pop().color(o.zapatos).box(0.13, 0.22, 0.1, l * 0.1, 0, 0.76); });
-    else [-1, 1].forEach(function (l) { b.push(T(l * CUERPO.cadera[0], CUERPO.cadera[1], 0)); pierna(b, o.pantalon, o.zapatos, s); b.pop(); });
+    else [-1, 1].forEach(function (l) { b.push(T(l * CUERPO.cadera[0], CUERPO.cadera[1], 0)); if (anda) b.ancla([-21, l]); pierna(b, o.pantalon, o.zapatos, s); b.ancla(null).pop(); });
   }
   b.color(o.pantalon).push(mul(T(0, 0.8 + y, 0), E(1, 1, 0.72))).cyl(0.175, 0.17, 0.16, s, 0, 0, 0, false).pop();      // cadera
   b.color(o.ropa).push(mul(T(0, 0.92 + y, 0), E(1, 1, 0.68))).cyl(0.168, 0.2, 0.46, s, 0, 0, 0, false).pop()           // torso
@@ -53,8 +54,9 @@ function persona(b, o, s, sentada, conPiernas, conBrazos) {
   pelo(b, o, y, s);
   if (conBrazos !== false) [-1, 1].forEach(function (l, k) {
     b.push(T(l * CUERPO.hombro[0], CUERPO.hombro[1] + y, 0));
+    if (anda) b.ancla([-22, l]);
     brazo(b, l, o.ropa, o.piel, s, o.brazos === 'dos' || (o.brazos === 'uno' && k === 1));
-    b.pop();
+    b.ancla(null).pop();
   });
   return b;
 }
@@ -80,7 +82,7 @@ function construyePersonajes() {
     return { piel: elige(PIEL), ropa: elige(ROPA), pantalon: elige(PANTALON), zapatos: rnd() < 0.6 ? C.bone : C.ink, pelo: elige(PELO.slice(0, rnd() < 0.85 ? 5 : 7)),
       peinado: elige(PEINADOS), gorro: elige(ROPA), brazos: brazosArriba ? (r < 0.22 ? 'uno' : r < 0.32 ? 'dos' : 'abajo') : 'abajo' };
   };
-  var crowdM = []; for (var i = 0; i < 8; i++) crowdM.push(persona(Builder(1), tipo(false), 7));   // paseantes
+  var crowdM = []; for (var i = 0; i < 8; i++) crowdM.push(persona(Builder(1), tipo(false), 7, false, true, true, true));   // paseantes (con piernas y brazos que se mueven)
   var maruB = Builder();
   maruB.push(E(0.62, 0.62, 0.62));   // Maru mide 1,5 m: a escala con la gente
   maruB.color(C.orange).sph(1.25, 1.1, 1.15, 0, 1.15, 0, 18);

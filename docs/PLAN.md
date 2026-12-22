@@ -58,7 +58,7 @@ Orden acordado: pantallas y público → pelotas y conos → noria → carpa →
 - Formato: MP3 (lo leen todos los navegadores, también Safari), bucles de 1–2 min a 128 kbps (≈1–2 MB cada uno).
 
 ## Arreglos antes de la fase 3 ✓
-- Paseantes: andaban 85 cm por encima del suelo y daban vueltas al planeta atravesando escenarios, público y árboles. Ahora pisan el suelo: 12 pasean en corro por la plaza y 14 van y vuelven por los caminos que salen de ella.
+- Paseantes: andaban 85 cm por encima del suelo y daban vueltas al planeta atravesando escenarios, público y árboles. Ahora pisan el suelo: 12 pasean en corro por la plaza y 14 van y vuelven por los caminos que salen de ella. Andan de verdad: el shader les mueve piernas y brazos (uv −21 y −22, uniforme `uAnda`), sin dibujos de más; al final del camino frenan y cierran las piernas.
 - Lo que flotaba: en un planeta curvo, una pieza plana y ancha se despega por los bordes (a 7 m del centro, 24 cm). Arreglado en los discos de color del suelo (ahora siguen la curva), el escenario Faro (plataforma, pilares, altavoces y valla), las plataformas de Ola y Brisa y la carpa (paredes, pista, cabina y baldosas). La arena de la playa es plana hasta las palmeras y luego baja al mar: palmeras y personaje pisan el mismo suelo. `sobre()` (en `matematicas.js`) coloca algo a unos metros de un sitio siguiendo la curva.
 - Choques: jardineras, pinos, palmeras, farolas y mantas de picnic ya no se atraviesan; el personaje resbala por su borde.
 - Movimiento: el giro arranca y frena en 0,15 s; la cámara va menos rezagada al girar; cadencia de persona (3 pasos/s al trote, antes 6,5); hacia atrás despacio y con las piernas hacia atrás; el cuerpo se inclina al correr y hacia dentro en las curvas.

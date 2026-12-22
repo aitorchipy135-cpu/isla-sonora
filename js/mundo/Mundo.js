@@ -309,14 +309,15 @@ class Mundo {
     return { ojo, vp: mul(proy, lookAt(ojo, mira, arriba)) };
   }
 
-  // Dónde está un paseante en el instante t. Los pies en el suelo, con un bote de 4 cm por paso.
-  // Los del camino van y vuelven: frenan al llegar al final, se dan la vuelta y regresan.
+  // Dónde está un paseante en el instante t y cómo lleva la zancada: [matriz, [fase, apertura]] (el shader mueve piernas y brazos).
+  // Los del camino van y vuelven: frenan al llegar al final (cierran las piernas), se dan la vuelta y regresan.
+  // Cadencia de persona paseando: unos 2 pasos por segundo; el cuerpo sube 4 cm en cada paso.
   #paseante(q, t) {
-    const bote = T(0, Math.abs(Math.sin(t * 5.4 + q.ph)) * 0.04, 0);
-    if (q.corro) return mul(frame(q.a, q.b + q.d * t * q.w, q.d > 0 ? -90 : 90, 0), bote);
-    const largo = q.a1 - q.a0, u = ((t * q.v / largo + q.fase) % 2 + 2) % 2, ida = u < 1;
-    const k = suave(ida ? u : 2 - u);
-    return mul(frame(q.a0 + largo * k, q.b, ida ? 180 : 0, 0), bote);
+    const fase = t * Math.PI * 1.9 + q.ph * 5, bote = (k) => T(0, Math.abs(Math.sin(fase)) * 0.04 * k, 0);
+    if (q.corro) return [mul(frame(q.a, q.b + q.d * t * q.w, q.d > 0 ? -90 : 90, 0), bote(1)), [fase, 0.42]];
+    const largo = q.a1 - q.a0, u = ((t * q.v / largo + q.fase) % 2 + 2) % 2, ida = u < 1, x = ida ? u : 2 - u;
+    const ritmo = Math.min(1, 6 * x * (1 - x) * 1.6);   // lo rápido que va en este tramo (suave() frena en los extremos)
+    return [mul(frame(q.a0 + largo * suave(x), q.b, ida ? 180 : 0, 0), bote(ritmo)), [fase, 0.42 * ritmo]];
   }
 
   // Plano de la conversación: detrás y a la derecha del personaje, a la altura de la cabeza, mirando a Maru.
@@ -372,7 +373,7 @@ class Mundo {
     // con R = 104 y medio metro de bote, crecen un 0,5 %, que no se nota.
     for (const q of this.publico) pon(q.malla, escala(1 + Math.max(0, Math.sin(t * q.sp + q.ph)) * 0.22 / R));
     pon(g.sentados, I());
-    for (const q of this.paseantes) pon(q.malla, this.#paseante(q, t));
+    for (const q of this.paseantes) { const [M, anda] = this.#paseante(q, t); pon(q.malla, M, { anda }); }
     pon(g.maru, mul(this.maruM, T(0, Math.abs(Math.sin(t * 2.2)) * 0.25, 0)));
     for (const c of this.cosas) pon(c.tipo === 'pelota' ? g.pelota : g.cono, Isla.objetos.matriz(c));
     // Carpa: la lona con su corte (de arriba a la cadera), la DJ, la gente bailando, las baldosas por turnos y la bola.

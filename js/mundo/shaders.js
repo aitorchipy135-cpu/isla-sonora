@@ -6,9 +6,19 @@
 const VERTICES = `
 attribute vec3 aO, aC; attribute float aE; attribute vec2 aU;
 attribute vec3 aP, aN; uniform mat4 uM, uVP, uLuzVP; uniform vec3 uOjo, uPisa; uniform float uOut, uR, uT, uMueve;
+uniform vec2 uAnda;   // paseantes: fase y apertura de la zancada (0, 0 = quieto)
 varying vec3 vN, vW, vC; varying float vE; varying vec2 vU; varying vec4 vLuz;
 void main() {
-  vec4 w = uM * vec4(aP, 1.);
+  vec3 p = aP, n = aN, o = aO;
+  // Piernas (uv −21) y brazos (uv −22) de los paseantes: giran desde la cadera (0,88 m) o el hombro (1,36 m), cada lado
+  // al revés (uv.y = ±1) y los brazos contra las piernas, como al andar. Así cada paseante sigue siendo un solo dibujo.
+  if (aU.x < -20.5 && aU.x > -22.5 && uAnda.y > 0.) {
+    bool pierna = aU.x > -21.5;
+    float ang = sin(uAnda.x) * uAnda.y * aU.y * (pierna ? -1. : .8), y0 = pierna ? .88 : 1.36, c = cos(ang), s = sin(ang);
+    p = vec3(p.x, y0 + (p.y - y0) * c - p.z * s, (p.y - y0) * s + p.z * c);
+    n = vec3(n.x, n.y * c - n.z * s, n.y * s + n.z * c); o = vec3(o.x, o.y * c - o.z * s, o.y * s + o.z * c);
+  }
+  vec4 w = uM * vec4(p, 1.);
   // Público que reacciona: quien está a menos de unos 3 m del personaje salta, cada uno a su ritmo.
   // El uv guarda dónde está cada persona (a, b): así salta entera, sin deformarse.
   if (aU.x < -500.) {
@@ -19,9 +29,9 @@ void main() {
   }
   #ifdef CONTORNO
     // Se infla con la distancia a la cámara: así la línea mide lo mismo en pantalla, cerca o lejos.
-    w.xyz += (uM * vec4(aO, 0.)).xyz * uOut * length(w.xyz - uOjo);
+    w.xyz += (uM * vec4(o, 0.)).xyz * uOut * length(w.xyz - uOjo);
   #endif
-  vW = w.xyz; vN = (uM * vec4(aN, 0.)).xyz; vC = aC; vE = aE; vU = aU;
+  vW = w.xyz; vN = (uM * vec4(n, 0.)).xyz; vC = aC; vE = aE; vU = aU;
   vLuz = uLuzVP * w;                                         // dónde cae este punto en el mapa de sombras del sol
   gl_Position = uVP * w;
 }`;

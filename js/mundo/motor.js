@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 
-const SIN_CORTE = [0, 0, 0, 1e9];
+const SIN_CORTE = [0, 0, 0, 1e9], QUIETO = [0, 0];
 const { VERTICES, COLOR, CIELO_VERTICES, CIELO_COLOR, SOMBRA_VERTICES, SOMBRA_COLOR } = Isla.shaders;
 
 // Cada vértice ocupa 15 números, en este orden (los escribe constructor.js).
@@ -75,6 +75,7 @@ class Motor {
     else if (x.type === gl.SAMPLER_2D) gl.uniform1i(x.donde, v);
     else if (x.type === gl.FLOAT_VEC3) gl.uniform3fv(x.donde, v);
     else if (x.type === gl.FLOAT_VEC4) gl.uniform4fv(x.donde, v);
+    else if (x.type === gl.FLOAT_VEC2) gl.uniform2fv(x.donde, v);
     else gl.uniform1f(x.donde, v);
   }
 
@@ -135,16 +136,17 @@ class Motor {
 
   // heroe: el personaje nunca se abre en trama aunque algo lo tape (ver tapa() en shaders.js).
   // seccion: [arriba x, y, z, límite]; se descarta lo que cumpla dot(posición, arriba) > límite. Sin ella, nada.
-  dibuja(malla, M, { linea = true, alfa = 1, tinte = [1, 1, 1], borde = 1, heroe = false, seccion = SIN_CORTE } = {}) {
+  // anda: [fase, apertura] de la zancada de un paseante (ver uAnda en shaders.js).
+  dibuja(malla, M, { linea = true, alfa = 1, tinte = [1, 1, 1], borde = 1, heroe = false, seccion = SIN_CORTE, anda = QUIETO } = {}) {
     const gl = this.gl, h = heroe ? 1 : 0;
     this.#usaMalla(malla);
     gl.useProgram(this.relleno.p);
     this.#envia(this.relleno, 'uM', M); this.#envia(this.relleno, 'uAlpha', alfa); this.#envia(this.relleno, 'uTint', tinte); this.#envia(this.relleno, 'uRim', borde);
-    this.#envia(this.relleno, 'uHeroeK', h); this.#envia(this.relleno, 'uSecc', seccion);
+    this.#envia(this.relleno, 'uHeroeK', h); this.#envia(this.relleno, 'uSecc', seccion); this.#envia(this.relleno, 'uAnda', anda);
     gl.drawArrays(gl.TRIANGLES, 0, malla.n);
     if (!linea) return;
     // Contorno: la misma malla, inflada y vista por dentro, en color tinta.
-    gl.cullFace(gl.FRONT); gl.useProgram(this.contorno.p); this.#envia(this.contorno, 'uM', M); this.#envia(this.contorno, 'uHeroeK', h); this.#envia(this.contorno, 'uSecc', seccion);
+    gl.cullFace(gl.FRONT); gl.useProgram(this.contorno.p); this.#envia(this.contorno, 'uM', M); this.#envia(this.contorno, 'uHeroeK', h); this.#envia(this.contorno, 'uSecc', seccion); this.#envia(this.contorno, 'uAnda', anda);
     gl.drawArrays(gl.TRIANGLES, 0, malla.n);
     gl.cullFace(gl.BACK);
   }
