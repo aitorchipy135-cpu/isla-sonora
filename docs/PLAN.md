@@ -6,8 +6,8 @@
 - Fase 2 hecha: pantallas y público, pelotas y conos, noria, carpa de DJ y música (aprobada tal cual).
 - Fase 1 cerrada: fluidez medida en un ordenador (144 fps, tope de su pantalla) y en un iPhone 13 (54–55 fps, 3D al 100 %).
 - Fase 3 cerrada (22 de diciembre): ficha de artista y los 36 artistas del cartel, con retrato 3D, texto y canción.
-- Ahora: ronda de bugs (los aparcados en los arreglos de antes de la fase 3). Después, la fase 4 (modelos y acabado).
-  - ✓ Árboles en jardinera: la copa quedaba separada del tronco (hueco de 13 a 72 cm según el tamaño). El tronco ahora entra hasta media copa.
+- Bugs: ✓ árboles en jardinera (la copa quedaba separada del tronco; ahora el tronco entra hasta media copa). Quedan los que vayas viendo.
+- Fase 4 en marcha. Orden acordado: escenarios con artista en directo ✓ → casetas de servicios → plaza y césped. La playa, más adelante.
 - Sin decidir (de la comparación con las pantallas aprobadas): «TOCA E» en móvil en vez de «PULSA E», entradas y mapa en móvil, paneles en móvil, detalles de textos y la pantalla de noche. Y las decisiones pendientes 1, 3 y 4 de abajo.
 - Los pósters se regeneran desde el navegador: el encuadre está en `PORTADA` (`js/mundo/Mundo.js`).
 
@@ -81,6 +81,10 @@ Ficha (aprobada el 22 de diciembre):
 - Cartel: 36 artistas en `ARTISTAS` (`js/datos.js`), cada uno una vez. Los nombres de relleno que llevaban el nombre de una zona (Dúo Faro, Brisa 9, Ola Lenta) se cambiaron, porque confundían el color: Dúo Persiana, Nueve Lunas y Siesta Larga. Estilos repartidos en los tres escenarios (8 pop, 7 rock, 6 funk, 5 house, 5 reggae, 5 techno). Retratos: unos 3 MB en total, y cada uno se descarga solo al abrir su ficha.
 
 ## Fase 4 · Modelos y acabado
+Hecho (22 de diciembre):
+- Escenarios: torres y viga de truss en Faro, focos colgados en los tres (cristal del color de la zona, brilla de noche), batería en tarima, amplis, monitores, teclado y pie de micro, y escalera de servicio.
+- Artista en directo: en cada escenario toca quien toque a la hora del reloj del juego (`RELOJ` en `datos.js`: viernes, 18:10 de tarde y 23:40 de noche). Es la misma figura que su retrato; quien pincha lleva su cabina. Bota al ritmo (quieto con movimiento reducido).
+- Coste medido: de 236 a 245 dibujos por fotograma (3 artistas × sombra, relleno y contorno) y de 1,22 a 1,29 M triángulos (+6 %). Las piezas finas van sin chaflán para no pasarse.
 - Enriquecer los modelos combinando más formas del constructor, conservando el acabado (adelantado en parte: chaflanes, más polígonos y sombras).
 - Probar en Chrome, Safari y Firefox. Revisar accesibilidad y peso.
 

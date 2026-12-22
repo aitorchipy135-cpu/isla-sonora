@@ -6,7 +6,8 @@ const { R, D2R, I, T, RX, RY, RZ, mul, mulS, add, sub, dot, cross, norm, basis, 
 const { C, CIELO } = Isla.paleta;
 const { pintaRotulos } = Isla.rotulos;
 const { SEC, ZONES, SOLID, ARBOLES, secAt, rnd, reiniciaAzar, WHEEL, HUB, CABINA, CARPA, construyeRecinto } = Isla.recinto;
-const { construyePersonajes, GRUPOS, CUERPO } = Isla.personajes;
+const { construyePersonajes, artista, aspecto, GRUPOS, CUERPO } = Isla.personajes;
+const { Builder } = Isla.constructor;
 
 const PIXELES_CONTORNO = 2.4, FOV = 54,   // contorno más fino que en la V1 (3,2): con personas a escala real, el grueso las volvía muñecos
       LIMITE = 60 * D2R;   // LIMITE: hasta dónde se anda (60° = ya en la arena de la playa)
@@ -16,6 +17,8 @@ const K = R / 52;   // el planeta se diseñó con radio 52; lo que se mide desde
 const KP = K * 0.78;
 const PORTADA = { ancho: { ojo: [-92 * KP, 92 * KP, 26 * KP], mira: [0, 69 * K, 0] }, alto: { ojo: [-118 * KP, 118 * KP, 33 * KP], mira: [0, 73 * K, 0] } };
 const SOL = norm([-0.35, 0.85, 0.55]);   // dirección de la que viene la luz (fija en el mundo)
+// Dónde se pone el artista en cada escenario: delante del centro, de cara al público, sobre la tarima (a, b, z hacia la plaza, altura).
+const EN_ESCENA = { main: [21, 0, 2.3, 1.1], s2: [24, 120, 1.8, 1], s3: [24, -120, 1.6, 1] };
 const escala = (k) => [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1];
 
 const suave = (k) => k * k * (3 - 2 * k);
@@ -89,6 +92,15 @@ class Mundo {
   }
 
   ponEscala(k) { if (k === this.escala) return; this.escala = k; this.tamano(...this.medida); }
+  // Quién toca ahora en cada escenario: { main: { id, look }, … }. Cada artista se construye la primera vez que sale y se guarda.
+  ponArtistas(r) {
+    this.mallasArtista = this.mallasArtista || new Map();
+    this.artistas = Object.entries(r).map(([esc, { id, look }], i) => {
+      if (!this.mallasArtista.has(id)) { const B = Builder(); artista(B, aspecto(look), 10, look.objeto === 'cascos'); this.mallasArtista.set(id, this.motor.malla(B)); }
+      const [a, b, z, y] = EN_ESCENA[esc];
+      return { malla: this.mallasArtista.get(id), M: Isla.mate.sobre(a, b, 0, z, 0, y), ph: i * 1.7 };
+    });
+  }
   ponNoche(si, alMomento = false) { this.noche = si; if (alMomento) this.nocheK = si ? 1 : 0; }
   ponEn(a, b, rumbo = 0) { const F = frame(a, b, rumbo, 0); this.p = up(a, b); this.enCarpa = this.#carpa().d < CARPA.r; this.f = norm([F[8], F[9], F[10]]); this.camF = this.f.slice(); }
   miraA(a, b) { const q = up(a, b); this.f = norm(sub(q, mulS(this.p, dot(q, this.p)))); this.camF = this.f.slice(); }
@@ -380,6 +392,7 @@ class Mundo {
     const cK = suave(this.carpaK), CF = this.carpaF;
     pon(g.lona, I(), { seccion: [...this.carpaC, R + 8.6 - 7.4 * cK] });
     pon(g.dj, escala(1 + Math.abs(Math.sin(t * 4.4)) * 0.08 / R));
+    for (const q of this.artistas || []) pon(q.malla, mul(escala(1 + Math.abs(Math.sin(t * 4 + q.ph)) * 0.07 / R), q.M));   // en el escenario, al ritmo
     g.baile.forEach((B, i) => pon(B, escala(1 + Math.max(0, Math.sin(t * 8.8 + i * 2.1)) * 0.3 / R)));
     pon(g.baldosas[this.calma ? 0 : Math.floor(t * 2.2) % 2], I());
     pon(g.bola, mul(CF, mul(T(0, 5.6, 0.6), RY(t * 0.8))));

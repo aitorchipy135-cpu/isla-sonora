@@ -71,9 +71,14 @@ const POSES = {
   saludo: [[0, 0.12], [0, 2.75]],
   dos: [[0, 2.6], [0, 2.6]]
 };
+// El «look» de un artista en datos.js (nombres de color de la paleta, posición en PIEL y PELO) pasado a colores.
+function aspecto(l) {
+  return { piel: PIEL[l.piel], pelo: PELO[l.pelo], peinado: l.peinado, ropa: C[l.ropa], pantalon: C[l.pantalon],
+    zapatos: C[l.zapatos], gorro: C[l.gorro], objeto: l.objeto, acento: l.acento && C[l.acento] };
+}
 // Un artista: el mismo cuerpo que el público, con su pose y lo que lleva (o.objeto: micro | guitarra | cascos | saludo | dos).
-// o.acento: color del objeto (guitarra, cascos).
-function artista(b, o, s) {
+// o.acento: color del objeto (guitarra, cascos). cabina: en el escenario, quien pincha (cascos) lleva su mesa delante.
+function artista(b, o, s, cabina) {
   var pose = POSES[o.objeto] || POSES.saludo, ac = o.acento || C.ink;
   persona(b, o, s, false, true, false);
   [-1, 1].forEach(function (l, k) {
@@ -95,6 +100,11 @@ function artista(b, o, s) {
   if (o.objeto === 'cascos') {   // arco por encima de la cabeza y dos auriculares
     for (var i = 0; i < 10; i++) { var an = Math.PI * (i + 0.5) / 10; b.push(mul(T(Math.cos(an) * 0.215, 1.66 + Math.sin(an) * 0.235, 0), RZ(an))).color(ac).box(0.035, 0.075, 0.05, 0, -0.0375, 0).pop(); }
     [-1, 1].forEach(function (l) { b.push(mul(T(l * 0.2, 1.64, 0), RZ(Math.PI / 2))).color(C.ink).cyl(0.085, 0.085, 0.07, s, 0, -0.035, 0).color(ac).cyl(0.06, 0.06, 0.075, s, 0, -0.0375 + l * 0.005, 0).pop(); });
+    if (cabina) {   // mesa de DJ: dos platos y un mezclador
+      b.color(C.ink).box(1.7, 0.95, 0.6, 0, 0, 0.6).color(ac).box(1.72, 0.1, 0.62, 0, 0.62, 0.6);
+      [-1, 1].forEach(function (l) { b.color(C.gray).cyl(0.22, 0.22, 0.04, s, l * 0.5, 0.95, 0.6).color(C.ink).cyl(0.05, 0.05, 0.06, 6, l * 0.5, 0.95, 0.6); });
+      b.color(C.bone).box(0.36, 0.05, 0.4, 0, 0.95, 0.6);
+    }
   }
   return b;
 }
@@ -191,5 +201,5 @@ function construyePersonajes() {
   return { clouds, sunM, moonM, legM, armM, hero, crowdM, maru, MARU, publico, sentados, strollers, STAGES, PLIGHTS, beamM, shadowM, dj, baile };
 }
 
-Isla.personajes = { construyePersonajes, artista, GRUPOS, CUERPO };
+Isla.personajes = { construyePersonajes, artista, aspecto, GRUPOS, CUERPO };
 })();

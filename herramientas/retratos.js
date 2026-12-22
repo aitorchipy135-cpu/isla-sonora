@@ -4,10 +4,10 @@
 'use strict';
 
 const { ARTISTAS, DIAS, ESCENARIOS } = Isla.datos;
-const { C, PIEL, PELO } = Isla.paleta;
+const { C } = Isla.paleta;
 const { I, mul, persp, lookAt, hex, norm, D2R } = Isla.mate;
 const { Builder } = Isla.constructor;
-const { artista } = Isla.personajes;
+const { artista, aspecto } = Isla.personajes;
 
 const ANCHO = 640, ALTO = 800, DPR = 2, FOV = 30, CONTORNO = 2.4;
 const TONO = { faro: [C.pink, C.orange], ola: [C.blue, C.mint], brisa: [C.yellow, C.orange] };
@@ -22,8 +22,6 @@ function zonaDe(id) {
   for (const d of DIAS) for (const [esc, lista] of Object.entries(d.horario)) if (lista.some(([, x]) => x === id)) return ESCENARIOS[esc].zona;
   return 'faro';
 }
-const aspecto = (l) => ({ piel: PIEL[l.piel], pelo: PELO[l.pelo], peinado: l.peinado, ropa: C[l.ropa], pantalon: C[l.pantalon],
-  zapatos: C[l.zapatos], gorro: C[l.gorro], objeto: l.objeto, acento: l.acento && C[l.acento] });
 
 // Plano de retrato: de cintura para arriba, un poco desde abajo y de tres cuartos, como en un cartel.
 function retrato(id) {

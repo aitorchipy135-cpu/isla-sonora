@@ -223,9 +223,12 @@ const MUSICA = {
   }
 };
 
+// Reloj del juego: qué día y qué hora es de tarde y de noche (tecla N). En cada escenario toca quien toque a esa hora.
+const RELOJ = { dia: 0, tarde: '18:10', noche: '23:40' };
+
 // Ficha de artista.
 const FICHA = { escuchar: '▶ Escuchar', parar: '■ Parar', volver: '← Horario del', cancion: 'Canción de referencia', retrato: 'Retrato de',
   pie: 'La ficha lleva el color del escenario donde toca · El estilo no tiene color', suena: 'Suena', calla: 'Canción parada' };
 
-Isla.datos = { ESCENARIOS, ZONAS, DIAS, ARTISTAS, FICHA, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MISIONES, AVISOS, MENU, FLUIDEZ, MUSICA };
+Isla.datos = { ESCENARIOS, ZONAS, DIAS, ARTISTAS, FICHA, RELOJ, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MISIONES, AVISOS, MENU, FLUIDEZ, MUSICA };
 })();

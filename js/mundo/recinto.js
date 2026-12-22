@@ -131,6 +131,70 @@ function kitDeZona(W) {
   });
 }
 
+// ---- Montaje de escenario (fase 4): truss, focos y equipo. Sin rnd(): no cambia dónde cae lo demás. ----
+// Las piezas finas van sin chaflán (detalle 1): de cerca no se nota y ahorra tres cuartas partes de los triángulos.
+// Torre de truss: cuatro tubos y diagonales en zigzag por las cuatro caras, como las de aluminio de verdad.
+function torre(W, x, z, y0, alto, lado, col) {
+  var h = lado / 2, t = 0.12, n = Math.max(2, Math.round(alto / lado)), paso = alto / n, L = Math.hypot(lado, paso), an = Math.atan2(lado, paso);
+  W.detalle(1).color(col);
+  [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) { W.box(t, alto, t, x + c[0] * h, y0, z + c[1] * h); });
+  for (var i = 0; i < n; i++) {
+    var yc = y0 + (i + 0.5) * paso, s = i % 2 ? 1 : -1;
+    [-1, 1].forEach(function (f) {
+      W.push(mul(T(x, yc, z + f * h), RZ(s * an))).box(0.07, L, 0.07, 0, -L / 2, 0).pop();
+      W.push(mul(T(x + f * h, yc, z), RX(s * an))).box(0.07, L, 0.07, 0, -L / 2, 0).pop();
+    });
+  }
+  W.detalle();
+}
+// Viga de truss horizontal (a lo largo de x), con su centro a la altura y.
+function viga(W, x0, x1, y, z, lado, col) {
+  var h = lado / 2, t = 0.12, largo = x1 - x0, n = Math.max(2, Math.round(largo / lado)), paso = largo / n, L = Math.hypot(lado, paso), an = Math.atan2(lado, paso);
+  W.detalle(1).color(col);
+  [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) { W.box(largo, t, t, (x0 + x1) / 2, y + c[0] * h - t / 2, z + c[1] * h); });
+  for (var i = 0; i < n; i++) {
+    var xc = x0 + (i + 0.5) * paso, s = i % 2 ? 1 : -1;
+    [-1, 1].forEach(function (f) {
+      W.push(mul(T(xc, y, z + f * h), RZ(s * an))).box(L, 0.07, 0.07, 0, -0.035, 0).pop();
+      W.push(mul(T(xc, y + f * h, z), RY(s * an))).box(L, 0.07, 0.07, 0, -0.035, 0).pop();
+    });
+  }
+  W.detalle();
+}
+// Foco colgado: horquilla, cuerpo tinta y cristal del color de la zona (brilla de noche). rx inclina el haz; ry lo gira.
+function foco(W, x, y, z, ry, rx, col) {
+  W.push(mul(T(x, y, z), mul(RY(ry), RX(rx))));
+  W.color(C.ink).box(0.06, 0.4, 0.06, 0, -0.4, 0).box(0.6, 0.06, 0.06, 0, -0.4, 0)
+    .cyl(0.26, 0.2, 0.7, 10, 0, -1.05, 0).color(col, 1).cyl(0.21, 0.21, 0.05, 10, 0, -1.08, 0);
+  W.pop();
+}
+// Lo que hay encima de cada escenario, desde su centro: batería en tarima (zb), amplis a los lados y dos monitores delante (zf).
+// y0: altura de la tarima; ancho: dónde van los amplis (x = ±ancho/2); c, c2: colores del escenario.
+function equipo(W, y0, zf, zb, ancho, c, c2) {
+  W.color(C.ink).box(3.4, 0.35, 2.4, 0, y0, zb);
+  var yb = y0 + 0.35;
+  W.push(mul(T(0, yb + 0.42, zb + 0.5), RX(Math.PI / 2))).color(C.ink).cyl(0.42, 0.42, 0.5, 16, 0, -0.25, 0).color(c).cyl(0.36, 0.36, 0.54, 16, 0, -0.27, 0).pop();   // bombo
+  [-1, 1].forEach(function (l) {
+    W.push(mul(T(l * 0.28, yb + 0.92, zb + 0.4), RX(0.35))).color(C.bone).cyl(0.17, 0.17, 0.2, 12, 0, 0, 0).color(C.ink).cyl(0.18, 0.18, 0.04, 12, 0, 0.2, 0).pop();   // toms
+    W.color(C.ink).cyl(0.025, 0.025, 1.25, 6, l * 1.05, yb, zb + 0.2).push(mul(T(l * 1.05, yb + 1.25, zb + 0.2), RZ(l * 0.2))).color(C.yellow).cyl(0.34, 0.3, 0.03, 14, 0, 0, 0).pop();   // platillos
+  });
+  W.color(C.ink).cyl(0.025, 0.025, 0.55, 6, 0.65, yb, zb + 0.75).color(C.bone).cyl(0.2, 0.2, 0.14, 12, 0.65, yb + 0.55, zb + 0.75);   // caja
+  W.color(C.ink).cyl(0.2, 0.18, 0.5, 10, 0, yb, zb - 0.55);   // taburete
+  [-1, 1].forEach(function (l) {   // amplis: dos cajas, rejilla gris y una franja del color del escenario
+    var x = l * ancho / 2, z = zb - 0.2;
+    W.color(C.ink).box(1.4, 1, 0.8, x, y0, z).box(1.4, 1, 0.8, x, y0 + 1, z).box(1.5, 0.12, 0.85, x, y0 + 2, z);
+    W.color(C.gray).box(1.2, 0.8, 0.04, x, y0 + 0.1, z + 0.4).box(1.2, 0.8, 0.04, x, y0 + 1.1, z + 0.4);
+    W.color(l > 0 ? c : c2).box(1.2, 0.12, 0.05, x, y0 + 1.85, z + 0.4);
+    W.push(mul(T(l * 1.5, y0, zf), RX(-0.45))).color(C.ink).box(1, 0.5, 0.6, 0, -0.2, 0).color(C.gray).box(0.8, 0.04, 0.4, 0, 0.3, 0).pop();   // monitor
+  });
+}
+// Escalera de servicio en un lateral: peldaños que suben hasta la tarima (dir: +1 a la derecha, −1 a la izquierda).
+function escalera(W, x, z, alto, dir) {
+  var n = Math.max(3, Math.round(alto / 0.3));
+  for (var i = 0; i < n; i++) W.color(i % 2 ? C.ink : C.gray).box(0.4, alto * (i + 1) / n + 0.6, 1.4, x + dir * (n - 1 - i) * 0.4, -0.6, z);
+  W.color(C.bone).box(0.08, 1, 0.08, x + dir * (n - 1) * 0.4, alto, z + 0.7).box(0.08, 1, 0.08, x, alto + 0.1, z + 0.7);
+}
+
 // ESCENARIO FARO (principal)
 function escenarioFaro(W) {
   W.push(frame(21, 0, 0, 0));
@@ -138,7 +202,16 @@ function escenarioFaro(W) {
   W.color(C.pink).box(18, 11, 1, 0, 1.1, -4);
   W.color(C.yellow, 1).box(11, 5.6, 0.4, 0, 3.2, -3.4, PANTALLA);
   W.color(C.ink).box(11.8, 0.4, 0.5, 0, 2.9, -3.5);
-  W.color(C.bone).box(0.9, 12.6, 0.9, -9.4, -0.9, 4).box(0.9, 12.6, 0.9, 9.4, -0.9, 4).box(0.9, 12.6, 0.9, -9.4, -0.9, -4.6).box(0.9, 12.6, 0.9, 9.4, -0.9, -4.6);
+  [[-9.4, 4], [9.4, 4], [-9.4, -4.6], [9.4, -4.6]].forEach(function (p) { torre(W, p[0], p[1], -0.9, 12.6, 0.9, C.bone); });   // cuatro torres de truss
+  viga(W, -8.95, 8.95, 10.6, 4, 0.6, C.bone);   // viga de luces delante
+  [-7, -4.2, -1.4, 1.4, 4.2, 7].forEach(function (x, i) { foco(W, x, 10.3, 4, 0, 0.55, i % 2 ? C.orange : C.pink); });
+  equipo(W, 1.1, 3.7, -1.9, 12, C.pink, C.orange);
+  W.color(C.ink).cyl(0.03, 0.03, 1.5, 6, 4, 1.1, 2).color(C.gray).sph(0.06, 0.06, 0.06, 4, 2.62, 2.05, 8);   // pie de micro para los coros
+  W.push(mul(T(-4.2, 1.1, 0.4), RY(0.25)));   // teclado en su pie de tijera
+  [-1, 1].forEach(function (l) { W.push(RZ(l * 0.55)).color(C.ink).box(0.06, 1.05, 0.06, 0, 0, -0.15).box(0.06, 1.05, 0.06, 0, 0, 0.15).pop(); });
+  W.color(C.ink).box(1.4, 0.1, 0.45, 0, 0.86, 0).color(C.bone).box(1.3, 0.04, 0.22, 0, 0.96, 0.08);
+  W.pop();
+  escalera(W, -10.4, -2.2, 1.1, -1);
   W.color(C.bone).box(20, 1, 9.6, 0, 11.7, -0.3);
   W.color(C.pink).box(0.5, 2.2, 0.5, -6, 12.6, -2).box(0.5, 2.2, 0.5, 6, 12.6, -2);
   W.color(C.yellow).box(15, 2.6, 0.6, 0, 14.4, -2, uvFor('ISLA SONORA', 15, 2.6));
@@ -156,6 +229,8 @@ function escenarioOla(W) {
   for (var i = 0; i < 6; i++) { var an = i / 6 * Math.PI * 2 + 0.3; W.color(C.bone).box(0.5, 7.4, 0.5, Math.cos(an) * 5.8, 0.9, Math.sin(an) * 5.8); }
   W.color(C.mint).cyl(7.8, 0, 3.6, 12, 0, 8.3, 0).color(C.bone).cyl(7.9, 7.9, 0.5, 12, 0, 7.9, 0);
   W.color(C.mint, 1).box(6.5, 3.6, 0.4, 0, 2.6, -3, PANTALLA);
+  for (var i = 0; i < 6; i++) { var af = i / 6 * Math.PI * 2; foco(W, Math.cos(af) * 4.6, 7.7, Math.sin(af) * 4.6, -af - Math.PI / 2, 0.75, i % 2 ? C.mint : C.blue); }   // focos bajo la lona, hacia el centro (ninguno delante del rótulo)
+  equipo(W, 1, 3.4, -1.3, 7, C.blue, C.mint);
   W.color(C.bone).box(9, 1.4, 0.4, 0, 6.4, 5.8, uvFor('ESCENARIO OLA', 9, 1.4));
   W.pop();
 }
@@ -166,6 +241,9 @@ function escenarioBrisa(W) {
   W.color(C.yellow).box(13, 1.5, 8, 0, -0.5, 0);
   [[7.2, C.yellow], [6.1, C.orange], [5, C.yellow]].forEach(function (r, k) { var n = 14, L = r[0] * Math.PI / n + 0.15; for (var i = 0; i < n; i++) { var an = (i + 0.5) / n * Math.PI; W.push(mul(T(Math.cos(an) * r[0], 1 + Math.sin(an) * r[0], -2.4 + k * 1.1), RZ(an + Math.PI / 2))).color(r[1]).box(L, 0.8, 0.9, 0, -0.4, 0).pop(); } });
   W.color(C.yellow, 1).box(6.5, 3.4, 0.4, 0, 1.1, -3.4, PANTALLA);
+  [55, 80, 100, 125].forEach(function (g, i) { var an = g * D2R; foco(W, Math.cos(an) * 4.3, 1 + Math.sin(an) * 4.3, -0.2, 0, 0.5, i % 2 ? C.orange : C.yellow); });   // colgados del arco de delante
+  equipo(W, 1, 3.3, -1.9, 8.4, C.yellow, C.orange);
+  escalera(W, 6.9, -2.6, 1, 1);
   W.color(C.bone).box(9.4, 1.4, 0.4, 0, 8.6, -2.4, uvFor('ESCENARIO BRISA', 9.4, 1.4));
   W.pop();
 }

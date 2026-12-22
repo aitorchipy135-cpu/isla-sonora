@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 
-const { SITIOS, ZONAS, ESCENARIOS, MISIONES, MARU, AVISOS, MENU, FLUIDEZ, MUSICA, FICHA } = Isla.datos;
+const { SITIOS, ZONAS, ESCENARIOS, MISIONES, MARU, AVISOS, MENU, FLUIDEZ, MUSICA, FICHA, RELOJ, DIAS, ARTISTAS } = Isla.datos;
 const P = Isla.paneles;
 const { creaControles } = Isla.controles;
 
@@ -40,9 +40,19 @@ const fluidez = Isla.fluidez.creaFluidez({
 $('ayuda').textContent = MENU.teclado;
 const musica = Isla.musica.creaMusica(MUSICA.canciones, MUSICA.zonas);   // apagada hasta que se pulse ♪
 
+// ---- reloj y artistas en el escenario ----
+const hora = () => estado.noche ? RELOJ.noche : RELOJ.tarde;
+// En cada escenario, el último que ha empezado a esa hora (las horas 'hh:mm' se comparan bien como texto).
+function enEscena() {
+  const r = {};
+  for (const [esc, lista] of Object.entries(DIAS[RELOJ.dia].horario)) { const f = lista.filter(([h]) => h <= hora()).pop(); if (f) r[esc] = { id: f[1], look: ARTISTAS[f[1]].look }; }
+  return r;
+}
+
 // ---- pintar la interfaz ----
 function pinta() {
-  $('reloj').textContent = `Día 1 · Viernes · ${estado.noche ? '23:40' : '18:10'}`;
+  const d = DIAS[RELOJ.dia];
+  $('reloj').textContent = `Día ${RELOJ.dia + 1} · ${d.largo} · ${hora()}`;
   $('noche').textContent = `${estado.noche ? MENU.amanecer : MENU.anochecer} (N)`;
   $('musica').textContent = musica.encendida ? MUSICA.si : MUSICA.no; $('musica').setAttribute('aria-pressed', musica.encendida);
   const s = SITIOS[estado.cerca], zona = estado.zona ?? ESCENARIOS[estado.cerca]?.zona;   // en la puerta de un escenario ya cuenta su zona
@@ -103,7 +113,7 @@ function visita(id) {
   if (['main', 's2', 's3'].includes(id)) { estado.escenario = id; estado.dia = 0; return abre('horarios'); }
   abre('sitio', { id });
 }
-const cambiaNoche = () => { if (!en3d()) return; estado.noche = !estado.noche; mundo.ponNoche(estado.noche); document.body.dataset.noche = estado.noche; pinta(); avisa(estado.noche ? 'Se hace de noche en la isla' : 'Amanece en la isla'); };
+const cambiaNoche = () => { if (!en3d()) return; estado.noche = !estado.noche; mundo.ponNoche(estado.noche); mundo.ponArtistas(enEscena()); document.body.dataset.noche = estado.noche; pinta(); avisa(estado.noche ? 'Se hace de noche en la isla' : 'Amanece en la isla'); };
 
 // La música se enciende dentro del clic (el navegador no deja sonar nada sin que se pida). Si no hay archivos, se avisa.
 async function cambiaMusica() {
@@ -181,6 +191,7 @@ async function monta() {
   for (const f of ARCHIVOS_3D) await cargaScript(`js/mundo/${f}.js`);
   mundo = await Isla.Mundo.crear($('mundo'), { calma });
   if (!mundo) { sinWebGL = true; entra('sin3d'); avisa(AVISOS.sinWebGL); return; }
+  mundo.ponArtistas(enEscena());
   entra('mundo'); $('mundo').focus();
   addEventListener('resize', () => mundo.tamano(innerWidth, innerHeight)); mundo.tamano(innerWidth, innerHeight);
   Isla.mundo = mundo;   // para probar cosas desde la consola del navegador
