@@ -2,8 +2,9 @@
 
 ## Dónde lo dejamos (22 de diciembre de 2026)
 - Trabajo en la rama `claude/youthful-bell-64r01o` (sin fusionar con `main`). Todo está subido.
+- Vercel publica una versión de prueba con cada commit de la rama. Enlace fijo a la última: https://isla-sonora-git-claude-youthful-bell-64r01o-aitor20.vercel.app (pide iniciar sesión en Vercel).
 - Fase 2 hecha: pantallas y público, pelotas y conos, noria, carpa de DJ y música (aprobada tal cual).
-- Queda de la fase 1: medir la fluidez en equipos reales (abrir `index.html` con `?fps&fija` en un portátil y un móvil y apuntar los números abajo). Con la fase 2 hay más cosas en pantalla, así que conviene medir antes de seguir.
+- Queda de la fase 1: medir la fluidez en equipos reales (abrir el enlace de Vercel o `index.html` con `?fps&fija` en un portátil y un móvil y apuntar los números abajo). Con la fase 2 hay más cosas en pantalla, así que conviene medir antes de seguir.
 - Siguiente: fase 3 (artistas invitados). Empieza por diseñar la pantalla de ficha de artista, que aún no existe.
 - Sin decidir (de la comparación con las pantallas aprobadas): «TOCA E» en móvil en vez de «PULSA E», entradas y mapa en móvil, paneles en móvil, detalles de textos y la pantalla de noche. Y las decisiones pendientes 1, 3 y 4 de abajo.
 - Los pósters se regeneran desde el navegador: el encuadre está en `PORTADA` (`js/mundo/Mundo.js`).
