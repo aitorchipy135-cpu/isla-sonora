@@ -34,6 +34,8 @@ Motor propio en WebGL, sin librerías.
 - Faro delante; Ola y Brisa a los lados. Césped entre zonas, con la noria, la carpa secreta, árboles en jardinera y pinos. Alrededor, playa con palmeras y mar.
 - Público delante de los tres escenarios, en grupos sentados en el césped y paseando por la plaza.
 - Kit por zona: lona a rayas, entrada de dos pilares, dos torres de luz, banderolas, camino que se tiñe y escenario propio.
+- Las pantallas de los escenarios muestran un ecualizador por escalones (hueso con pico en tinta); el público cercano salta al pasar.
+- Se empujan: pelotas de playa de 1,5 m (seis gajos con los colores de las zonas y polos en hueso) en el césped y la plaza, y conos de servicios (violeta con banda hueso) en las colas de taquilla, info y comida. Una pelota que cae en el público vuelve por el aire hacia la plaza.
 
 ## Componentes
 Botón principal hueso, contorno de 5 px, uno por pantalla · chip de zona arriba a la izquierda · aviso «PULSA E» · iconos de mapa, horarios, entradas y libreta · misiones en tarjeta girada con tachado rojo · horario por escenario · entrada troquelada · diálogo con pestaña del personaje · avisos y controles táctiles.

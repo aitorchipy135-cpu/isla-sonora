@@ -52,6 +52,9 @@ class Mundo {
       sol: m(per.sunM), luna: m(per.moonM), pierna: m(per.legM), brazo: m(per.armM), heroe: m(per.hero), maru: m(per.maru),
       haz: m(per.beamM), sombra: m(per.shadowM)
     };
+    // Pelotas y conos (objetos.js): se crean después del público para no cambiar dónde cae cada persona.
+    const obj = Isla.objetos.creaObjetos();
+    this.g.pelota = m(obj.pelota); this.g.cono = m(obj.cono); this.cosas = obj.cosas;
     const g = this.g;
     this.maruM = frame(per.MARU[0], per.MARU[1], 0, 0);
     this.maruP = mulS(up(per.MARU[0], per.MARU[1]), R);
@@ -131,6 +134,7 @@ class Mundo {
     const k = Math.min(1, dt * 3.2);
     this.camF = norm(add(mulS(this.camF, 1 - k), mulS(this.f, k)));
     this.camF = norm(sub(this.camF, mulS(this.p, dot(this.camF, this.p))));
+    Isla.objetos.avanza(this.cosas, dt, { p: this.p, f: this.f, vel: this.vel, h: this.h }, LIMITE / D2R);
     // Brazo de cámara: se recoge deprisa (para no asomar dentro de una caseta) y se estira despacio (para no marear).
     const libre = this.#brazoLibre();
     this.brazo += (libre - this.brazo) * Math.min(1, dt * (libre < this.brazo ? 14 : 2.5));
@@ -222,6 +226,7 @@ class Mundo {
     pon(g.sentados, I());
     for (const q of this.paseantes) pon(q.malla, mul(frame(q.a, q.b + q.d * t * q.w, q.d > 0 ? -90 : 90, 0), T(0, 0.85 + Math.abs(Math.sin(t * 6 + q.ph)) * 0.15, 0)));
     pon(g.maru, mul(this.maruM, T(0, Math.abs(Math.sin(t * 2.2)) * 0.25, 0)));
+    for (const c of this.cosas) pon(c.tipo === 'pelota' ? g.pelota : g.cono, Isla.objetos.matriz(c));
 
     // protagonista
     const x = mulS(cross(this.f, this.p), -1), H = basis(x, this.p, this.f, mulS(this.p, R + this.h));

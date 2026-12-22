@@ -125,7 +125,7 @@ addEventListener('keydown', (e) => {
 });
 
 // ---- arranque ----
-const ARCHIVOS_3D = ['matematicas', 'paleta', 'constructor', 'rotulos', 'recinto', 'personajes', 'shaders', 'motor', 'Mundo'];
+const ARCHIVOS_3D = ['matematicas', 'paleta', 'constructor', 'rotulos', 'recinto', 'personajes', 'objetos', 'shaders', 'motor', 'Mundo'];
 const cargaScript = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.append(s); });
 function entra(modo) {
   const con3d = modo === 'mundo';
