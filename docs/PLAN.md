@@ -113,3 +113,37 @@ Se corrigieron para cumplir el manual; el lienzo sigue como estaba:
 - Rótulos en Bungee. Textos de portada e iconos en píldora.
 - «Cartel» pasa a «Horarios». La carpa secreta no sale en el mapa.
 - Botón de noche con texto en tinta. Planeta más bajo en la portada para que el logotipo no lo tape.
+
+## Historial del proyecto
+Cada commit es un cambio que funcionaba y que se enseñó antes de seguir (sale de `git log`).
+
+- 2026-12-21 · Isla Sonora en HTML, CSS y JavaScript vanilla, sin librerías
+- 2026-12-21 · Guarda misiones y entrada en el navegador
+- 2026-12-21 · Planeta el doble de grande y acabado tipo videojuego con estética de dibujo
+- 2026-12-21 · Personas a escala real con proporciones de anime, como en Messenger
+- 2026-12-21 · Móvil: píldora de misiones y menú ☰
+- 2026-12-21 · Noche: cada escenario ilumina su zona y Brisa vuelve a ser amarilla
+- 2026-12-21 · Vuelo de cámara al hablar con Maru
+- 2026-12-21 · Cámara: que el público y lo sólido no tapen al personaje
+- 2026-12-21 · Fluidez: contador ?fps y resolución adaptable del 3D
+- 2026-12-21 · Plan: nota de dónde lo dejamos para seguir en otro equipo
+- 2026-12-22 · Fase 2: pantallas animadas y público que reacciona al pasar
+- 2026-12-22 · Fase 2: pelotas de playa y conos que se empujan
+- 2026-12-22 · Fase 2: subir a la noria
+- 2026-12-22 · Fase 2: la carpa secreta por dentro, una mini sala de DJ
+- 2026-12-22 · Fase 2: música por zona preparada (falta poner los archivos)
+- 2026-12-22 · música: seis canciones CC0 (pop, rock, funk, house, reggae y techno)
+- 2026-12-22 · plan: fase 2 cerrada, nota de dónde lo dejamos al día
+- 2026-12-22 · plan: carga por fotograma antes y después de la fase 2, tabla para medir
+- 2026-12-22 · plan: enlace fijo a la versión de prueba en Vercel
+- 2026-12-22 · plan: primera medida de fluidez (144 fps, tope de la pantalla)
+- 2026-12-22 · plan: fluidez medida en ordenador e iPhone 13, fase 1 cerrada
+- 2026-12-22 · Arreglos: nada flota, paseantes por los caminos y movimiento más suave
+- 2026-12-22 · Paseantes que andan: piernas y brazos movidos en el shader
+- 2026-12-22 · Fase 3: ficha de artista (propuesta con 3 artistas) y retratos 3D
+- 2026-12-22 · Fase 3: los 36 artistas del cartel con ficha y retrato
+- 2026-12-22 · fase 3 cerrada
+- 2026-12-22 · Árboles en jardinera: el tronco llega a la copa
+- 2026-12-22 · Fase 4: escenarios montados (truss, focos, equipo) y artista en directo según el reloj
+- 2026-12-22 · Fase 4: casetas, plaza y césped con más detalle
+- 2026-12-22 · Entrega: README con el proceso con IA y la comparación, AGENTS.md, skills, .gitattributes

@@ -1,0 +1,13 @@
+# Texto con saltos de línea LF en todos los sistemas (Windows, Mac y Linux)
+* text=auto eol=lf
+*.html text
+*.css text
+*.js text
+*.md text
+*.svg text
+# Binarios: git no debe tocarlos ni intentar mezclarlos
+*.jpg binary
+*.png binary
+*.mp3 binary
+*.woff2 binary
+*.ttf binary
