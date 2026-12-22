@@ -4,7 +4,7 @@
 - Trabajo en la rama `claude/youthful-bell-64r01o` (sin fusionar con `main`). Todo está subido.
 - Vercel publica una versión de prueba con cada commit de la rama. Enlace fijo a la última: https://isla-sonora-git-claude-youthful-bell-64r01o-aitor20.vercel.app (pide iniciar sesión en Vercel).
 - Fase 2 hecha: pantallas y público, pelotas y conos, noria, carpa de DJ y música (aprobada tal cual).
-- Queda de la fase 1: medir la fluidez en equipos reales (abrir el enlace de Vercel o `index.html` con `?fps&fija` en un portátil y un móvil y apuntar los números abajo). Con la fase 2 hay más cosas en pantalla, así que conviene medir antes de seguir.
+- Fase 1 cerrada: fluidez medida en un ordenador (144 fps, tope de su pantalla) y en un iPhone 13 (54–55 fps, 3D al 100 %).
 - Siguiente: fase 3 (artistas invitados). Empieza por diseñar la pantalla de ficha de artista, que aún no existe.
 - Sin decidir (de la comparación con las pantallas aprobadas): «TOCA E» en móvil en vez de «PULSA E», entradas y mapa en móvil, paneles en móvil, detalles de textos y la pantalla de noche. Y las decisiones pendientes 1, 3 y 4 de abajo.
 - Los pósters se regeneran desde el navegador: el encuadre está en `PORTADA` (`js/mundo/Mundo.js`).
@@ -20,20 +20,20 @@
 - Personas a escala real (≈ 1,75 m) con proporciones de anime, como en Messenger; cámara más cerca; contorno de 2,4 px y sin brillo de borde.
 - Ojo para la fase 1: unos 960.000 vértices y un paso más de dibujo (sombras). Hay que medir la fluidez en un móvil real.
 
-## Fase 1 · Pulir la base
+## Fase 1 · Pulir la base ✓
 - Fluidez: objetivo, 60 fps en escritorio y 30 en móvil.
   - ✓ Contador: abrir con `?fps` al final de la dirección (también `#fps`). Con `?fps&fija` mide sin bajar la resolución.
   - ✓ Resolución adaptable: si el equipo no llega, el 3D se dibuja al 85, 70 o 55 % de píxeles (la interfaz no cambia). Si va holgado, vuelve a subir poco a poco.
-  - Falta: medir en un portátil y un móvil reales y apuntar aquí los números (con `?fps&fija` y con `?fps`).
+  - ✓ Medido en equipos reales (22 de diciembre, con la fase 2 ya hecha): ver la tabla.
   - Carga por fotograma medida aquí (igual en cualquier equipo): antes de la fase 2, 161 dibujos y 1,17 M triángulos; después, 236 dibujos y 1,22 M triángulos (240 en la carpa). La fase 2 añade un 4 % de triángulos y un 47 % de órdenes de dibujo; lo que más pesa sigue siendo la fase 1 (sombras y contorno dibujan el mundo más de una vez).
   - Cómo medir: abrir con `?fps&fija`, esperar 5 s quieto en cada sitio y apuntar los fps: plaza, delante de Faro, dentro de la carpa, en lo alto de la noria y de noche (N). Luego con `?fps` y apuntar a qué % se queda el 3D.
 
 | Equipo | Navegador | Plaza | Faro | Carpa | Noria | Noche | Con `?fps`: 3D al |
 |---|---|---|---|---|---|---|---|
-| Pantalla de 144 Hz (22 dic.) | | 144 | 144 | 144 | 144 | 144 | 100 % |
-| (móvil) | | | | | | | |
+| Ordenador de torre, pantalla de 144 Hz | | 144 | 144 | 144 | 144 | 144 | 100 % |
+| iPhone 13 | Safari | 54–55 de media en todo el recorrido | | | | | 100 % |
 
-144 fps y 7 ms es el tope de una pantalla de 144 Hz: el equipo dibuja cada fotograma antes de que la pantalla lo pida, así que va sobrado (el margen real no se ve, solo que pasa de 144).
+144 fps y 7 ms es el tope de una pantalla de 144 Hz: el equipo dibuja cada fotograma antes de que la pantalla lo pida, así que va sobrado (el margen real no se ve, solo que pasa de 144). El iPhone 13 tiene pantalla de 60 Hz: 54–55 fps es casi su tope, con el 3D a resolución completa y sin que la resolución adaptable tenga que bajar. Los dos superan el objetivo (60 y 30) con la fase 2 entera. Queda sin medir un móvil de gama baja; la resolución adaptable está para eso.
 - ✓ Cámara: que no la tape el público ni los pilares. Lo que se interpone se abre en trama de puntos (el personaje nunca); ante casetas y escenarios, brazo de cámara que se recoge y sube.
 - ✓ Noche: el amarillo de Brisa se veía marrón. Ahora los focos de cada escenario iluminan su zona con su color (alcance ajustado al planeta de 104 m) y Brisa brilla como Faro y Ola.
 - ✓ Vuelo de cámara al hablar con Maru, como en las pantallas 04 y M4: plano por encima del hombro en 0,9 s (corte directo con movimiento reducido) y vuelta al cerrar.
