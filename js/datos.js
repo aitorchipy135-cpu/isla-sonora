@@ -73,5 +73,22 @@ const MENU = {
   teclado: 'W / ↑ andar · A D girar · Arrastra para mirar · Shift correr · Espacio saltar · E hablar · N día / noche'
 };
 
-Isla.datos = { ESCENARIOS, ZONAS, DIAS, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MISIONES, AVISOS, MENU, FLUIDEZ };
+// Música: un archivo por escenario y otro para la carpa, en la carpeta musica/ (ver musica/LEEME.md).
+// Si una pista pide atribución (CC BY), rellena titulo, autor y licencia: salen en la libreta.
+// lista: ponla en true cuando los archivos estén en musica/. Mientras sea false, el botón avisa sin buscarlos
+// (buscar un archivo que no existe deja un error en la consola).
+const MUSICA = {
+  lista: false,
+  no: '♪ Música: no', si: '♪ Música: sí',
+  suena: 'Suena la música de cada escenario', calla: 'Música apagada', noHay: 'La música llegará pronto',
+  creditosTitulo: 'Música',
+  pistas: {
+    main: { archivo: 'musica/faro.mp3', titulo: '', autor: '', licencia: '' },
+    s2: { archivo: 'musica/ola.mp3', titulo: '', autor: '', licencia: '' },
+    s3: { archivo: 'musica/brisa.mp3', titulo: '', autor: '', licencia: '' },
+    sec: { archivo: 'musica/carpa.mp3', titulo: '', autor: '', licencia: '' }
+  }
+};
+
+Isla.datos = { ESCENARIOS, ZONAS, DIAS, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MISIONES, AVISOS, MENU, FLUIDEZ, MUSICA };
 })();

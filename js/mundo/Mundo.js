@@ -155,6 +155,18 @@ class Mundo {
 
   irA(id) { if (this.noria) { this.noria = null; this.noriaK = 0; this.h = 0; } const z = ZONES.find((x) => x.id === id); if (!z) return; this.ponEn(Math.max(0.5, z.a - z.r * 0.75), z.b); this.miraA(z.a, z.b); this.vuelo = 1; }
 
+  // Cuánto debe sonar cada pista (0..1) desde donde estás: cada escenario se oye de cerca y se pierde a unos 40 m;
+  // la carpa solo se oye bien dentro (fuera, apagada, como a través de la lona) y dentro tapa a los escenarios.
+  oido() {
+    const d = (a, b) => Math.acos(Math.min(1, dot(this.p, up(a, b)))) * R;
+    const cae = (x, cerca, lejos) => 1 - suave(Math.max(0, Math.min(1, (x - cerca) / (lejos - cerca))));
+    const fuera = this.enCarpa ? 0.12 : 1;
+    return {
+      main: cae(d(21, 0), 12, 46) * fuera, s2: cae(d(24, 120), 10, 40) * fuera, s3: cae(d(24, -120), 10, 40) * fuera,
+      sec: this.enCarpa ? 1 : 0.3 * cae(d(CARPA.a, CARPA.b), 8, 22)
+    };
+  }
+
   zonaColor() {
     const a = Math.acos(Math.max(-1, Math.min(1, this.p[1]))) / D2R, b = Math.atan2(this.p[2], this.p[0]) / D2R;
     return secAt(a, b)?.id ?? null;

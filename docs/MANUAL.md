@@ -40,7 +40,7 @@ Motor propio en WebGL, sin librerías.
 - Se empujan: pelotas de playa de 1,5 m (seis gajos con los colores de las zonas y polos en hueso) en el césped y la plaza, y conos de servicios (violeta con banda hueso) en las colas de taquilla, info y comida. Una pelota que cae en el público vuelve por el aire hacia la plaza.
 
 ## Componentes
-Botón principal hueso, contorno de 5 px, uno por pantalla · chip de zona arriba a la izquierda · aviso «PULSA E» · iconos de mapa, horarios, entradas y libreta · misiones en tarjeta girada con tachado rojo · horario por escenario · entrada troquelada · diálogo con pestaña del personaje · avisos y controles táctiles.
+Botón principal hueso, contorno de 5 px, uno por pantalla · chip de zona arriba a la izquierda · aviso «PULSA E» · iconos de mapa, horarios, entradas y libreta · chip «♪ Música» junto a Anochecer (apagado por defecto, rosa al encender; en móvil, dentro del menú ☰) · misiones en tarjeta girada con tachado rojo · horario por escenario · entrada troquelada · diálogo con pestaña del personaje · avisos y controles táctiles.
 
 ## Personajes
 Personas a escala real (≈ 1,75 m) con proporciones de anime, como en Messenger: cabeza, pelo, cuello, torso, brazos con manos, piernas y zapatos. Ojos sencillos, sin más rasgos. Nada de cuerpos en bola (parecían plastilina).

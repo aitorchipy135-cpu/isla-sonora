@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 
-const { SITIOS, ZONAS, ESCENARIOS, MISIONES, MARU, AVISOS, MENU, FLUIDEZ } = Isla.datos;
+const { SITIOS, ZONAS, ESCENARIOS, MISIONES, MARU, AVISOS, MENU, FLUIDEZ, MUSICA } = Isla.datos;
 const P = Isla.paneles;
 const { creaControles } = Isla.controles;
 
@@ -38,11 +38,13 @@ const fluidez = Isla.fluidez.creaFluidez({
   movil: matchMedia('(pointer: coarse)').matches, contador: pide.has('fps') ? $('contador') : null, fija: pide.has('fija'), texto: FLUIDEZ.contador
 });
 $('ayuda').textContent = MENU.teclado;
+const musica = Isla.musica.creaMusica(MUSICA.pistas);   // apagada hasta que se pulse ♪
 
 // ---- pintar la interfaz ----
 function pinta() {
   $('reloj').textContent = `Día 1 · Viernes · ${estado.noche ? '23:40' : '18:10'}`;
   $('noche').textContent = `${estado.noche ? MENU.amanecer : MENU.anochecer} (N)`;
+  $('musica').textContent = musica.encendida ? MUSICA.si : MUSICA.no; $('musica').setAttribute('aria-pressed', musica.encendida);
   const s = SITIOS[estado.cerca], zona = estado.zona ?? ESCENARIOS[estado.cerca]?.zona;   // en la puerta de un escenario ya cuenta su zona
   $('zona').textContent = zona ? `Estás en la zona ${ZONAS[zona]}` : `Zona común · ${s?.nombre ?? 'Plaza'}`;
   $('zona').className = `chip chip--zona tono-${zona ?? 'arena'}`;
@@ -89,7 +91,7 @@ $('ver-misiones').addEventListener('click', () => muestraMisiones(!$('misiones')
 $('mundo').addEventListener('pointerdown', () => muestraMisiones(false));
 function abreMenu() {
   controles.suelta(); muestraMisiones(false);
-  $('menu').innerHTML = P.menu({ noche: estado.noche, en3d: en3d(), puede3d: !sinWebGL });
+  $('menu').innerHTML = P.menu({ noche: estado.noche, en3d: en3d(), puede3d: !sinWebGL, musica: musica.encendida });
   if (!$('menu').open) $('menu').showModal();
 }
 $('abre-menu').addEventListener('click', abreMenu);
@@ -103,6 +105,17 @@ function visita(id) {
 }
 const cambiaNoche = () => { if (!en3d()) return; estado.noche = !estado.noche; mundo.ponNoche(estado.noche); document.body.dataset.noche = estado.noche; pinta(); avisa(estado.noche ? 'Se hace de noche en la isla' : 'Amanece en la isla'); };
 
+// La música se enciende dentro del clic (el navegador no deja sonar nada sin que se pida). Si no hay archivos, se avisa.
+async function cambiaMusica() {
+  if (!en3d()) return;
+  if (!MUSICA.lista) { avisa(MUSICA.noHay); return; }
+  const si = !musica.encendida, pide = musica.enciende(si);
+  pinta();   // el botón cambia ya, sin esperar a que el navegador confirme que suena
+  const hay = await pide;
+  if (si && !hay) { await musica.enciende(false); avisa(MUSICA.noHay); } else avisa(si ? MUSICA.suena : MUSICA.calla);
+  pinta();
+}
+
 const HACER = {
   cerrar: cierra,
   panel: (v) => { if (v === 'horarios') estado.escenario = null; abre(v); },
@@ -111,6 +124,7 @@ const HACER = {
   camino: () => { cierra(); avisa(MARU.camino); },
   ir: (v) => { cierra(); if (en3d()) mundo.irA(v); else visita(v); },
   noche: () => { cierra(); cambiaNoche(); },
+  musica: () => { cierra(); cambiaMusica(); },
   sin3d: () => aSin3d(),
   con3d: () => { cierra(); monta(); },
   actuar: () => { if (en3d() && mundo.enNoria) mundo.bajaNoria(); else if (estado.cerca) visita(estado.cerca); }
@@ -118,6 +132,7 @@ const HACER = {
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-hacer]'); if (b) HACER[b.dataset.hacer](b.dataset.valor); });
 $('aviso').addEventListener('click', HACER.actuar);
 $('noche').addEventListener('click', cambiaNoche);
+$('musica').addEventListener('click', cambiaMusica);
 addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.body.dataset.pantalla === 'titulo') return;
   const k = e.key.toLowerCase(), abierto = document.querySelector('dialog[open]');
@@ -140,10 +155,10 @@ function entra(modo) {
   if (con3d) primeraVez = false;
 }
 // Pasar a la versión sin 3D desde el mundo: se para el bucle (no gasta batería) y el mundo queda en memoria para volver.
-function aSin3d() { cierra(); controles.suelta(); cancelAnimationFrame(foto); entra('sin3d'); abre('mapa'); }
+function aSin3d() { cierra(); controles.suelta(); cancelAnimationFrame(foto); musica.pausa(); entra('sin3d'); abre('mapa'); }
 
 async function monta() {
-  if (mundo) { entra('mundo'); mundo.tamano(innerWidth, innerHeight); $('mundo').focus(); arranca(); return; }
+  if (mundo) { entra('mundo'); mundo.tamano(innerWidth, innerHeight); $('mundo').focus(); arranca(); musica.sigue(); return; }
   if (arrancando) return; arrancando = true;
   $('comenzar').textContent = AVISOS.montando;
   if (document.body.dataset.pantalla === 'sin3d') avisa(AVISOS.montando);
@@ -162,9 +177,10 @@ function bucle(t) {
   foto = requestAnimationFrame(bucle);
   // El primer fotograma puede traer una marca anterior a «antes»: sin el 0, el tiempo negativo invertía la gravedad y el personaje salía volando.
   fluidez.fotograma(t - antes);
-  const dt = Math.max(0, Math.min(0.05, (t - antes) / 1000)); antes = t;
+  const real = Math.max(0, Math.min(0.25, (t - antes) / 1000)), dt = Math.min(0.05, real); antes = t;   // la música se funde en tiempo real
   mundo.avanza(dt, document.querySelector('dialog[open]') ? {} : controles.orden());
   mundo.dibuja();
+  musica.ajusta(mundo.oido(), real);
   for (const ev of mundo.eventos.splice(0)) {
     // Arriba de la noria: misión cumplida y la tarjeta con lo que se ve. Se va al bajar.
     if (ev === 'cima') { marca('wheel'); $('postal').innerHTML = `<h2>${SITIOS.wheel.nombre} · ${SITIOS.wheel.titulo}</h2><p class="mano">${SITIOS.wheel.texto}</p>`; $('postal').hidden = false; }
@@ -175,5 +191,5 @@ function bucle(t) {
   if (c !== estado.cerca || z !== estado.zona || n !== estado.noria) { estado.cerca = c; estado.zona = z; estado.noria = n; if (!n) $('postal').hidden = true; pinta(); }
 }
 function arranca() { cancelAnimationFrame(foto); antes = performance.now(); fluidez.empieza(mundo); foto = requestAnimationFrame(bucle); }
-document.addEventListener('visibilitychange', () => { if (!en3d()) return; if (document.hidden) cancelAnimationFrame(foto); else arranca(); });
+document.addEventListener('visibilitychange', () => { if (!en3d()) return; if (document.hidden) { cancelAnimationFrame(foto); musica.pausa(); } else { arranca(); musica.sigue(); } });
 })();

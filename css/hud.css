@@ -3,7 +3,7 @@
 .hud__arriba { position: absolute; left: var(--margen); top: max(var(--margen), env(safe-area-inset-top)); display: flex; align-items: center; gap: 14px; }
 .logo-mini { padding: 6px 18px; font: 900 26px/1.2 var(--titular); letter-spacing: -.03em; text-transform: lowercase; background: var(--trama), var(--naranja); border: var(--linea-fuerte) solid var(--tinta); border-radius: 999px; box-shadow: var(--sombra); }
 .reloj { padding: 8px 16px; font-size: 14px; background: var(--tinta); color: var(--amarillo); border-radius: 999px; }
-.chip--noche { --t1: var(--hueso); --t2: var(--hueso); } [data-noche="true"] .chip--noche { --t1: var(--amarillo); --t2: var(--amarillo); }
+.chip--noche, .chip--musica { --t1: var(--hueso); --t2: var(--hueso); } .chip--musica[aria-pressed="true"] { --t1: var(--rosa); --t2: var(--rosa); } [data-noche="true"] .chip--noche { --t1: var(--amarillo); --t2: var(--amarillo); }
 .chip--misiones, .boton-menu { display: none; }   /* solo en móvil */
 .chip--misiones { min-height: 40px; padding: 6px 12px; font-size: 11px; box-shadow: none; }
 .chip--misiones[aria-expanded="true"] { --t1: var(--amarillo); --t2: var(--amarillo); }
@@ -39,13 +39,13 @@ body[data-noria="true"] .toast { top: auto; bottom: calc(25% + 84px); }
 .mando { padding: 0; font-size: 22px; background: var(--trama), var(--hueso); border: var(--linea-fuerte) solid var(--tinta); border-radius: 18px; box-shadow: var(--sombra); touch-action: none; user-select: none; }
 .mando--arriba { grid-area: 1 / 2; } .mando--izq { grid-area: 2 / 1; } .mando--salta { grid-area: 2 / 2; font-size: 11px; background: var(--trama), var(--rosa); } .mando--der { grid-area: 2 / 3; } .mando--e { grid-area: 1 / 4 / 3 / 5; background: var(--trama), var(--amarillo); }
 
-[data-pantalla="sin3d"] :is(.mandos, .ayuda, .aviso-e, .postal, .chip--zona, .contador, .misiones, .chip--misiones, .reloj, .chip--noche) { display: none !important; }
+[data-pantalla="sin3d"] :is(.mandos, .ayuda, .aviso-e, .postal, .chip--zona, .contador, .misiones, .chip--misiones, .reloj, .chip--noche, .chip--musica) { display: none !important; }
 
 @media (max-width: 1000px) { .reloj { display: none; } }
 @media (max-width: 760px), (max-height: 560px) {
   .logo-mini { font-size: 20px; border-width: 4px; }
   /* Arriba: logo · MISIONES n/4 · ☰. Anochecer y la ayuda pasan al menú. */
-  .hud .chip--noche { display: none; } .chip--misiones { display: block; } .boton-menu { display: grid; place-items: center; }
+  .hud .chip--noche, .hud .chip--musica { display: none; } .chip--misiones { display: block; } .boton-menu { display: grid; place-items: center; }
   .misiones.abierta { display: block; z-index: 2; left: auto; right: var(--margen); top: calc(var(--margen) + 60px); width: min(300px, calc(100vw - 2 * var(--margen))); }
   .iconos { flex-direction: row; justify-content: space-between; left: var(--margen); top: calc(var(--margen) + 58px); }
   .icono > span { width: 50px; height: 50px; font-size: 21px; border-width: 4px; } .icono b { font-size: 10px; padding: 1px 6px; }

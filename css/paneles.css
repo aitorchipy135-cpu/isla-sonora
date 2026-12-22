@@ -29,6 +29,7 @@ dialog::backdrop { background: rgb(58 30 160 / .5); }
 .libreta { margin-top: 22px; font-size: clamp(20px, 2.1vw, 26px); line-height: 1.15; }
 .libreta div { display: grid; grid-template-columns: 300px 1fr; gap: 4px 20px; padding: 12px 0; border-bottom: 3px dashed rgb(18 16 24 / .25); }
 .libreta dt { color: var(--violeta); }
+.libreta__creditos { margin-top: 14px; font-size: 12px; line-height: 1.4; } .libreta__creditos b { color: var(--violeta); font-weight: 400; }
 
 .mapa { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px; margin-top: 18px; }
 .mapa__rueda { position: relative; flex: none; width: 240px; aspect-ratio: 1; border: 6px solid var(--tinta); border-radius: 50%; box-shadow: var(--sombra-fuerte); background: conic-gradient(var(--rosa) 0 42deg, var(--cesped) 0 78deg, var(--azul) 0 162deg, var(--cesped) 0 198deg, var(--amarillo) 0 282deg, var(--cesped) 0 318deg, var(--rosa) 0); }

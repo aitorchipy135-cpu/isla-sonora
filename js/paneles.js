@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 
-const { DIAS, ESCENARIOS, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MENU } = Isla.datos;
+const { DIAS, ESCENARIOS, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MENU, MUSICA } = Isla.datos;
 
 const marco = (antetitulo, titulo, cuerpo, pie = '') => `
   <header class="panel__cabeza">
@@ -23,8 +23,13 @@ const entradas = ({ tengo }) => marco('Taquilla de Maru', 'elige tu entrada', `
       <hr><p class="mini">${t.detalle}</p>
       <button type="button" class="boton" data-hacer="comprar">${tengo ? '✓ En tu mochila' : 'Me la quedo →'}</button></article>`).join('')}</div>`, 'Prototipo: aquí no se compra nada de verdad');
 
+// Créditos de la música: solo las pistas que tienen título (las que piden atribución).
+const creditos = () => {
+  const con = Object.values(MUSICA.pistas).filter((p) => p.titulo);
+  return con.length ? `<p class="libreta__creditos"><b>${MUSICA.creditosTitulo}</b> · ${con.map((p) => `«${p.titulo}», ${p.autor}${p.licencia ? ` (${p.licencia})` : ''}`).join(' · ')}</p>` : '';
+};
 const libreta = () => marco('Punto de info · Libreta', 'antes de ir', `
-  <dl class="libreta mano">${LIBRETA.map(([p, r]) => `<div><dt>${p}</dt><dd>${r}</dd></div>`).join('')}</dl>`, 'La libreta se guarda en el icono ✎');
+  <dl class="libreta mano">${LIBRETA.map(([p, r]) => `<div><dt>${p}</dt><dd>${r}</dd></div>`).join('')}</dl>${creditos()}`, 'La libreta se guarda en el icono ✎');
 
 const mapa = ({ con3d }) => marco('Mapa de la explanada', '¿adónde vamos?', `
   <div class="mapa">
@@ -46,11 +51,12 @@ const dialogoMaru = () => `
   </div>`;
 
 // Menú ☰ del móvil. Sin 3D solo ofrece volver al 3D (si el navegador puede).
-const menu = ({ noche, en3d, puede3d }) => `<div class="menu__caja">
+const menu = ({ noche, en3d, puede3d, musica }) => `<div class="menu__caja">
   <header class="menu__cabeza"><h2 id="menu-titulo">${MENU.titulo}</h2>
     <button class="boton boton--cerrar" type="button" data-hacer="cerrar" aria-label="Cerrar">✕</button></header>
   <div class="menu__botones">
     ${en3d ? `<button type="button" class="chip chip--noche" data-hacer="noche">${noche ? MENU.amanecer : MENU.anochecer}</button>` : ''}
+    ${en3d ? `<button type="button" class="chip chip--musica" data-hacer="musica" aria-pressed="${musica}">${musica ? MUSICA.si : MUSICA.no}</button>` : ''}
     ${en3d || puede3d ? `<button type="button" class="pildora pildora--boton" data-hacer="${en3d ? 'sin3d' : 'con3d'}">${en3d ? MENU.sin3d : MENU.con3d}</button>` : ''}
   </div>
   ${en3d ? `<h3 class="menu__antetitulo">${MENU.ayudaTitulo}</h3>
