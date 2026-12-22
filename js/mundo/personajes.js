@@ -6,7 +6,7 @@ const { R, D2R, gm, T, RX, RY, RZ, mul, frame, up } = Isla.mate;
 const E = (x, y, z) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];   // escala (para aplanar formas)
 const { Builder } = Isla.constructor;
 const { C, PIEL, PELO } = Isla.paleta;
-const { SEC, SOLID, far, rnd, ARBOLES } = Isla.recinto;
+const { SEC, SOLID, far, rnd, ARBOLES, CARPA } = Isla.recinto;
 
 // Grupos de público que botan a la vez. Cada grupo es UNA malla: así 300 personas cuestan 8 dibujos y no 300.
 const GRUPOS = 8;
@@ -133,7 +133,14 @@ function construyePersonajes() {
   var PLIGHTS = [[19, 0, 7, SEC[0].light], [21, 120, 5, SEC[1].light], [21, -120, 5, SEC[2].light], [6, 180, 5, [1, 0.82, 0.3]]];
   var beamB = Builder(); beamB.outline(false).color(C.bone, 1).cyl(0.3, 5, 55, 14, 0, 0, 0, false); var beamM = beamB;
   var shB = Builder(); shB.outline(false).color(C.ink).cyl(0.42, 0.42, 0.05, 18, 0, 0, 0); var shadowM = shB;
-  return { clouds, sunM, moonM, legM, armM, hero, crowdM, maru, MARU, publico, sentados, strollers, STAGES, PLIGHTS, beamM, shadowM };
+  // Carpa secreta: la DJ tras la cabina (mirando a la puerta) y gente bailando de cara a ella, en dos grupos que botan a destiempo.
+  // Va al final para no cambiar dónde cae el resto del público.
+  var FC = frame(CARPA.a, CARPA.b, 0, 0), dj = Builder(1), baile = [Builder(1), Builder(1)];
+  dj.push(mul(FC, T(0, 0, -5.3))); persona(dj, tipo(true), 6); dj.pop();
+  [[-2.2, -1.4], [1.8, -1.6], [-0.5, -0.2], [2.7, 0.4], [-2.9, 1], [0.9, 1.3], [-1.3, 2.6], [2.1, 2.8]].forEach(function (q, i) {
+    baile[i % 2].push(mul(FC, mul(T(q[0], 0, q[1]), RY(Math.PI + (rnd() - 0.5) * 0.8)))); persona(baile[i % 2], tipo(true), 6); baile[i % 2].pop();
+  });
+  return { clouds, sunM, moonM, legM, armM, hero, crowdM, maru, MARU, publico, sentados, strollers, STAGES, PLIGHTS, beamM, shadowM, dj, baile };
 }
 
 Isla.personajes = { construyePersonajes, GRUPOS, CUERPO };

@@ -33,6 +33,7 @@ uniform vec3 uOjo;
 uniform float uFogN, uFogF, uEmK, uAlpha, uRim, uDpr, uR, uSombraK, uTexel;
 uniform sampler2D uTex, uSombras; uniform vec3 uPLp[4]; uniform vec3 uPLc[4];
 uniform vec3 uHeroe; uniform float uCorte, uHeroeK, uT;
+uniform vec4 uSecc;   // corte de sección (la lona de la carpa): se quita lo que queda por encima del plano
 // Pantallas de escenario: ecualizador de barras por escalones, en hueso con el pico en tinta, sobre el color de la pantalla.
 vec3 pantalla(vec2 uv, vec3 base) {
   uv.y = 1. - uv.y;
@@ -69,6 +70,7 @@ void main() {
   vec2 px = gl_FragCoord.xy / uDpr;
   float g = (h(floor(px)) - .5) * .075;                       // grano de cartel
   if (tapa(px)) discard;
+  if (dot(vW, uSecc.xyz) > uSecc.w) discard;
   #ifdef CONTORNO
     gl_FragColor = vec4(uInk + g * .6, 1.);
   #else

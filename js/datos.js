@@ -43,7 +43,7 @@ const SITIOS = {
   s3: { nombre: 'Escenario Brisa', accion: 'Ver horarios', tono: 'brisa' },
   food: { nombre: 'Comida', accion: 'Pedir algo', tono: 'arena', titulo: 'algo rico', texto: 'Tacos, zumos y helado. Cada camión tendrá su menú con precios y alérgenos.' },
   wheel: { nombre: 'Mirador', accion: 'Subir a la noria', bajar: 'Bajar de la noria', tono: 'arena', titulo: 'desde arriba', texto: '¡Arriba! Desde la cabina se ven las tres zonas de color: rosa (Faro), azul (Ola) y amarillo (Brisa), con la plaza en el centro.' },
-  sec: { nombre: 'Carpa secreta', accion: 'Asomarte', tono: 'arena', titulo: '¡la encontraste!', texto: 'Nadie pone esto en el mapa. Dentro suena un set sorpresa cada noche a las 3:00. Tu premio: un código de descuento para la experiencia VIP.' },
+  sec: { nombre: 'Carpa secreta', accion: 'Ver tu premio', tono: 'arena', titulo: '¡la encontraste!', texto: 'Nadie pone esto en el mapa. Dentro suena un set sorpresa cada noche a las 3:00. Tu premio: un código de descuento para la experiencia VIP.' },
   faro: { nombre: 'El faro', accion: 'Mirar el mar', tono: 'arena', titulo: 'el borde del mundo', texto: 'Aquí acaba la explanada y empieza la playa. El faro de verdad da nombre al escenario principal y se ve desde cualquier punto.' }
 };
 const EN_EL_MAPA = ['main', 's2', 's3', 'tq', 'info', 'food', 'wheel'];   // la carpa secreta no sale

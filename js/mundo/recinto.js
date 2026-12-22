@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 
-const { R, D2R, gm, V, T, RX, RY, RZ, mul, mulS, dot, up, hex, frame } = Isla.mate;
+const { R, D2R, gm, V, T, RX, RY, RZ, mul, mulS, dot, norm, up, hex, frame } = Isla.mate;
 const { Builder } = Isla.constructor;
 const { uvFor } = Isla.rotulos;
 const { C } = Isla.paleta;
@@ -28,12 +28,12 @@ const ZONES = [
   { id: 's3', name: 'Escenario Brisa', act: 'Ver horarios', a: 18.5, b: -120, r: 8 },
   { id: 'food', name: 'Comida', act: 'Pedir algo', a: 11, b: 180, r: 7 },
   { id: 'wheel', name: 'Mirador', act: 'Subir a la noria', a: 25, b: -60, r: 7 },
-  { id: 'sec', name: 'Carpa secreta', act: 'Asomarte', a: 36, b: 60, r: 7 },
+  { id: 'sec', name: 'Carpa secreta', act: 'Ver tu premio', a: 40, b: 60, r: 6 },   // dentro de la carpa
   { id: 'faro', name: 'El faro', act: 'Mirar el mar', a: 46, b: 22, r: 8 }
 ].map((z) => ({ ...z, r: gm(z.r) }));
 const SOLID = [
   { a: 21, b: 0, r: 8.6 }, { a: 24, b: 120, r: 6.4 }, { a: 24, b: -120, r: 6.4 }, { a: 30, b: -60, r: 5 },
-  { a: 11.5, b: -60, r: 3.2 }, { a: 12, b: 60, r: 2.4 }, { a: 14.5, b: 171, r: 3 }, { a: 14.5, b: 189, r: 3 }, { a: 40, b: 60, r: 4.2 }
+  { a: 11.5, b: -60, r: 3.2 }, { a: 12, b: 60, r: 2.4 }, { a: 14.5, b: 171, r: 3 }, { a: 14.5, b: 189, r: 3 }, { a: 40, b: 60, r: 7.4, carpa: true }
 ].map((s) => ({ ...s, r: gm(s.r) }));
 // ¿Está (a, b) a más de m METROS de todo lo de la lista? (r de la lista, ya en grados)
 // uv de las pantallas de escenario: el shader dibuja en ellas un ecualizador animado (ver pantalla() en shaders.js).
@@ -215,15 +215,65 @@ function comida(W) {
   [[9, 172], [9, 188], [10.5, 180]].forEach(function (t) { W.push(frame(t[0], t[1], 0, 0)).color(C.bone).cyl(1.2, 1.2, 0.2, 14, 0, 1, 0).color(C.ink).box(0.2, 1, 0.2, 0, 0, 0).box(0.15, 4, 0.15, 0, 1.2, 0).color(C.violet).cyl(2.4, 0, 1, 8, 0, 3.6, 0).pop(); });
 }
 
-// CARPA SECRETA
+// CARPA SECRETA: una mini sala de DJ. Se entra andando por la puerta (mira a la plaza).
+// La lona va en su propia malla: al entrar, el shader la corta a la altura de la cadera (ver uSecc) y se ve la sala.
+// Dentro (en el recinto, nunca se corta): pista oscura, cabina de DJ al fondo y altavoces.
+// Aparte: dos juegos de baldosas que se encienden por turnos y la bola de espejos, que gira.
+const CARPA = { a: 40, b: 60, r: 7, puerta: 0.62, lados: 24 };   // r: radio en metros; puerta: medio ancho libre (m)
 function carpaSecreta(W) {
-  W.push(frame(40, 60, 0, 0));
-  for (var i = 0; i < 10; i++) { W.color(i % 2 ? C.violet : C.lilac); W.push(RY(i / 10 * Math.PI * 2)).cyl(4.6, 0, 6.5, 2, 0, 0, 0, false).pop(); }
-  W.color(C.violet).cyl(4.6, 4.6, 0.6, 20, 0, 0, 0);
-  W.color(C.ink).box(2, 2.8, 0.6, 0, 0, 4.1);
-  W.color(C.yellow, 1).sph(0.5, 0.5, 0.5, 0, 6.8, 0, 10);
-  W.color(C.bone).box(4, 1, 0.3, 0, 3.2, 4.4, uvFor('¿SECRETO?', 4, 1));
+  var F = frame(CARPA.a, CARPA.b, 0, 0), r = CARPA.r, n = CARPA.lados;
+  var lona = Builder();
+  // Paredes: paneles a rayas violeta y lila; falta el de delante (la puerta).
+  for (var i = 1; i < n; i++) lona.push(mul(F, mul(RY(i / n * Math.PI * 2), T(0, 0, r)))).color(i % 2 ? C.violet : C.lilac).box(2 * Math.PI * r / n * 1.03, 2.8, 0.18, 0, 0, 0).pop();
+  // Tejado en punta, en gajos de los mismos colores.
+  var alto = 4.6, rr = r + 0.4, sube = [0, alto, 0];
+  for (var j = 0; j < n; j++) {
+    var t0 = j / n * Math.PI * 2 - Math.PI / n, t1 = t0 + Math.PI * 2 / n, tm = (t0 + t1) / 2;
+    var a0 = [rr * Math.sin(t0), 0, rr * Math.cos(t0)], a1 = [rr * Math.sin(t1), 0, rr * Math.cos(t1)];
+    var nn = norm([Math.sin(tm) * alto, rr, Math.cos(tm) * alto]);
+    lona.push(mul(F, T(0, 2.8, 0))).color(j % 2 ? C.violet : C.lilac);
+    lona.tri(a0, a1, sube, nn, norm([a0[0], 1.2, a0[2]]), norm([a1[0], 1.2, a1[2]]), [0, 1, 0]); lona.pop();
+  }
+  lona.push(F);
+  lona.color(C.yellow, 1).sph(0.5, 0.5, 0.5, 0, 7.6, 0, 10);
+  [-1, 1].forEach(function (s) { lona.color(C.ink).box(0.26, 3.1, 0.34, s * (CARPA.puerta + 0.35), 0, r); });   // marco de la puerta
+  lona.color(C.ink).box(1.9, 0.3, 0.34, 0, 2.8, r);
+  lona.color(C.bone).box(4, 1, 0.3, 0, 3.3, r + 0.5, uvFor('¿SECRETO?', 4, 1));
+  lona.pop();
+
+  W.push(F);
+  W.color(C.ink).cyl(r - 0.05, r - 0.05, 0.06, 32, 0, 0, 0);                    // pista
+  W.color(C.violet).box(2.2, 0.06, 1.2, 0, 0, r + 0.4);                          // felpudo de la puerta
+  // Cabina de DJ al fondo: mesa, frontal con franja que brilla, dos platos y mezclador.
+  W.color(C.ink).box(3.4, 1.05, 1.1, 0, 0, -4.4);
+  W.color(C.violet).box(3.5, 0.75, 0.12, 0, 0.12, -3.82).color(C.yellow, 1).box(3.5, 0.1, 0.13, 0, 0.62, -3.8);
+  [-0.95, 0.95].forEach(function (x) { W.color(C.bone).cyl(0.36, 0.36, 0.06, 18, x, 1.05, -4.4).color(C.ink).cyl(0.08, 0.08, 0.08, 8, x, 1.1, -4.4); });
+  W.color(C.pink, 1).box(0.6, 0.08, 0.5, 0, 1.05, -4.4);
+  // Altavoces a los lados de la cabina.
+  [-1, 1].forEach(function (s) {
+    W.color(C.ink).box(1.1, 2.2, 0.9, s * 2.9, 0, -4.6);
+    [0.6, 1.5].forEach(function (y) { W.push(mul(T(s * 2.9, y, -4.14), RX(Math.PI / 2))).color(C.lilac).cyl(0.3, 0.3, 0.06, 14, 0, 0, 0).pop(); });
+  });
   W.pop();
+
+  // Baldosas que se encienden: dos juegos que se alternan al ritmo.
+  var baldosas = [Builder(1), Builder(1)], COL = [C.pink, C.blue, C.yellow, C.lilac];
+  for (var x = -3; x <= 3; x++) for (var z = -3; z <= 3; z++) {
+    if (Math.hypot(x, z - 0.3) > 3.6 || z < -2) continue;
+    baldosas[(x + z + 8) % 2].push(F).color(COL[(x * 3 + z * 5 + 40) % 4], 1).box(0.92, 0.05, 0.92, x * 1.05, 0.04, z * 1.05).pop();
+  }
+  // Bola de espejos: facetas planas en hueso, lila y azul que brillan solas (cada cara con su normal: se ven los espejos).
+  // Cuelga alta (5,6 m), algo por encima de la cámara: más baja, tapa la sala.
+  var bola = Builder(1), seg = 12, filas = 8, RB = 0.45, ESPEJO = [C.bone, C.lilac, C.bone, C.blue];
+  var PB = function (i, j) { var u = i / seg * Math.PI * 2, v = j / filas * Math.PI; return [Math.sin(v) * Math.cos(u) * RB, Math.cos(v) * RB, Math.sin(v) * Math.sin(u) * RB]; };
+  for (var i = 0; i < seg; i++) for (var j = 0; j < filas; j++) {
+    var a = PB(i, j), b = PB(i + 1, j), c = PB(i + 1, j + 1), e = PB(i, j + 1), nf = norm([a[0] + b[0] + c[0] + e[0], a[1] + b[1] + c[1] + e[1], a[2] + b[2] + c[2] + e[2]]);
+    bola.color(ESPEJO[(i + j * 3) % 4], 0.8);
+    if (j > 0) bola.tri(a, b, c, nf, norm(a), norm(b), norm(c));
+    if (j < filas - 1) bola.tri(a, c, e, nf, norm(a), norm(c), norm(e));
+  }
+  bola.color(C.ink).cyl(0.03, 0.03, 1.4, 4, 0, 0.4, 0);
+  return { lona: lona, baldosas: baldosas, bola: bola };
 }
 
 // FARO real, en la playa detrás del escenario
@@ -297,9 +347,11 @@ function construyeRecinto() {
   const decals = caminos(W);
   [poste, kitDeZona, escenarioFaro, escenarioOla, escenarioBrisa].forEach((f) => f(W));
   const { rotor, cabinas } = noria(W);
-  [taquilla, info, comida, carpaSecreta, faroReal, cesped, farolas].forEach((f) => f(W));
-  return { world: W, decals, rotor, cabinas };
+  [taquilla, info, comida].forEach((f) => f(W));
+  const carpa = carpaSecreta(W);
+  [faroReal, cesped, farolas].forEach((f) => f(W));
+  return { world: W, decals, rotor, cabinas, carpa };
 }
 
-Isla.recinto = { rnd, reiniciaAzar, SEC, dB, ZONES, SOLID, ARBOLES, far, secAt, WHEEL, construyeRecinto, HUB, CABINA };
+Isla.recinto = { rnd, reiniciaAzar, SEC, dB, ZONES, SOLID, ARBOLES, far, secAt, WHEEL, construyeRecinto, HUB, CABINA, CARPA };
 })();

@@ -36,6 +36,7 @@ Motor propio en WebGL, sin librerías.
 - Kit por zona: lona a rayas, entrada de dos pilares, dos torres de luz, banderolas, camino que se tiñe y escenario propio.
 - Las pantallas de los escenarios muestran un ecualizador por escalones (hueso con pico en tinta); el público cercano salta al pasar.
 - Noria: ocho barquillas abiertas colgadas de un arco, por delante de la rueda. Con E se sube: un salto a la barquilla más baja, una vuelta de 25 s con la cámara por encima del hombro mirando a la plaza, y arriba una tarjeta con lo que se ve (cumple la misión). E otra vez acelera la rueda hasta dejarte abajo. Con movimiento reducido se aparece arriba, con la rueda quieta.
+- Carpa secreta: mini sala de DJ de 7 m de radio, lona a rayas violeta y lila con tejado en punta. Se entra andando por la puerta (mira a la plaza); al acercarte, la lona se corta a la altura de la cadera, como un plano de sección, y se ve la sala: pista oscura con baldosas que se encienden por turnos, cabina con la DJ, altavoces, bola de espejos y haces violeta y rosa. Entrar cumple la misión; dentro, E enseña el premio.
 - Se empujan: pelotas de playa de 1,5 m (seis gajos con los colores de las zonas y polos en hueso) en el césped y la plaza, y conos de servicios (violeta con banda hueso) en las colas de taquilla, info y comida. Una pelota que cae en el público vuelve por el aire hacia la plaza.
 
 ## Componentes

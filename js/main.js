@@ -169,6 +169,7 @@ function bucle(t) {
     // Arriba de la noria: misión cumplida y la tarjeta con lo que se ve. Se va al bajar.
     if (ev === 'cima') { marca('wheel'); $('postal').innerHTML = `<h2>${SITIOS.wheel.nombre} · ${SITIOS.wheel.titulo}</h2><p class="mano">${SITIOS.wheel.texto}</p>`; $('postal').hidden = false; }
     if (ev === 'fin') $('postal').hidden = true;
+    if (ev === 'dentro') marca('sec');   // entrar en la carpa ya es encontrarla; dentro, E enseña el premio
   }
   const c = mundo.cerca(), z = mundo.zonaColor(), n = mundo.enNoria;
   if (c !== estado.cerca || z !== estado.zona || n !== estado.noria) { estado.cerca = c; estado.zona = z; estado.noria = n; if (!n) $('postal').hidden = true; pinta(); }

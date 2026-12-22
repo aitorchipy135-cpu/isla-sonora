@@ -5,7 +5,7 @@
 const { R, D2R, I, T, RX, RY, RZ, mul, mulS, add, sub, dot, cross, norm, basis, persp, orto, lookAt, tp, hex, up, frame, mix3 } = Isla.mate;
 const { C, CIELO } = Isla.paleta;
 const { pintaRotulos } = Isla.rotulos;
-const { SEC, ZONES, SOLID, secAt, rnd, reiniciaAzar, WHEEL, HUB, CABINA, construyeRecinto } = Isla.recinto;
+const { SEC, ZONES, SOLID, secAt, rnd, reiniciaAzar, WHEEL, HUB, CABINA, CARPA, construyeRecinto } = Isla.recinto;
 const { construyePersonajes, GRUPOS, CUERPO } = Isla.personajes;
 
 const PIXELES_CONTORNO = 2.4, FOV = 54,   // contorno más fino que en la V1 (3,2): con personas a escala real, el grueso las volvía muñecos
@@ -21,6 +21,7 @@ const escala = (k) => [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1];
 const suave = (k) => k * k * (3 - 2 * k);
 const VUELTA = Math.PI * 2, PASO_CABINA = VUELTA / 8, GIRO_NORIA = 0.25;   // 8 cabinas; la noria da una vuelta cada 25 s
 const resto = (x) => ((x % VUELTA) + VUELTA) % VUELTA;
+const HACES_CARPA = [[-1.4, hex(C.violet)], [-0.5, hex(C.pink)], [0.5, hex(C.lilac)], [1.4, hex(C.pink)]];
 
 class Mundo {
   // Carga la tipografía de los rótulos y después construye. Devuelve null si no hay WebGL.
@@ -44,7 +45,9 @@ class Mundo {
     this.giroNoria = 0;                       // ángulo de la rueda (con movimiento reducido no gira)
     this.noria = null; this.noriaK = 0;       // viaje en noria; noriaK 0→1: la cámara pasa a la cabina
     this.eventos = [];                        // lo que la interfaz tiene que saber: 'cima' (llegó arriba) y 'fin' (bajó)
-    this.solidos = SOLID.map((s) => ({ c: up(s.a, s.b), rr: s.r * D2R + 0.7 / R }));   // 70 cm de margen
+    this.solidos = SOLID.filter((s) => !s.carpa).map((s) => ({ c: up(s.a, s.b), rr: s.r * D2R + 0.7 / R }));   // 70 cm de margen
+    // Carpa secreta: se entra por la puerta. enCarpa recuerda de qué lado de la lona estás; carpaK 0→1 abre el corte.
+    this.carpaC = up(CARPA.a, CARPA.b); this.carpaF = frame(CARPA.a, CARPA.b, 0, 0); this.enCarpa = false; this.carpaK = 0;
 
     this.#construye();
   }
@@ -58,6 +61,7 @@ class Mundo {
       haz: m(per.beamM), sombra: m(per.shadowM)
     };
     // Pelotas y conos (objetos.js): se crean después del público para no cambiar dónde cae cada persona.
+    Object.assign(this.g, { lona: m(rec.carpa.lona), baldosas: rec.carpa.baldosas.map(m), bola: m(rec.carpa.bola), dj: m(per.dj), baile: per.baile.map(m) });
     const obj = Isla.objetos.creaObjetos();
     this.g.pelota = m(obj.pelota); this.g.cono = m(obj.cono); this.cosas = obj.cosas;
     const g = this.g;
@@ -83,7 +87,7 @@ class Mundo {
 
   ponEscala(k) { if (k === this.escala) return; this.escala = k; this.tamano(...this.medida); }
   ponNoche(si, alMomento = false) { this.noche = si; if (alMomento) this.nocheK = si ? 1 : 0; }
-  ponEn(a, b, rumbo = 0) { const F = frame(a, b, rumbo, 0); this.p = up(a, b); this.f = norm([F[8], F[9], F[10]]); this.camF = this.f.slice(); }
+  ponEn(a, b, rumbo = 0) { const F = frame(a, b, rumbo, 0); this.p = up(a, b); this.enCarpa = this.#carpa().d < CARPA.r; this.f = norm([F[8], F[9], F[10]]); this.camF = this.f.slice(); }
   miraA(a, b) { const q = up(a, b); this.f = norm(sub(q, mulS(this.p, dot(q, this.p)))); this.camF = this.f.slice(); }
   // Hablar con Maru: el personaje se gira hacia ella y la cámara vuela a un plano por encima del hombro (pantalla 04).
   conversa(si) {
@@ -162,8 +166,29 @@ class Mundo {
     return mejor;
   }
 
+  // Distancia (m) al centro de la carpa y dirección desde él, en el suelo.
+  #carpa() {
+    const c = this.carpaC, d = Math.acos(Math.min(1, dot(this.p, c))) * R;
+    const q = sub(this.p, mulS(c, dot(this.p, c))), L = Math.hypot(...q);
+    return { d, t: L > 1e-9 ? mulS(q, 1 / L) : this.f };
+  }
   #choca() {
+    // La lona de la carpa: se atraviesa solo por la puerta (delante, mirando a la plaza).
+    const { d, t } = this.#carpa(), F = this.carpaF;
+    if (Math.abs(d - CARPA.r) < 0.5) {
+      const lateral = Math.abs(dot(t, [F[0], F[1], F[2]])) * d, delante = dot(t, [F[8], F[9], F[10]]) > 0;
+      if (!(delante && lateral < CARPA.puerta)) {
+        const rd = (this.enCarpa ? CARPA.r - 0.5 : CARPA.r + 0.5) / R, c = this.carpaC;
+        this.p = norm(add(mulS(c, Math.cos(rd)), mulS(t, Math.sin(rd))));
+      }
+    }
+    // Dentro, la cabina y los altavoces del fondo hacen de tope: no se pasa de 3,45 m detrás del centro.
+    if (this.enCarpa) {
+      const fondo = dot(t, [F[8], F[9], F[10]]) * d;
+      if (fondo < -3.45) { const z = [F[8], F[9], F[10]], q = norm(add(mulS(t, d), mulS(z, -3.45 - fondo))), dd = Math.hypot(...add(mulS(t, d), mulS(z, -3.45 - fondo))); this.p = norm(add(mulS(this.carpaC, Math.cos(dd / R)), mulS(q, Math.sin(dd / R)))); }
+    }
     for (const s of SOLID) {
+      if (s.carpa) continue;
       const c = up(s.a, s.b), rr = s.r * D2R;
       if (Math.acos(Math.min(1, dot(this.p, c))) < rr) {
         const t = norm(sub(this.p, mulS(c, dot(this.p, c))));
@@ -207,6 +232,12 @@ class Mundo {
     this.camF = norm(add(mulS(this.camF, 1 - k), mulS(this.f, k)));
     this.camF = norm(sub(this.camF, mulS(this.p, dot(this.camF, this.p))));
     Isla.objetos.avanza(this.cosas, dt, { p: this.p, f: this.f, vel: this.vel, h: this.h }, LIMITE / D2R);
+    // Carpa: dentro o fuera (solo cambia lejos de la lona, que se cruza por la puerta). La lona se abre al acercarte a la
+    // puerta o al estar dentro, y se cierra cuando ya te has alejado lo bastante para que la cámara también esté fuera.
+    const { d } = this.#carpa();
+    if (Math.abs(d - CARPA.r) >= 0.5 && (d < CARPA.r) !== this.enCarpa) { this.enCarpa = d < CARPA.r; this.eventos.push(this.enCarpa ? 'dentro' : 'fuera'); }
+    const abierta = this.enCarpa || d < CARPA.r + 1.5 || (this.carpaK > 0 && d < CARPA.r + 8);
+    this.carpaK = this.calma ? (abierta ? 1 : 0) : Math.max(0, Math.min(1, this.carpaK + (abierta ? dt : -dt) / 0.8));
     // Brazo de cámara: se recoge deprisa (para no asomar dentro de una caseta) y se estira despacio (para no marear).
     const libre = this.#brazoLibre();
     this.brazo += (libre - this.brazo) * Math.min(1, dt * (libre < this.brazo ? 14 : 2.5));
@@ -304,6 +335,13 @@ class Mundo {
     for (const q of this.paseantes) pon(q.malla, mul(frame(q.a, q.b + q.d * t * q.w, q.d > 0 ? -90 : 90, 0), T(0, 0.85 + Math.abs(Math.sin(t * 6 + q.ph)) * 0.15, 0)));
     pon(g.maru, mul(this.maruM, T(0, Math.abs(Math.sin(t * 2.2)) * 0.25, 0)));
     for (const c of this.cosas) pon(c.tipo === 'pelota' ? g.pelota : g.cono, Isla.objetos.matriz(c));
+    // Carpa: la lona con su corte (de arriba a la cadera), la DJ, la gente bailando, las baldosas por turnos y la bola.
+    const cK = suave(this.carpaK), CF = this.carpaF;
+    pon(g.lona, I(), { seccion: [...this.carpaC, R + 8.6 - 7.4 * cK] });
+    pon(g.dj, escala(1 + Math.abs(Math.sin(t * 4.4)) * 0.08 / R));
+    g.baile.forEach((B, i) => pon(B, escala(1 + Math.max(0, Math.sin(t * 8.8 + i * 2.1)) * 0.3 / R)));
+    pon(g.baldosas[this.calma ? 0 : Math.floor(t * 2.2) % 2], I());
+    pon(g.bola, mul(CF, mul(T(0, 5.6, 0.6), RY(t * 0.8))));
 
     // protagonista
     const x = mulS(cross(this.f, this.p), -1), H = this.noria ? this.heroeM : basis(x, this.p, this.f, mulS(this.p, R + this.h));
@@ -336,6 +374,11 @@ class Mundo {
     if (nk > 0.05) {
       motor.mezcla('suma');
       for (const { s: st, x: bx, i, j, tinte } of this.haces) pinta(g.haz, mul(st.f, mul(T(bx, st.y, 1), mul(RZ(Math.sin(t * 0.9 + i * 1.3 + j) * 0.5), RX(-0.35)))), { linea: false, alfa: 0.16 * nk, tinte });
+    }
+    // Dentro de la carpa, de día y de noche: cuatro haces violeta y rosa barren la pista desde la cabina.
+    if (this.carpaK > 0.05) {
+      motor.mezcla('suma');
+      HACES_CARPA.forEach(([bx, tinte], i) => pinta(g.haz, mul(CF, mul(T(bx, 1.2, -4.3), mul(RY(Math.sin(t * 1.3 + i * 1.7) * 0.6), mul(RX(0.95 + 0.25 * Math.sin(t * 1.1 + i)), escala(0.11))))), { linea: false, alfa: 0.3 * cK, tinte }));
     }
     motor.mezcla('no');
   }

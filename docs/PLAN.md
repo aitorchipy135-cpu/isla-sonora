@@ -35,7 +35,7 @@ Orden acordado: pantallas y público → pelotas y conos → noria → carpa →
 - ✓ Pantallas de los escenarios animadas (ecualizador por escalones, dibujado en el shader). Público que reacciona al pasar: quien está a unos 3 m salta. Quieto con movimiento reducido.
 - ✓ Objetos que se pueden empujar, con física escrita a mano (`objetos.js`): 11 pelotas de playa que ruedan, botan y chocan, y 8 conos que se arrastran y se caen con un golpe fuerte. El público devuelve las pelotas.
 - ✓ Subir a la noria: la cámara acompaña a la cabina (barquillas abiertas, tarjeta arriba, E para bajar antes).
-- Interior de la carpa secreta. Decidido: mini sala de DJ (se entra andando, la lona se abre en corte; cabina, bola de espejos, luces violeta y gente bailando).
+- ✓ Interior de la carpa secreta: mini sala de DJ (se entra andando, la lona se abre en corte; cabina, bola de espejos, luces violeta y gente bailando).
 - Música opcional por zona, apagada por defecto. Se busca música libre de calidad (ver abajo); un archivo por escenario y otro para la carpa, en `musica/`.
 
 ### Música libre: dónde buscar
