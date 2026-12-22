@@ -30,8 +30,10 @@
 
 | Equipo | Navegador | Plaza | Faro | Carpa | Noria | Noche | Con `?fps`: 3D al |
 |---|---|---|---|---|---|---|---|
-| (portátil) | | | | | | | |
+| Pantalla de 144 Hz (22 dic.) | | 144 | 144 | 144 | 144 | 144 | 100 % |
 | (móvil) | | | | | | | |
+
+144 fps y 7 ms es el tope de una pantalla de 144 Hz: el equipo dibuja cada fotograma antes de que la pantalla lo pida, así que va sobrado (el margen real no se ve, solo que pasa de 144).
 - ✓ Cámara: que no la tape el público ni los pilares. Lo que se interpone se abre en trama de puntos (el personaje nunca); ante casetas y escenarios, brazo de cámara que se recoge y sube.
 - ✓ Noche: el amarillo de Brisa se veía marrón. Ahora los focos de cada escenario iluminan su zona con su color (alcance ajustado al planeta de 104 m) y Brisa brilla como Faro y Ola.
 - ✓ Vuelo de cámara al hablar con Maru, como en las pantallas 04 y M4: plano por encima del hombro en 0,9 s (corte directo con movimiento reducido) y vuelta al cerrar.
