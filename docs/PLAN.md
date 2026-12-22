@@ -24,6 +24,13 @@
   - ✓ Contador: abrir con `?fps` al final de la dirección (también `#fps`). Con `?fps&fija` mide sin bajar la resolución.
   - ✓ Resolución adaptable: si el equipo no llega, el 3D se dibuja al 85, 70 o 55 % de píxeles (la interfaz no cambia). Si va holgado, vuelve a subir poco a poco.
   - Falta: medir en un portátil y un móvil reales y apuntar aquí los números (con `?fps&fija` y con `?fps`).
+  - Carga por fotograma medida aquí (igual en cualquier equipo): antes de la fase 2, 161 dibujos y 1,17 M triángulos; después, 236 dibujos y 1,22 M triángulos (240 en la carpa). La fase 2 añade un 4 % de triángulos y un 47 % de órdenes de dibujo; lo que más pesa sigue siendo la fase 1 (sombras y contorno dibujan el mundo más de una vez).
+  - Cómo medir: abrir con `?fps&fija`, esperar 5 s quieto en cada sitio y apuntar los fps: plaza, delante de Faro, dentro de la carpa, en lo alto de la noria y de noche (N). Luego con `?fps` y apuntar a qué % se queda el 3D.
+
+| Equipo | Navegador | Plaza | Faro | Carpa | Noria | Noche | Con `?fps`: 3D al |
+|---|---|---|---|---|---|---|---|
+| (portátil) | | | | | | | |
+| (móvil) | | | | | | | |
 - ✓ Cámara: que no la tape el público ni los pilares. Lo que se interpone se abre en trama de puntos (el personaje nunca); ante casetas y escenarios, brazo de cámara que se recoge y sube.
 - ✓ Noche: el amarillo de Brisa se veía marrón. Ahora los focos de cada escenario iluminan su zona con su color (alcance ajustado al planeta de 104 m) y Brisa brilla como Faro y Ola.
 - ✓ Vuelo de cámara al hablar con Maru, como en las pantallas 04 y M4: plano por encima del hombro en 0,9 s (corte directo con movimiento reducido) y vuelta al cerrar.
