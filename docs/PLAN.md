@@ -1,10 +1,11 @@
 # Plan
 
-## Dónde lo dejamos (21 de diciembre de 2026)
+## Dónde lo dejamos (22 de diciembre de 2026)
 - Trabajo en la rama `claude/youthful-bell-64r01o` (sin fusionar con `main`). Todo está subido.
-- Fase 1 hecha salvo medir la fluidez en equipos reales: abrir `index.html` con `?fps&fija` en un portátil y un móvil y apuntar los números abajo.
-- Siguiente: cerrar la fase 1 con esos números y empezar la fase 2.
-- Sin decidir (de la comparación con las pantallas aprobadas): «TOCA E» en móvil en vez de «PULSA E», entradas y mapa en móvil, paneles en móvil, detalles de textos y la pantalla de noche.
+- Fase 2 hecha: pantallas y público, pelotas y conos, noria, carpa de DJ y música (aprobada tal cual).
+- Queda de la fase 1: medir la fluidez en equipos reales (abrir `index.html` con `?fps&fija` en un portátil y un móvil y apuntar los números abajo). Con la fase 2 hay más cosas en pantalla, así que conviene medir antes de seguir.
+- Siguiente: fase 3 (artistas invitados). Empieza por diseñar la pantalla de ficha de artista, que aún no existe.
+- Sin decidir (de la comparación con las pantallas aprobadas): «TOCA E» en móvil en vez de «PULSA E», entradas y mapa en móvil, paneles en móvil, detalles de textos y la pantalla de noche. Y las decisiones pendientes 1, 3 y 4 de abajo.
 - Los pósters se regeneran desde el navegador: el encuadre está en `PORTADA` (`js/mundo/Mundo.js`).
 
 ## Hecho (base)
@@ -30,7 +31,7 @@
 - ✓ Misiones en móvil: píldora «MISIONES 1/4» que despliega la tarjeta, y botón ☰ con «Anochecer», «Versión sin 3D» y la ayuda de controles. Sin 3D, el ☰ ofrece «Ver en 3D». En escritorio no cambia nada.
 - ✓ Guardar misiones y entrada en el navegador (`localStorage`). Al volver, aviso «Seguimos donde lo dejaste». Sin botón de borrar progreso, de momento.
 
-## Fase 2 · Que se pueda jugar
+## Fase 2 · Que se pueda jugar ✓
 Orden acordado: pantallas y público → pelotas y conos → noria → carpa → música.
 - ✓ Pantallas de los escenarios animadas (ecualizador por escalones, dibujado en el shader). Público que reacciona al pasar: quien está a unos 3 m salta. Quieto con movimiento reducido.
 - ✓ Objetos que se pueden empujar, con física escrita a mano (`objetos.js`): 11 pelotas de playa que ruedan, botan y chocan, y 8 conos que se arrastran y se caen con un golpe fuerte. El público devuelve las pelotas.
