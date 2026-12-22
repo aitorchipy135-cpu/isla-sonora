@@ -5,7 +5,8 @@
 - Vercel publica una versión de prueba con cada commit de la rama. Enlace fijo a la última: https://isla-sonora-git-claude-youthful-bell-64r01o-aitor20.vercel.app (pide iniciar sesión en Vercel).
 - Fase 2 hecha: pantallas y público, pelotas y conos, noria, carpa de DJ y música (aprobada tal cual).
 - Fase 1 cerrada: fluidez medida en un ordenador (144 fps, tope de su pantalla) y en un iPhone 13 (54–55 fps, 3D al 100 %).
-- Fase 3 hecha: ficha de artista aprobada y los 36 artistas del cartel (12 por día, 4 por escenario), con retrato 3D, texto y canción. Falta que la revises en el navegador.
+- Fase 3 cerrada (22 de diciembre): ficha de artista y los 36 artistas del cartel, con retrato 3D, texto y canción.
+- Siguiente: los bugs que quedaron aparcados («luego arreglaremos bugs») y después la fase 4 (modelos y acabado).
 - Sin decidir (de la comparación con las pantallas aprobadas): «TOCA E» en móvil en vez de «PULSA E», entradas y mapa en móvil, paneles en móvil, detalles de textos y la pantalla de noche. Y las decisiones pendientes 1, 3 y 4 de abajo.
 - Los pósters se regeneran desde el navegador: el encuadre está en `PORTADA` (`js/mundo/Mundo.js`).
 
