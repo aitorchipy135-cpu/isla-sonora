@@ -38,7 +38,7 @@ const fluidez = Isla.fluidez.creaFluidez({
   movil: matchMedia('(pointer: coarse)').matches, contador: pide.has('fps') ? $('contador') : null, fija: pide.has('fija'), texto: FLUIDEZ.contador
 });
 $('ayuda').textContent = MENU.teclado;
-const musica = Isla.musica.creaMusica(MUSICA.pistas);   // apagada hasta que se pulse ♪
+const musica = Isla.musica.creaMusica(MUSICA.canciones, MUSICA.zonas);   // apagada hasta que se pulse ♪
 
 // ---- pintar la interfaz ----
 function pinta() {

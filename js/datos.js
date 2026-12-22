@@ -73,20 +73,28 @@ const MENU = {
   teclado: 'W / ↑ andar · A D girar · Arrastra para mirar · Shift correr · Espacio saltar · E hablar · N día / noche'
 };
 
-// Música: un archivo por escenario y otro para la carpa, en la carpeta musica/ (ver musica/LEEME.md).
-// Si una pista pide atribución (CC BY), rellena titulo, autor y licencia: salen en la libreta.
-// lista: ponla en true cuando los archivos estén en musica/. Mientras sea false, el botón avisa sin buscarlos
-// (buscar un archivo que no existe deja un error en la consola).
+// Música: canciones libres (CC0, dominio público) de OpenGameArt; los archivos están en musica/ (ver musica/LEEME.md).
+// El color es el sitio, no el estilo: cada escenario recorre todos los estilos, empezando por uno distinto.
+// La carpa es un set de DJ: siempre techno. CC0 no obliga a citar, pero los créditos salen en la libreta igualmente.
+// lista: false si se quitan los archivos (así el botón avisa sin buscarlos y no deja errores en la consola).
 const MUSICA = {
-  lista: false,
+  lista: true,
   no: '♪ Música: no', si: '♪ Música: sí',
   suena: 'Suena la música de cada escenario', calla: 'Música apagada', noHay: 'La música llegará pronto',
-  creditosTitulo: 'Música',
-  pistas: {
-    main: { archivo: 'musica/faro.mp3', titulo: '', autor: '', licencia: '' },
-    s2: { archivo: 'musica/ola.mp3', titulo: '', autor: '', licencia: '' },
-    s3: { archivo: 'musica/brisa.mp3', titulo: '', autor: '', licencia: '' },
-    sec: { archivo: 'musica/carpa.mp3', titulo: '', autor: '', licencia: '' }
+  creditosTitulo: 'Música (CC0, de OpenGameArt)',
+  canciones: {
+    pop: { archivo: 'musica/pop.mp3', titulo: 'Jay', autor: 'Pro Sensory', estilo: 'pop' },
+    rock: { archivo: 'musica/rock.mp3', titulo: 'Doomed', autor: 'Alexander Ehlers', estilo: 'rock' },
+    funk: { archivo: 'musica/funk.mp3', titulo: 'Midnight Cruiser', autor: 'Zane Little', estilo: 'funk' },
+    house: { archivo: 'musica/house.mp3', titulo: 'Funky House', autor: 'Of Far Different Nature', estilo: 'house' },
+    reggae: { archivo: 'musica/reggae.mp3', titulo: 'Regea', autor: 'Pro Sensory', estilo: 'reggae' },
+    techno: { archivo: 'musica/techno.mp3', titulo: 'Bouncer', autor: 'Of Far Different Nature', estilo: 'techno' }
+  },
+  zonas: {
+    main: ['pop', 'house', 'rock', 'reggae', 'funk'],
+    s2: ['rock', 'funk', 'pop', 'house', 'reggae'],
+    s3: ['reggae', 'pop', 'funk', 'rock', 'house'],
+    sec: ['techno']
   }
 };
 

@@ -23,10 +23,10 @@ const entradas = ({ tengo }) => marco('Taquilla de Maru', 'elige tu entrada', `
       <hr><p class="mini">${t.detalle}</p>
       <button type="button" class="boton" data-hacer="comprar">${tengo ? '✓ En tu mochila' : 'Me la quedo →'}</button></article>`).join('')}</div>`, 'Prototipo: aquí no se compra nada de verdad');
 
-// Créditos de la música: solo las pistas que tienen título (las que piden atribución).
+// Créditos de la música: título, autor y estilo de cada canción.
 const creditos = () => {
-  const con = Object.values(MUSICA.pistas).filter((p) => p.titulo);
-  return con.length ? `<p class="libreta__creditos"><b>${MUSICA.creditosTitulo}</b> · ${con.map((p) => `«${p.titulo}», ${p.autor}${p.licencia ? ` (${p.licencia})` : ''}`).join(' · ')}</p>` : '';
+  const con = Object.values(MUSICA.canciones).filter((p) => p.titulo);
+  return con.length ? `<p class="libreta__creditos"><b>${MUSICA.creditosTitulo}</b> · ${con.map((p) => `${p.estilo}: «${p.titulo}», ${p.autor}`).join(' · ')}</p>` : '';
 };
 const libreta = () => marco('Punto de info · Libreta', 'antes de ir', `
   <dl class="libreta mano">${LIBRETA.map(([p, r]) => `<div><dt>${p}</dt><dd>${r}</dd></div>`).join('')}</dl>${creditos()}`, 'La libreta se guarda en el icono ✎');

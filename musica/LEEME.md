@@ -1,30 +1,34 @@
 # Música
 
-Aquí van los cuatro archivos de música. La web los busca con estos nombres exactos:
+Seis canciones libres (CC0, dominio público) de OpenGameArt.org. CC0 permite usarlas en una web pública
+sin pedir permiso ni citar; aun así, los créditos salen al final de la libreta.
 
-| Archivo      | Dónde suena                              |
-|--------------|------------------------------------------|
-| `faro.mp3`   | Escenario Faro (el principal)            |
-| `ola.mp3`    | Escenario Ola                            |
-| `brisa.mp3`  | Escenario Brisa                          |
-| `carpa.mp3`  | Dentro de la carpa secreta (set de DJ)   |
+| Archivo      | Estilo | Canción y autor                          | Origen                                                        |
+|--------------|--------|------------------------------------------|---------------------------------------------------------------|
+| `pop.mp3`    | pop    | «Jay», Pro Sensory                       | opengameart.org/content/pop-music                             |
+| `rock.mp3`   | rock   | «Doomed», Alexander Ehlers               | opengameart.org/content/free-music-pack                       |
+| `funk.mp3`   | funk   | «Midnight Cruiser», Zane Little          | opengameart.org/content/midnight-cruiser                      |
+| `house.mp3`  | house  | «Funky House», Of Far Different Nature   | opengameart.org/content/funky-house                           |
+| `reggae.mp3` | reggae | «Regea», Pro Sensory (Alex McCulloch)    | opengameart.org/content/reggae                                |
+| `techno.mp3` | techno | «Bouncer», Of Far Different Nature       | opengameart.org/content/bouncer-0                             |
 
-**Cuando estén aquí**, abre `js/datos.js` y cambia `lista: false` por `lista: true` dentro de `MUSICA`. Hasta entonces el botón ♪ solo avisa de que la música llegará pronto.
+## Dónde suena cada una
 
-- **Formato:** MP3, que lo leen todos los navegadores (también Safari en iPhone). 128 kbps basta.
-- **Duración:** 1 a 2 minutos que se puedan repetir en bucle sin que se note el corte (≈ 1–2 MB cada uno).
-- **Estilo:** el color es el sitio, no el estilo: en los tres escenarios suena de todo. Para la carpa, algo electrónico.
-- **Si falta alguno**, esa zona se queda en silencio (y la consola avisa de que no lo encuentra). Si faltan todos, el botón ♪ avisa de que la música llegará pronto.
+El color es el sitio, no el estilo: cada escenario recorre todos los estilos (pop, rock, funk, house y reggae),
+empezando por uno distinto. La carpa secreta es un set de DJ: siempre techno. El orden está en `MUSICA.zonas`
+(`js/datos.js`).
 
-## Licencias
+## Cómo se prepararon
 
-Solo música que se pueda usar en una web pública:
+- Volumen igualado a −14 LUFS (como las plataformas de música): al pasar de una a otra no hay saltos.
+- MP3 a 128 kbps, estéreo, sin etiquetas. Las de más de 2 min 40 s se recortaron a 2 min 30 s con fundido.
 
-- **FreePD** (freepd.com): dominio público, sin atribución. La opción más tranquila.
-- **Pixabay Music**: sin atribución; no se puede ofrecer la canción suelta para descargar.
-- **Bucles CC0** de OpenGameArt o itch.io: mira la ficha de cada uno (algunos están hechos con IA).
-- **Incompetech** (Kevin MacLeod): CC BY 4.0, obliga a citar autor y licencia.
+## Cambiar una canción
 
-Evita las licencias «NC» y «ND», la biblioteca de audio de YouTube y las canciones comerciales.
+1. Pon el MP3 aquí (mejor con el mismo nombre que la que sustituye).
+2. Cambia su `titulo` y `autor` en `MUSICA.canciones` (`js/datos.js`).
+3. Solo licencias que permitan usarla en una web pública: CC0, CC BY (citando autor y licencia) o la de Pixabay.
+   Evita «NC», «ND», la biblioteca de audio de YouTube y las canciones comerciales.
 
-**Si una pista pide atribución**, rellena su `titulo`, `autor` y `licencia` en `MUSICA` dentro de `js/datos.js`: los créditos salen solos al final de la libreta.
+Si se quitan todos los archivos, pon `lista: false` en `MUSICA`: el botón ♪ avisará de que la música llegará pronto
+sin buscar archivos (buscar uno que no existe deja un error en la consola).
