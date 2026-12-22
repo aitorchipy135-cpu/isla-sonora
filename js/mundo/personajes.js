@@ -61,6 +61,44 @@ function persona(b, o, s, sentada, conPiernas, conBrazos, anda) {
   return b;
 }
 
+// ---- Artistas invitados (retratos de las fichas) ----
+// Cada pose: [rx, rz] de cada brazo: [derecho, izquierdo] del artista (mira a +z: su derecha es x−).
+// rx < 0 lleva el brazo hacia delante; rz > 0 lo abre hacia fuera y rz < 0 lo cruza por delante del cuerpo.
+const POSES = {
+  micro: [[-0.15, 0.12], [-1.25, -0.5]],       // micro en la mano izquierda, delante del pecho
+  guitarra: [[-0.7, -0.45], [-0.95, 0.35]],    // derecha rasgueando en la boca; izquierda en el mástil
+  cascos: [[0, 0.12], [0, 2.75]],             // un brazo en alto, como en la cabina
+  saludo: [[0, 0.12], [0, 2.75]],
+  dos: [[0, 2.6], [0, 2.6]]
+};
+// Un artista: el mismo cuerpo que el público, con su pose y lo que lleva (o.objeto: micro | guitarra | cascos | saludo | dos).
+// o.acento: color del objeto (guitarra, cascos).
+function artista(b, o, s) {
+  var pose = POSES[o.objeto] || POSES.saludo, ac = o.acento || C.ink;
+  persona(b, o, s, false, true, false);
+  [-1, 1].forEach(function (l, k) {
+    var r = pose[k];
+    b.push(mul(T(l * CUERPO.hombro[0], CUERPO.hombro[1], 0), mul(RX(r[0]), RZ(l * r[1]))));
+    brazo(b, l, o.ropa, o.piel, s, false);
+    if (o.objeto === 'micro' && l === 1) {   // micro: mango tinta y rejilla gris, apuntando a la boca
+      b.push(mul(T(0.06, -0.64, 0.02), RX(1.35))).color(C.ink).cyl(0.028, 0.022, 0.2, s, 0, 0, 0).color(C.gray).sph(0.055, 0.06, 0.055, 0, 0.24, 0, s).pop();
+    }
+    b.pop();
+  });
+  if (o.objeto === 'guitarra') {   // cuerpo en dos óvalos, boca tinta, mástil y clavijero subiendo hacia su izquierda
+    b.push(mul(T(-0.06, 0.98, 0.24), RZ(-1.2)));
+    b.color(ac).push(mul(T(0, 0, 0), RX(Math.PI / 2))).cyl(0.2, 0.2, 0.09, s * 2, 0, -0.045, 0).cyl(0.15, 0.15, 0.09, s * 2, 0, -0.045, -0.2).pop();
+    b.color(C.ink).push(RX(Math.PI / 2)).cyl(0.06, 0.06, 0.02, s, 0, 0.045, -0.12).pop();
+    b.color(C.brown).box(0.07, 0.62, 0.05, 0, 0.12, 0.02).color(C.ink).box(0.1, 0.14, 0.05, 0, 0.74, 0.02);
+    b.pop();
+  }
+  if (o.objeto === 'cascos') {   // arco por encima de la cabeza y dos auriculares
+    for (var i = 0; i < 10; i++) { var an = Math.PI * (i + 0.5) / 10; b.push(mul(T(Math.cos(an) * 0.215, 1.66 + Math.sin(an) * 0.235, 0), RZ(an))).color(ac).box(0.035, 0.075, 0.05, 0, -0.0375, 0).pop(); }
+    [-1, 1].forEach(function (l) { b.push(mul(T(l * 0.2, 1.64, 0), RZ(Math.PI / 2))).color(C.ink).cyl(0.085, 0.085, 0.07, s, 0, -0.035, 0).color(ac).cyl(0.06, 0.06, 0.075, s, 0, -0.0375 + l * 0.005, 0).pop(); });
+  }
+  return b;
+}
+
 function construyePersonajes() {
   var CL = Builder(); for (var i = 0; i < 16; i++) { var a = 18 + rnd() * 60, b = rnd() * 360; CL.push(frame(a, b, rnd() * 360, 24 + rnd() * 14)); var n = 3 + Math.floor(rnd() * 3); for (var k = 0; k < n; k++) CL.color(C.bone, 0.35).sph(3 + rnd() * 1.8, 2 + rnd() * 1.2, 2.6, (k - n / 2) * 3, rnd() * 1, rnd() * 1.5, 12); CL.pop(); }
   var clouds = CL;
@@ -153,5 +191,5 @@ function construyePersonajes() {
   return { clouds, sunM, moonM, legM, armM, hero, crowdM, maru, MARU, publico, sentados, strollers, STAGES, PLIGHTS, beamM, shadowM, dj, baile };
 }
 
-Isla.personajes = { construyePersonajes, GRUPOS, CUERPO };
+Isla.personajes = { construyePersonajes, artista, GRUPOS, CUERPO };
 })();

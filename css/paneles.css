@@ -15,7 +15,8 @@ dialog::backdrop { background: rgb(58 30 160 / .5); }
 .escenario[data-destacado] { box-shadow: var(--sombra-fuerte); translate: 0 -4px; }
 .escenario h3 { align-self: flex-start; padding: 4px 10px; font: 400 13px var(--interfaz); background: var(--hueso); border: 3px solid var(--tinta); border-radius: 999px; }
 .escenario ol { display: grid; gap: 10px; }
-.escenario li { display: flex; align-items: baseline; gap: 12px; padding: 10px 12px; background: var(--hueso); border: var(--linea) solid var(--tinta); border-radius: 12px; }
+.fila { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; background: var(--hueso); border: var(--linea) solid var(--tinta); border-radius: 12px; }
+button.fila:hover { background: var(--arena); } .fila__ver { margin-left: auto; font-size: 18px; }
 .escenario time { font-size: 13px; } .escenario strong { font: 900 24px/1 var(--titular); letter-spacing: -.03em; text-transform: none; }
 
 .columnas--entradas { gap: 26px; margin-top: 34px; }
@@ -49,7 +50,20 @@ dialog::backdrop { background: rgb(58 30 160 / .5); }
 .opcion { min-height: 44px; padding: 6px 16px; font-size: clamp(19px, 1.8vw, 24px); text-align: left; background: var(--hueso); border: var(--linea) solid var(--tinta); border-radius: 10px; }
 .opcion:is(:hover, :focus-visible) { background: var(--amarillo); }
 
+/* Ficha de artista: el color del escenario en el retrato y en la canción; el resto, como cualquier panel. */
+.ficha__cuerpo { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: clamp(22px, 3.4vw, 44px); margin-top: 22px; }
+.ficha__retrato { margin: 0; rotate: -2deg; align-self: start; }
+.ficha__retrato img { display: block; width: 100%; height: auto; background: linear-gradient(var(--t1), var(--t2)); border: 6px solid var(--tinta); border-radius: 22px; box-shadow: var(--sombra-fuerte); }
+.ficha__texto { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.ficha__ciudad { --t1: var(--hueso); --t2: var(--hueso); box-shadow: none; }
+.ficha__bio { max-width: 28em; font-size: clamp(21px, 2.2vw, 28px); line-height: 1.18; }
+.ficha__cancion { display: grid; gap: 6px; justify-items: start; padding: 16px 18px; background: var(--trama), linear-gradient(160deg, var(--t1), var(--t2)); border: var(--linea-fuerte) solid var(--tinta); border-radius: 20px; box-shadow: var(--sombra); }
+.ficha__estilo { font-size: 12px; } .ficha__cancion .mano { font-size: clamp(19px, 1.8vw, 23px); text-transform: none; }
+.ficha__cancion .boton { margin-top: 6px; } .ficha__cancion .boton[aria-pressed="true"] { background: var(--tinta); color: var(--hueso); }
+.ficha .antetitulo { display: inline-block; padding: 4px 12px; color: var(--tinta); background: linear-gradient(160deg, var(--t1), var(--t2)); border: 3px solid var(--tinta); border-radius: 999px; }
+
 @media (max-width: 760px) {
+  .ficha__cuerpo { grid-template-columns: 1fr; } .ficha__retrato { width: min(210px, 58%); justify-self: center; }
   .columnas { grid-template-columns: 1fr; gap: 16px; } .boton--cerrar span { display: none; }
   .boton--cerrar { width: 48px; padding: 0; } .libreta div { grid-template-columns: 1fr; }
   .opcion { width: 100%; } .mapa { flex-direction: column; } .panel__cabeza { gap: 10px; }

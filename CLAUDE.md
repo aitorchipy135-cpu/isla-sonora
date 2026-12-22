@@ -29,6 +29,7 @@ Web de un festival de música ficticio (10–12 de julio de 2027, Playa del Faro
   - `Mundo.js`: cámara, movimiento, choques, animación y día/noche.
   - `recinto.js`: lo que está quieto, una función por elemento. `personajes.js`: lo que se mueve. `objetos.js`: lo que se empuja (pelotas y conos) y su física.
   - `constructor.js`: cajas, cilindros, esferas y toros. `rotulos.js`: textos del mundo. `paleta.js`: colores del 3D. `matematicas.js`: vectores y matrices.
+- `herramientas/retratos.html`: genera los retratos de `img/artistas/` con el motor 3D a partir del `look` de cada artista en `datos.js`. No es parte de la web.
 - `diseno/pantallas/`: las pantallas aprobadas. Míralas antes de tocar una. `diseno/fuentes/`: su código original, solo como consulta; no se ejecuta aquí.
 
 ## Reglas que se rompen con facilidad

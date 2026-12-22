@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 
-const { SITIOS, ZONAS, ESCENARIOS, MISIONES, MARU, AVISOS, MENU, FLUIDEZ, MUSICA } = Isla.datos;
+const { SITIOS, ZONAS, ESCENARIOS, MISIONES, MARU, AVISOS, MENU, FLUIDEZ, MUSICA, FICHA } = Isla.datos;
 const P = Isla.paneles;
 const { creaControles } = Isla.controles;
 
@@ -19,7 +19,7 @@ function leeProgreso() {
 }
 function guardaProgreso() { try { localStorage.setItem(CLAVE, JSON.stringify({ hechas: [...estado.hechas] })); } catch { /* sin almacenamiento */ } }
 
-const estado = { noche: false, cerca: null, zona: null, hechas: new Set(leeProgreso()), dia: 0, escenario: null };
+const estado = { noche: false, cerca: null, zona: null, hechas: new Set(leeProgreso()), dia: 0, escenario: null, artista: null };
 let mundo = null, arrancando = false, sinWebGL = false, primeraVez = true, foto = 0, antes = 0;
 const en3d = () => !!mundo && document.body.dataset.pantalla === 'mundo';
 
@@ -116,10 +116,25 @@ async function cambiaMusica() {
   pinta();
 }
 
+// «Escuchar» en la ficha: una canción sola, que calla la música de las zonas mientras suena.
+const escucha = new Audio(); let escuchando = null;
+function para() { if (!escuchando) return; escucha.pause(); escuchando = null; if (en3d()) musica.sigue(); }
+escucha.addEventListener('ended', () => { para(); repintaFicha(); });
+function repintaFicha() { if ($('panel').open && $('panel').dataset.cual === 'ficha') abre('ficha', { id: estado.artista, sonando: !!escuchando }); }
+$('panel').addEventListener('close', para);
+
 const HACER = {
   cerrar: cierra,
   panel: (v) => { if (v === 'horarios') estado.escenario = null; abre(v); },
   dia: (v) => { estado.dia = +v; abre('horarios'); $('panel').querySelector(`[data-hacer="dia"][data-valor="${v}"]`).focus(); },
+  artista: (v) => { estado.artista = v; para(); abre('ficha', { id: v, sonando: false }); $('panel').querySelector('.boton--cerrar').focus(); },
+  volver: (v) => { para(); estado.dia = +v; estado.escenario = P.actuacion(estado.artista, +v).esc; abre('horarios'); $('panel').querySelector(`[data-valor="${estado.artista}"]`)?.focus(); },
+  escuchar: (v) => {
+    if (escuchando) para();
+    else { escuchando = v; musica.pausa(); escucha.src = MUSICA.canciones[v].archivo; escucha.play().catch(() => { escuchando = null; avisa(MUSICA.noHay); repintaFicha(); }); }
+    repintaFicha(); $('panel').querySelector('[data-hacer="escuchar"]').focus();
+    avisa(escuchando ? `${FICHA.suena} · «${MUSICA.canciones[v].titulo}»` : FICHA.calla);
+  },
   comprar: () => { cierra(); marca('entrada'); },
   camino: () => { cierra(); avisa(MARU.camino); },
   ir: (v) => { cierra(); if (en3d()) mundo.irA(v); else visita(v); },
@@ -191,5 +206,5 @@ function bucle(t) {
   if (c !== estado.cerca || z !== estado.zona || n !== estado.noria) { estado.cerca = c; estado.zona = z; estado.noria = n; if (!n) $('postal').hidden = true; pinta(); }
 }
 function arranca() { cancelAnimationFrame(foto); antes = performance.now(); fluidez.empieza(mundo); foto = requestAnimationFrame(bucle); }
-document.addEventListener('visibilitychange', () => { if (!en3d()) return; if (document.hidden) { cancelAnimationFrame(foto); musica.pausa(); } else { arranca(); musica.sigue(); } });
+document.addEventListener('visibilitychange', () => { if (!en3d()) return; if (document.hidden) { cancelAnimationFrame(foto); para(); musica.pausa(); } else { arranca(); musica.sigue(); } });
 })();

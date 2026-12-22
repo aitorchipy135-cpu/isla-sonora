@@ -5,7 +5,7 @@
 - Vercel publica una versión de prueba con cada commit de la rama. Enlace fijo a la última: https://isla-sonora-git-claude-youthful-bell-64r01o-aitor20.vercel.app (pide iniciar sesión en Vercel).
 - Fase 2 hecha: pantallas y público, pelotas y conos, noria, carpa de DJ y música (aprobada tal cual).
 - Fase 1 cerrada: fluidez medida en un ordenador (144 fps, tope de su pantalla) y en un iPhone 13 (54–55 fps, 3D al 100 %).
-- Siguiente: fase 3 (artistas invitados). Empieza por diseñar la pantalla de ficha de artista, que aún no existe.
+- Fase 3 en marcha: ficha de artista propuesta con 3 artistas de ejemplo (Lumen, Coral, Los Anzuelos). Falta tu visto bueno; después, los 36.
 - Sin decidir (de la comparación con las pantallas aprobadas): «TOCA E» en móvil en vez de «PULSA E», entradas y mapa en móvil, paneles en móvil, detalles de textos y la pantalla de noche. Y las decisiones pendientes 1, 3 y 4 de abajo.
 - Los pósters se regeneran desde el navegador: el encuadre está en `PORTADA` (`js/mundo/Mundo.js`).
 
@@ -67,6 +67,15 @@ Orden acordado: pantallas y público → pelotas y conos → noria → carpa →
 - Artistas ficticios: nombre, ciudad, texto breve, imagen propia y canción de referencia.
 - Ficha de artista desde los horarios y desde cada escenario. Primero se diseña la pantalla; aún no existe.
 - La ficha lleva el color del escenario donde toca, nunca el de su género.
+
+Decidido (22 de diciembre): retrato 3D hecho con el motor del juego · 36 artistas distintos (4 por escenario y día) · la canción de referencia es una de las 6 CC0, según su estilo.
+
+Propuesta (pendiente de aprobar):
+- En el horario, las filas con ficha son botones con «→». La ficha: antetítulo en píldora con escenario, día y hora; nombre en Rubik; retrato girado; ciudad en chip; texto en Patrick Hand; tarjeta de la canción con «▶ Escuchar»; vuelta al horario de ese día.
+- Color: la píldora, el fondo del retrato y la tarjeta de la canción llevan el par del escenario.
+- «Escuchar» calla la música de las zonas mientras suena y la devuelve al parar o cerrar. Funciona igual en «Versión sin 3D».
+- Retratos: `herramientas/retratos.html` dibuja a cada artista según su `look` en `datos.js` (piel, pelo, ropa, pose y objeto: micro, guitarra, cascos…) y guarda `img/artistas/<id>.jpg`. No es parte de la web; se abre solo para regenerarlos.
+- Desde cada escenario: hoy E abre el horario con ese escenario destacado, y de ahí la ficha.
 
 ## Fase 4 · Modelos y acabado
 - Enriquecer los modelos combinando más formas del constructor, conservando el acabado (adelantado en parte: chaflanes, más polígonos y sombras).

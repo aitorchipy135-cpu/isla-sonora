@@ -9,10 +9,30 @@ const ESCENARIOS = {
 };
 const ZONAS = { faro: 'Escenario Faro', ola: 'Escenario Ola', brisa: 'Escenario Brisa' };
 
-const A = [['17:30', 'Lumen'], ['19:15', 'Las Mareas'], ['21:00', 'Kiosko Azul'], ['23:30', 'Noa Vértigo']];
-const B = [['17:00', 'Coral'], ['18:45', 'Dúo Faro'], ['20:30', 'Brisa 9'], ['22:15', 'Marea Alta']];
-const D = [['16:30', 'Ola Lenta'], ['18:00', 'Duna'], ['19:45', 'Los Anzuelos'], ['21:30', 'Sal']];
-// Los tres días repiten nombres de relleno: aquí entrarán los artistas invitados.
+// Artistas invitados (ficticios). Cada uno toca una vez; su ficha lleva el color del escenario donde toca, nunca el de su estilo.
+// estilo: qué canción suena en «Escuchar» (una de MUSICA.canciones). ciudad y texto: de tú, frases cortas.
+// look: su retrato 3D (img/artistas/<id>.jpg, se genera con herramientas/retratos.html). Colores: nombres de la paleta 3D
+// (js/mundo/paleta.js); piel y pelo: posición en PIEL y PELO. objeto: micro | guitarra | cascos | saludo | dos; acento: su color.
+// Sin texto todavía, el nombre sale en el horario pero no abre ficha.
+const ARTISTAS = {
+  lumen: { nombre: 'Lumen', ciudad: 'Valencia', estilo: 'pop',
+    texto: 'Canciones de verano con sintetizadores de los ochenta y un estribillo que no se te va de la cabeza. Su directo acaba siempre con todo el público cantando.',
+    look: { piel: 1, pelo: 3, peinado: 'largo', ropa: 'yellow', pantalon: 'ink', zapatos: 'bone', gorro: 'pink', objeto: 'micro' } },
+  'las-mareas': { nombre: 'Las Mareas' }, 'kiosko-azul': { nombre: 'Kiosko Azul' }, 'noa-vertigo': { nombre: 'Noa Vértigo' },
+  coral: { nombre: 'Coral', ciudad: 'Lisboa', estilo: 'house',
+    texto: 'Sesiones largas de house luminoso, con percusiones de su barrio y voces que entran y salen. Para bailar sin mirar el reloj.',
+    look: { piel: 3, pelo: 0, peinado: 'mono', ropa: 'mint', pantalon: 'denim', zapatos: 'bone', gorro: 'blue', objeto: 'cascos', acento: 'pink' } },
+  'duo-faro': { nombre: 'Dúo Faro' }, 'brisa-9': { nombre: 'Brisa 9' }, 'marea-alta': { nombre: 'Marea Alta' },
+  'ola-lenta': { nombre: 'Ola Lenta' }, duna: { nombre: 'Duna' },
+  'los-anzuelos': { nombre: 'Los Anzuelos', ciudad: 'Gijón', estilo: 'rock',
+    texto: 'Cuatro amigos de un puerto pesquero con guitarras ruidosas y letras sobre el mar. Si ves volar una gorra, es que han empezado.',
+    look: { piel: 0, pelo: 4, peinado: 'gorra', ropa: 'red', pantalon: 'denim', zapatos: 'ink', gorro: 'ink', objeto: 'guitarra', acento: 'orange' } },
+  sal: { nombre: 'Sal' }
+};
+const A = [['17:30', 'lumen'], ['19:15', 'las-mareas'], ['21:00', 'kiosko-azul'], ['23:30', 'noa-vertigo']];
+const B = [['17:00', 'coral'], ['18:45', 'duo-faro'], ['20:30', 'brisa-9'], ['22:15', 'marea-alta']];
+const D = [['16:30', 'ola-lenta'], ['18:00', 'duna'], ['19:45', 'los-anzuelos'], ['21:30', 'sal']];
+// Los tres días repiten el cartel de prueba: aquí entrarán los 36 artistas invitados.
 const DIAS = [
   { corto: 'Vie 10', largo: 'viernes', horario: { main: A, s2: B, s3: D } },
   { corto: 'Sáb 11', largo: 'sábado', horario: { main: B, s2: D, s3: A } },
@@ -98,5 +118,9 @@ const MUSICA = {
   }
 };
 
-Isla.datos = { ESCENARIOS, ZONAS, DIAS, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MISIONES, AVISOS, MENU, FLUIDEZ, MUSICA };
+// Ficha de artista.
+const FICHA = { escuchar: '▶ Escuchar', parar: '■ Parar', volver: '← Horario del', cancion: 'Canción de referencia', retrato: 'Retrato de',
+  pie: 'La ficha lleva el color del escenario donde toca · El estilo no tiene color', suena: 'Suena', calla: 'Canción parada' };
+
+Isla.datos = { ESCENARIOS, ZONAS, DIAS, ARTISTAS, FICHA, ENTRADAS, LIBRETA, MARU, SITIOS, EN_EL_MAPA, MISIONES, AVISOS, MENU, FLUIDEZ, MUSICA };
 })();
