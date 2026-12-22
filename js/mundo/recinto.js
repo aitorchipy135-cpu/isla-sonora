@@ -32,7 +32,7 @@ const ZONES = [
   { id: 'faro', name: 'El faro', act: 'Mirar el mar', a: 46, b: 22, r: 8 }
 ].map((z) => ({ ...z, r: gm(z.r) }));
 const SOLID = [
-  { a: 21, b: 0, r: 8.6 }, { a: 24, b: 120, r: 6.4 }, { a: 24, b: -120, r: 6.4 }, { a: 30, b: -60, r: 3.6 },
+  { a: 21, b: 0, r: 8.6 }, { a: 24, b: 120, r: 6.4 }, { a: 24, b: -120, r: 6.4 }, { a: 30, b: -60, r: 5 },
   { a: 11.5, b: -60, r: 3.2 }, { a: 12, b: 60, r: 2.4 }, { a: 14.5, b: 171, r: 3 }, { a: 14.5, b: 189, r: 3 }, { a: 40, b: 60, r: 4.2 }
 ].map((s) => ({ ...s, r: gm(s.r) }));
 // ¿Está (a, b) a más de m METROS de todo lo de la lista? (r de la lista, ya en grados)
@@ -159,7 +159,21 @@ function noria(W) {
   RB.push(T(0, 0, 0.9)).color(C.violet).torus(8.4, 0.25, 48, 6).pop();
   for (var i = 0; i < 8; i++) RB.push(RZ(i / 8 * Math.PI)).color(C.bone).box(16.6, 0.3, 0.3, 0, -0.15, 0.4).pop();
   RB.push(RX(Math.PI / 2)).color(C.yellow).cyl(1, 1, 2.4, 16, 0, -1.6, 0).pop();
-  var CB = []; [C.pink, C.blue, C.green, C.orange, C.pink, C.blue, C.green, C.yellow].forEach(function (c) { var b = Builder(); b.color(c).box(2.2, 1.8, 1.6, 0, -2.4, 0.4).color(C.bone).box(1.6, 0.7, 1.7, 0, -1.8, 0.4).color(c).box(2.5, 0.35, 1.9, 0, -0.65, 0.4).color(C.ink).box(0.15, 0.7, 0.15, 0, -0.65, 0.4); CB.push(b); });
+  // Cabinas: barquillas abiertas, sin techo, colgadas de un arco delante de la rueda (hacia la plaza):
+  // así se ve quién va dentro y los radios no las atraviesan. CABINA.z: lo que sobresalen; CABINA.suelo: dónde se pisa.
+  var z0 = CABINA.z, CB = [];
+  [C.pink, C.blue, C.green, C.orange, C.pink, C.blue, C.green, C.yellow].forEach(function (c) {
+    var b = Builder();
+    b.color(C.ink).box(0.18, 0.18, z0, 0, -0.09, z0 / 2).box(0.15, 0.7, 0.15, 0, -0.65, z0);   // eje y colgador
+    b.color(c).box(2.4, 0.2, 0.2, 0, -0.75, z0);                                               // arco: travesaño y dos brazos
+    [-1, 1].forEach(function (sx) { b.color(c).box(0.16, 1.25, 0.16, sx * 1.12, -1.95, z0); });
+    b.color(c).box(2.2, 0.12, 1.6, 0, -2.9, z0)                                                 // suelo
+      .box(2.2, 0.95, 0.12, 0, -2.9, z0 - 0.74).box(2.2, 0.95, 0.12, 0, -2.9, z0 + 0.74)       // paredes bajas
+      .box(0.12, 0.95, 1.6, -1.04, -2.9, z0).box(0.12, 0.95, 1.6, 1.04, -2.9, z0);
+    b.color(C.bone).box(2.34, 0.14, 0.16, 0, -1.97, z0 - 0.78).box(2.34, 0.14, 0.16, 0, -1.97, z0 + 0.78)   // barandilla
+      .box(0.16, 0.14, 1.72, -1.1, -1.97, z0).box(0.16, 0.14, 1.72, 1.1, -1.97, z0);
+    CB.push(b);
+  });
   return { rotor: RB, cabinas: CB };
 }
 
@@ -274,7 +288,7 @@ function farolas(W) {
   for (var i = 0; i < 6; i++) { var b = 30 + i * 60; W.push(frame(8.6, b, 0, 0)).color(C.ink).cyl(0.16, 0.16, 4.2, 6, 0, 0, 0).color(C.yellow, 1).sph(0.5, 0.5, 0.5, 0, 4.5, 0, 10).color(C.ink).cyl(0.6, 0, 0.4, 8, 0, 4.85, 0).pop(); }
 }
 
-const WHEEL = frame(30, -60, 0, 0), HUB = 12.5;
+const WHEEL = frame(30, -60, 0, 0), HUB = 12.5, CABINA = { r: 8.4, z: 3.6, suelo: -2.78 };   // z: las cabinas cuelgan 3,6 m por delante de la rueda (SOLID de la noria: 5 m)
 
 function construyeRecinto() {
   ARBOLES.length = 0;
@@ -287,5 +301,5 @@ function construyeRecinto() {
   return { world: W, decals, rotor, cabinas };
 }
 
-Isla.recinto = { rnd, reiniciaAzar, SEC, dB, ZONES, SOLID, ARBOLES, far, secAt, WHEEL, construyeRecinto, HUB };
+Isla.recinto = { rnd, reiniciaAzar, SEC, dB, ZONES, SOLID, ARBOLES, far, secAt, WHEEL, construyeRecinto, HUB, CABINA };
 })();

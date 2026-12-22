@@ -5,7 +5,7 @@
 const { R, D2R, I, T, RX, RY, RZ, mul, mulS, add, sub, dot, cross, norm, basis, persp, orto, lookAt, tp, hex, up, frame, mix3 } = Isla.mate;
 const { C, CIELO } = Isla.paleta;
 const { pintaRotulos } = Isla.rotulos;
-const { SEC, ZONES, SOLID, secAt, rnd, reiniciaAzar, WHEEL, HUB, construyeRecinto } = Isla.recinto;
+const { SEC, ZONES, SOLID, secAt, rnd, reiniciaAzar, WHEEL, HUB, CABINA, construyeRecinto } = Isla.recinto;
 const { construyePersonajes, GRUPOS, CUERPO } = Isla.personajes;
 
 const PIXELES_CONTORNO = 2.4, FOV = 54,   // contorno más fino que en la V1 (3,2): con personas a escala real, el grueso las volvía muñecos
@@ -19,6 +19,8 @@ const SOL = norm([-0.35, 0.85, 0.55]);   // dirección de la que viene la luz (f
 const escala = (k) => [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1];
 
 const suave = (k) => k * k * (3 - 2 * k);
+const VUELTA = Math.PI * 2, PASO_CABINA = VUELTA / 8, GIRO_NORIA = 0.25;   // 8 cabinas; la noria da una vuelta cada 25 s
+const resto = (x) => ((x % VUELTA) + VUELTA) % VUELTA;
 
 class Mundo {
   // Carga la tipografía de los rótulos y después construye. Devuelve null si no hay WebGL.
@@ -39,6 +41,9 @@ class Mundo {
     this.vuelo = entrada && !calma ? 0 : 1;   // 0→1: la cámara baja del planeta al personaje
     this.charla = false; this.charlaK = 0;    // 0→1: la cámara vuela al plano de la conversación con Maru
     this.brazo = 1;                           // 1 = cámara a su distancia; menos = recogida porque detrás hay algo sólido
+    this.giroNoria = 0;                       // ángulo de la rueda (con movimiento reducido no gira)
+    this.noria = null; this.noriaK = 0;       // viaje en noria; noriaK 0→1: la cámara pasa a la cabina
+    this.eventos = [];                        // lo que la interfaz tiene que saber: 'cima' (llegó arriba) y 'fin' (bajó)
     this.solidos = SOLID.map((s) => ({ c: up(s.a, s.b), rr: s.r * D2R + 0.7 / R }));   // 70 cm de margen
 
     this.#construye();
@@ -86,13 +91,72 @@ class Mundo {
     if (si) { const q = sub(this.maruP, mulS(this.p, dot(this.maruP, this.p))); if (Math.hypot(...q) > 1e-6) this.f = norm(q); }
     if (this.calma) this.charlaK = si ? 1 : 0;   // con movimiento reducido, corte directo
   }
-  irA(id) { const z = ZONES.find((x) => x.id === id); if (!z) return; this.ponEn(Math.max(0.5, z.a - z.r * 0.75), z.b); this.miraA(z.a, z.b); this.vuelo = 1; }
+  // ---- Noria ----
+  get enNoria() { return !!this.noria; }
+  // Matriz del suelo de la cabina i: de ahí cuelga el personaje mientras va montado.
+  #cabina(i) {
+    const an = this.giroNoria + i * PASO_CABINA;
+    return mul(WHEEL, T(Math.cos(an) * CABINA.r, HUB + Math.sin(an) * CABINA.r + 0.2 + CABINA.suelo, CABINA.z));
+  }
+  // Cuánto le falta a la cabina i para estar abajo del todo: 0 abajo, π arriba.
+  #altura(i) { return resto(this.giroNoria + i * PASO_CABINA + Math.PI / 2); }
+  subeNoria() {
+    if (this.noria) return;
+    // La cabina que llega antes abajo (o la que acaba de pasar, si aún está cerca).
+    let i = 0, mejor = Infinity;
+    for (let j = 0; j < 8; j++) { const r = this.#altura(j), d = Math.min(VUELTA - r, r * 4); if (d < mejor) { mejor = d; i = j; } }
+    const x = mulS(cross(this.f, this.p), -1);
+    this.noria = { fase: 'sube', k: 0, i, suelo: basis(x, this.p, this.f, mulS(this.p, R)), desde: { p: this.p, f: this.f }, recorrido: 0, antes: this.#altura(i), cima: false, prisa: false };
+    this.vel = 0; this.vh = 0; this.h = 0;
+    if (this.calma) {   // sin movimiento: directamente arriba, con la rueda quieta
+      this.giroNoria = Math.PI / 2 - i * PASO_CABINA;
+      Object.assign(this.noria, { fase: 'gira', k: 1, cima: true, antes: Math.PI }); this.eventos.push('cima');
+    }
+  }
+  bajaNoria() {
+    const n = this.noria; if (!n || n.fase !== 'gira') return;
+    if (this.calma) Object.assign(n, { fase: 'baja', k: 0 }); else n.prisa = true;   // con prisa la rueda acelera hasta dejarte abajo
+  }
+  #viaje(dt) {
+    const n = this.noria, cab = this.#cabina(n.i), salto = this.calma ? 1 : dt / 0.9;
+    if (n.fase === 'sube') { n.k = Math.min(1, n.k + salto); if (n.k === 1) { n.fase = 'gira'; n.antes = this.#altura(n.i); } }
+    else if (n.fase === 'gira') {
+      const r = this.#altura(n.i);
+      n.recorrido += resto(r - n.antes);
+      if (!n.cima && n.antes < Math.PI && r >= Math.PI) { n.cima = true; this.eventos.push('cima'); }
+      if (n.recorrido > Math.PI && r < n.antes) { n.fase = 'baja'; n.k = 0; n.prisa = false; }   // otra vez abajo: se acabó la vuelta
+      n.antes = r;
+    } else {
+      n.k = Math.min(1, n.k + salto);
+      if (n.k === 1) {
+        this.p = n.desde.p; this.f = n.desde.f; this.camF = this.f; this.h = 0; this.vh = 0;
+        this.noria = null; this.eventos.push('fin'); return;
+      }
+    }
+    // Al subir y al bajar, un salto en arco entre el suelo y la cabina.
+    const k = n.fase === 'gira' ? 1 : suave(n.fase === 'sube' ? n.k : 1 - n.k), A = n.suelo;
+    const col = (M, c) => [M[c * 4], M[c * 4 + 1], M[c * 4 + 2]];
+    const pos = add(mix3(col(A, 3), col(cab, 3), k), mulS(col(cab, 1), Math.sin(k * Math.PI) * 2));
+    const ey = norm(mix3(col(A, 1), col(cab, 1), k)), ez0 = norm(mix3(col(A, 2), col(cab, 2), k)), ex = norm(cross(ey, ez0));
+    this.heroeM = basis(ex, ey, cross(ex, ey), pos);
+    const L = Math.hypot(...pos); this.p = mulS(pos, 1 / L); this.h = L - R;
+    // Cámara del viaje: por encima del hombro, delante de la rueda (más atrás, los radios se cruzarían). Desde tan cerca,
+    // el personaje y la plaza no caben si se mira a la plaza: se apunta a medio camino entre los dos.
+    // En vertical la cámara va más alta: el personaje abajo, la plaza arriba.
+    const X = col(cab, 0), U = col(cab, 1), Z = col(cab, 2), retrato = this.aspecto < 0.8;
+    const ojo = add(add(add(pos, mulS(Z, -2.5)), mulS(U, retrato ? 4.4 : 2.8)), mulS(X, retrato ? 1 : 2));   // en vertical, a un lado del eje: si no, se ve el eje enorme
+    const aPecho = norm(sub(add(pos, mulS(U, 1.1)), ojo)), aPlaza = norm(sub([0, R + 2, 0], ojo));
+    this.planoNoria = { ojo, mira: add(ojo, mulS(norm(add(aPecho, mulS(aPlaza, 1.3))), 10)), arriba: U };   // algo más de plaza que de personaje
+  }
+
+  irA(id) { if (this.noria) { this.noria = null; this.noriaK = 0; this.h = 0; } const z = ZONES.find((x) => x.id === id); if (!z) return; this.ponEn(Math.max(0.5, z.a - z.r * 0.75), z.b); this.miraA(z.a, z.b); this.vuelo = 1; }
 
   zonaColor() {
     const a = Math.acos(Math.max(-1, Math.min(1, this.p[1]))) / D2R, b = Math.atan2(this.p[2], this.p[0]) / D2R;
     return secAt(a, b)?.id ?? null;
   }
   cerca() {
+    if (this.noria) return null;
     let mejor = null, dm = Infinity;
     for (const z of ZONES) { const d = Math.acos(Math.min(1, dot(this.p, up(z.a, z.b)))) / D2R; if (d < z.r && d < dm) { dm = d; mejor = z.id; } }
     return mejor;
@@ -119,6 +183,14 @@ class Mundo {
     this.nocheK += ((this.noche ? 1 : 0) - this.nocheK) * Math.min(1, dt * 2.5);
     this.vuelo = Math.min(1, this.vuelo + dt / 2.4);
     if (!this.calma) this.charlaK = Math.max(0, Math.min(1, this.charlaK + (this.charla ? dt : -dt) / 0.9));   // vuelo de 0,9 s
+    if (!this.calma) this.giroNoria += dt * GIRO_NORIA * (this.noria?.prisa ? 5 : 1);
+    if (!this.calma) this.noriaK = Math.max(0, Math.min(1, this.noriaK + (this.noria ? dt : -dt) / 1.2));
+    else this.noriaK = this.noria ? 1 : 0;
+    if (this.noria) {   // montado: no se anda; el viaje mueve al personaje
+      this.#viaje(dt); this.vel = 0;
+      Isla.objetos.avanza(this.cosas, dt, { p: this.p, f: this.f, vel: 0, h: this.h }, LIMITE / D2R);
+      return;
+    }
     const g = giro * dt * 2.4 + arrastre;
     if (g) this.f = norm(add(mulS(this.f, Math.cos(g)), mulS(cross(this.p, this.f), -Math.sin(g))));
     this.vel += (avance * (corre ? 9 : 5.5) - this.vel) * Math.min(1, dt * 8);   // m/s: trote y carrera (un poco más rápido que en la vida real)
@@ -160,7 +232,12 @@ class Mundo {
       const k = suave(this.vuelo), plano = retrato ? PORTADA.alto : PORTADA.ancho;
       ojo = mix3(plano.ojo, ojo, k); mira = mix3(plano.mira, mira, k); arriba = norm(mix3([0, 1, 0], arriba, k));
     }
-    const proy = persp(FOV * D2R, this.aspecto, 0.4, 1400);
+    if (this.noriaK > 0 && this.planoNoria) {
+      const k = suave(this.noriaK), c = this.planoNoria;
+      ojo = mix3(ojo, c.ojo, k); mira = mix3(mira, c.mira, k); arriba = norm(mix3(arriba, c.arriba, k));
+    }
+    // En la noria el objetivo se abre un poco (más en vertical): caben a la vez la barquilla y la vista.
+    const proy = persp((FOV + suave(this.noriaK) * (retrato ? 16 : 6)) * D2R, this.aspecto, 0.4, 1400);
     if (this.charlaK > 0) {
       const k = suave(this.charlaK), c = this.#planoCharla(retrato);
       ojo = mix3(ojo, c.ojo, k); mira = mix3(mira, c.mira, k);
@@ -216,7 +293,7 @@ class Mundo {
     // 1. Todo lo opaco va a una lista, porque se dibuja dos veces: desde el sol (sombras) y desde la cámara.
     const lista = [], pon = (malla, M, op) => lista.push([malla, M, op]);
     pon(g.recinto, I()); pon(g.nubes, RY(t * 0.02));
-    const giro = t * 0.25, eje = mul(WHEEL, T(0, HUB, 0));
+    const giro = this.giroNoria, eje = mul(WHEEL, T(0, HUB, 0));
     pon(g.rotor, mul(eje, RZ(giro)));
     g.cabinas.forEach((c, i) => { const an = giro + i / 8 * Math.PI * 2; pon(c, mul(eje, T(Math.cos(an) * 8.4, Math.sin(an) * 8.4 + 0.2, 0))); });
 
@@ -229,7 +306,7 @@ class Mundo {
     for (const c of this.cosas) pon(c.tipo === 'pelota' ? g.pelota : g.cono, Isla.objetos.matriz(c));
 
     // protagonista
-    const x = mulS(cross(this.f, this.p), -1), H = basis(x, this.p, this.f, mulS(this.p, R + this.h));
+    const x = mulS(cross(this.f, this.p), -1), H = this.noria ? this.heroeM : basis(x, this.p, this.f, mulS(this.p, R + this.h));
     const ritmo = Math.min(1, Math.abs(this.vel) / 5), sw = Math.sin(this.paso * 2.2) * ritmo * 0.8, bote = Math.abs(Math.sin(this.paso * 2.2)) * 0.045 * ritmo;
     for (const l of [-1, 1]) {
       pon(g.pierna, mul(H, mul(T(l * CUERPO.cadera[0], CUERPO.cadera[1] + bote, 0), RX(-l * sw))), { heroe: true });
@@ -243,8 +320,9 @@ class Mundo {
     // 3. Cielo y mundo desde la cámara
     motor.empieza(luz.arriba, luz.abajo, luz.estrellas);
     motor.camara(vp, ojo, { ...luz.comunes, uLuzVP: luzVP, uSombraK: hay ? 1 - nk * 0.75 : 0, uR: R,
-      uHeroe: mulS(this.p, R + this.h + 1), uCorte: suave(this.vuelo),
-      uPisa: mulS(this.p, R), uT: this.calma ? 0 : this.t, uMueve: this.calma ? 0 : 1 });   // pantallas y público que salta   // en la portada no se abre nada
+      uHeroe: mulS(this.p, R + this.h + 1), uCorte: suave(this.vuelo) * (1 - this.noriaK),   // en la noria no hay nada delante: la barquilla tapa las piernas, como debe
+     
+      uPisa: mulS(this.p, R), uT: this.calma ? 0 : this.t, uMueve: this.calma ? 0 : 1 });   // en la portada no se abre nada; pantallas y público que salta
     const pinta = (malla, M, op) => motor.dibuja(malla, M, { borde, ...op });
     for (const [malla, M, op] of lista) pinta(malla, M, op);
     pinta(g.caminos, I(), { linea: false });
@@ -254,7 +332,7 @@ class Mundo {
 
     // transparencias, siempre al final
     motor.mezcla('normal');
-    pinta(g.sombra, basis(x, this.p, this.f, mulS(this.p, R + 0.12)), { linea: false, alfa: 0.16 * Math.max(0.2, 1 - this.h / 4) });
+    if (!this.noria) pinta(g.sombra, basis(x, this.p, this.f, mulS(this.p, R + 0.12)), { linea: false, alfa: 0.16 * Math.max(0.2, 1 - this.h / 4) });
     if (nk > 0.05) {
       motor.mezcla('suma');
       for (const { s: st, x: bx, i, j, tinte } of this.haces) pinta(g.haz, mul(st.f, mul(T(bx, st.y, 1), mul(RZ(Math.sin(t * 0.9 + i * 1.3 + j) * 0.5), RX(-0.35)))), { linea: false, alfa: 0.16 * nk, tinte });

@@ -35,6 +35,7 @@ Motor propio en WebGL, sin librerías.
 - Público delante de los tres escenarios, en grupos sentados en el césped y paseando por la plaza.
 - Kit por zona: lona a rayas, entrada de dos pilares, dos torres de luz, banderolas, camino que se tiñe y escenario propio.
 - Las pantallas de los escenarios muestran un ecualizador por escalones (hueso con pico en tinta); el público cercano salta al pasar.
+- Noria: ocho barquillas abiertas colgadas de un arco, por delante de la rueda. Con E se sube: un salto a la barquilla más baja, una vuelta de 25 s con la cámara por encima del hombro mirando a la plaza, y arriba una tarjeta con lo que se ve (cumple la misión). E otra vez acelera la rueda hasta dejarte abajo. Con movimiento reducido se aparece arriba, con la rueda quieta.
 - Se empujan: pelotas de playa de 1,5 m (seis gajos con los colores de las zonas y polos en hueso) en el césped y la plaza, y conos de servicios (violeta con banda hueso) en las colas de taquilla, info y comida. Una pelota que cae en el público vuelve por el aire hacia la plaza.
 
 ## Componentes

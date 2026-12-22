@@ -46,8 +46,11 @@ function pinta() {
   const s = SITIOS[estado.cerca], zona = estado.zona ?? ESCENARIOS[estado.cerca]?.zona;   // en la puerta de un escenario ya cuenta su zona
   $('zona').textContent = zona ? `Estás en la zona ${ZONAS[zona]}` : `Zona común · ${s?.nombre ?? 'Plaza'}`;
   $('zona').className = `chip chip--zona tono-${zona ?? 'arena'}`;
-  $('aviso').hidden = !s;
-  if (s) { $('aviso').className = `aviso-e tono-${s.tono}`; $('aviso').innerHTML = `Pulsa <kbd>E</kbd> · ${s.accion}`; }
+  const montado = estado.noria;   // en la noria, E sirve para bajar
+  $('aviso').hidden = !s && !montado;
+  if (montado) { $('aviso').className = 'aviso-e tono-arena'; $('aviso').innerHTML = `Pulsa <kbd>E</kbd> · ${SITIOS.wheel.bajar}`; }
+  else if (s) { $('aviso').className = `aviso-e tono-${s.tono}`; $('aviso').innerHTML = `Pulsa <kbd>E</kbd> · ${s.accion}`; }
+  document.body.dataset.noria = montado;
   const n = MISIONES.filter((m) => m.hecha(estado.hechas)).length;
   $('ver-misiones').textContent = `Misiones ${n}/4`;
   $('misiones').innerHTML = `<h2>Misiones · ${n}/4</h2><ul class="mano">${MISIONES.map((m) => `<li ${m.hecha(estado.hechas) ? 'data-hecha' : ''}>${m.texto(estado.hechas)}</li>`).join('')}</ul>`;
@@ -93,6 +96,7 @@ $('abre-menu').addEventListener('click', abreMenu);
 function visita(id) {
   if (id === 'tq') return abre('maru');
   if (id === 'info') return abre('libreta');
+  if (id === 'wheel' && en3d()) return mundo.subeNoria();   // en 3D se sube de verdad; la misión se cumple al llegar arriba
   marca(id);
   if (['main', 's2', 's3'].includes(id)) { estado.escenario = id; estado.dia = 0; return abre('horarios'); }
   abre('sitio', { id });
@@ -109,7 +113,7 @@ const HACER = {
   noche: () => { cierra(); cambiaNoche(); },
   sin3d: () => aSin3d(),
   con3d: () => { cierra(); monta(); },
-  actuar: () => { if (estado.cerca) visita(estado.cerca); }
+  actuar: () => { if (en3d() && mundo.enNoria) mundo.bajaNoria(); else if (estado.cerca) visita(estado.cerca); }
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-hacer]'); if (b) HACER[b.dataset.hacer](b.dataset.valor); });
 $('aviso').addEventListener('click', HACER.actuar);
@@ -161,8 +165,13 @@ function bucle(t) {
   const dt = Math.max(0, Math.min(0.05, (t - antes) / 1000)); antes = t;
   mundo.avanza(dt, document.querySelector('dialog[open]') ? {} : controles.orden());
   mundo.dibuja();
-  const c = mundo.cerca(), z = mundo.zonaColor();
-  if (c !== estado.cerca || z !== estado.zona) { estado.cerca = c; estado.zona = z; pinta(); }
+  for (const ev of mundo.eventos.splice(0)) {
+    // Arriba de la noria: misión cumplida y la tarjeta con lo que se ve. Se va al bajar.
+    if (ev === 'cima') { marca('wheel'); $('postal').innerHTML = `<h2>${SITIOS.wheel.nombre} · ${SITIOS.wheel.titulo}</h2><p class="mano">${SITIOS.wheel.texto}</p>`; $('postal').hidden = false; }
+    if (ev === 'fin') $('postal').hidden = true;
+  }
+  const c = mundo.cerca(), z = mundo.zonaColor(), n = mundo.enNoria;
+  if (c !== estado.cerca || z !== estado.zona || n !== estado.noria) { estado.cerca = c; estado.zona = z; estado.noria = n; if (!n) $('postal').hidden = true; pinta(); }
 }
 function arranca() { cancelAnimationFrame(foto); antes = performance.now(); fluidez.empieza(mundo); foto = requestAnimationFrame(bucle); }
 document.addEventListener('visibilitychange', () => { if (!en3d()) return; if (document.hidden) cancelAnimationFrame(foto); else arranca(); });

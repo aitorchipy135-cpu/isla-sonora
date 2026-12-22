@@ -25,6 +25,12 @@
 .misiones li[data-hecha] { text-decoration: line-through 3px var(--rojo); } .misiones li[data-hecha]::before { content: '✓'; background: var(--cesped); }
 
 .aviso-e { position: absolute; left: 50%; bottom: 25%; translate: -50% 0; padding: 12px 22px; font-size: 18px; white-space: nowrap; background: var(--trama), linear-gradient(160deg, var(--t1), var(--t2)); border: var(--linea-fuerte) solid var(--tinta); border-radius: 999px; box-shadow: 5px 6px 0 var(--tinta); animation: bote 1.2s ease-in-out infinite; }
+/* Postal de la noria: arriba del todo, lo que se ve desde la cabina. Mientras vas montado, las misiones y los avisos dejan sitio. */
+.postal { position: absolute; left: 50%; top: calc(var(--margen) + 72px); translate: -50% 0; width: min(460px, calc(100vw - 2 * var(--margen))); padding: 14px 20px 16px; background: var(--trama), var(--hueso); border: var(--linea-fuerte) solid var(--tinta); border-radius: 20px; box-shadow: 7px 8px 0 var(--tinta); rotate: -1.2deg; }
+.postal h2 { padding-bottom: 6px; margin-bottom: 8px; font: 400 16px var(--interfaz); border-bottom: 4px solid var(--tinta); }
+.postal p { font-size: 20px; line-height: 1.15; }
+body[data-noria="true"] .misiones { display: none; }
+body[data-noria="true"] .toast { top: auto; bottom: calc(25% + 84px); }
 .aviso-e kbd { padding: 0 8px; margin: 0 4px; font: inherit; background: var(--tinta); color: var(--hueso); border-radius: 6px; }
 @keyframes bote { 50% { translate: -50% -6px; } }
 .ayuda { position: absolute; left: var(--margen); bottom: var(--margen); max-width: calc(100vw - 340px); padding: 10px 18px; font-size: 12px; background: var(--tinta); color: var(--hueso); border-radius: 22px; }
@@ -33,7 +39,7 @@
 .mando { padding: 0; font-size: 22px; background: var(--trama), var(--hueso); border: var(--linea-fuerte) solid var(--tinta); border-radius: 18px; box-shadow: var(--sombra); touch-action: none; user-select: none; }
 .mando--arriba { grid-area: 1 / 2; } .mando--izq { grid-area: 2 / 1; } .mando--salta { grid-area: 2 / 2; font-size: 11px; background: var(--trama), var(--rosa); } .mando--der { grid-area: 2 / 3; } .mando--e { grid-area: 1 / 4 / 3 / 5; background: var(--trama), var(--amarillo); }
 
-[data-pantalla="sin3d"] :is(.mandos, .ayuda, .aviso-e, .chip--zona, .contador, .misiones, .chip--misiones, .reloj, .chip--noche) { display: none !important; }
+[data-pantalla="sin3d"] :is(.mandos, .ayuda, .aviso-e, .postal, .chip--zona, .contador, .misiones, .chip--misiones, .reloj, .chip--noche) { display: none !important; }
 
 @media (max-width: 1000px) { .reloj { display: none; } }
 @media (max-width: 760px), (max-height: 560px) {
@@ -49,6 +55,9 @@
   .mandos { left: var(--margen); grid-template: repeat(2, 58px) / repeat(3, 58px) 1fr 82px; }
   .mando--e { grid-area: 1 / 5 / 3 / 6; font-size: 32px; border-radius: 41px; align-self: center; height: 82px; }
   .toast { top: 210px; }
+  .postal { top: calc(var(--margen) + 140px); padding: 10px 14px 12px; } .postal h2 { font-size: 12px; } .postal p { font-size: 16px; }
+  body[data-noria="true"] .chip--zona, body[data-noria="true"] .contador { display: none; }
+  body[data-noria="true"] .toast { bottom: 290px; }
 }
 /* En vertical la barra ocupa todo el ancho; en horizontal los iconos van a la derecha y la barra se queda a la izquierda. */
 @media (max-width: 760px) { .hud__arriba { right: var(--margen); gap: 8px; } .chip--misiones { margin-left: auto; } }
