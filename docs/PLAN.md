@@ -6,7 +6,8 @@
 - Fase 2 hecha: pantallas y público, pelotas y conos, noria, carpa de DJ y música (aprobada tal cual).
 - Fase 1 cerrada: fluidez medida en un ordenador (144 fps, tope de su pantalla) y en un iPhone 13 (54–55 fps, 3D al 100 %).
 - Fase 3 cerrada (22 de diciembre): ficha de artista y los 36 artistas del cartel, con retrato 3D, texto y canción.
-- Siguiente: los bugs que quedaron aparcados («luego arreglaremos bugs») y después la fase 4 (modelos y acabado).
+- Ahora: ronda de bugs (los aparcados en los arreglos de antes de la fase 3). Después, la fase 4 (modelos y acabado).
+  - ✓ Árboles en jardinera: la copa quedaba separada del tronco (hueco de 13 a 72 cm según el tamaño). El tronco ahora entra hasta media copa.
 - Sin decidir (de la comparación con las pantallas aprobadas): «TOCA E» en móvil en vez de «PULSA E», entradas y mapa en móvil, paneles en móvil, detalles de textos y la pantalla de noche. Y las decisiones pendientes 1, 3 y 4 de abajo.
 - Los pósters se regeneran desde el navegador: el encuadre está en `PORTADA` (`js/mundo/Mundo.js`).
 

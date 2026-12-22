@@ -315,9 +315,11 @@ function faroReal(W) {
 // ARBOLES: también sirve de lista de choques. tronco: radio en METROS que el personaje no puede atravesar.
 var ARBOLES = [];
 function arbolJardinera(W, s) {
-  W.color(C.bone).box(2.6, 0.9, 2.6, 0, 0, 0).color(C.brown).cyl(0.26, 0.2, 1.8 * s, 8, 0, 0.9, 0);
+  // El tronco sale de la jardinera (0,9 m) y se mete hasta media altura de la copa grande: así no queda hueco con ningún tamaño.
+  var copa = 2.9 + 1.6 * s;
+  W.color(C.bone).box(2.6, 0.9, 2.6, 0, 0, 0).color(C.brown).cyl(0.26, 0.2, copa - 0.65 * s - 0.9, 8, 0, 0.9, 0);
   var verde = rnd() < 0.5 ? C.grass : C.green;
-  W.color(verde).sph(1.5 * s, 1.3 * s, 1.5 * s, 0, 2.9 + 1.6 * s, 0, 12).sph(1.05 * s, 0.95 * s, 1.05 * s, 0.9 * s, 2.5 + 1.4 * s, 0.4 * s, 10).sph(1 * s, 0.9 * s, 1 * s, -0.8 * s, 2.6 + 1.3 * s, -0.5 * s, 10);
+  W.color(verde).sph(1.5 * s, 1.3 * s, 1.5 * s, 0, copa, 0, 12).sph(1.05 * s, 0.95 * s, 1.05 * s, 0.9 * s, 2.5 + 1.4 * s, 0.4 * s, 10).sph(1 * s, 0.9 * s, 1 * s, -0.8 * s, 2.6 + 1.3 * s, -0.5 * s, 10);
 }
 function pino(W, s) {
   W.color(C.brown).cyl(0.32, 0.2, 6 * s, 8, 0, 0, 0).push(mul(T(0, 4 * s, 0), RZ(0.5))).cyl(0.14, 0.1, 2 * s, 6, 0, 0, 0).pop();
