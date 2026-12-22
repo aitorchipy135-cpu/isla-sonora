@@ -5,7 +5,7 @@
 const { R, D2R, I, T, RX, RY, RZ, mul, mulS, add, sub, dot, cross, norm, basis, persp, orto, lookAt, tp, hex, up, frame, mix3 } = Isla.mate;
 const { C, CIELO } = Isla.paleta;
 const { pintaRotulos } = Isla.rotulos;
-const { SEC, ZONES, SOLID, ARBOLES, secAt, rnd, reiniciaAzar, WHEEL, HUB, CABINA, CARPA, construyeRecinto } = Isla.recinto;
+const { SEC, ZONES, SOLID, ARBOLES, MOBILIARIO, secAt, rnd, reiniciaAzar, WHEEL, HUB, CABINA, CARPA, construyeRecinto } = Isla.recinto;
 const { construyePersonajes, artista, aspecto, GRUPOS, CUERPO } = Isla.personajes;
 const { Builder } = Isla.constructor;
 
@@ -77,7 +77,7 @@ class Mundo {
     g.sentados = m(per.sentados);
     this.paseantes = per.strollers.map((c) => ({ ...c, malla: tipos.get(c.m) }));
     // Troncos, jardineras, farolas y mantas: se rodean (se resbala por su borde). 30 cm de margen para el cuerpo.
-    this.troncos = ARBOLES.filter((o) => o.tronco).map((o) => ({ c: up(o.a, o.b), rr: (o.tronco + 0.3) / R }));
+    this.troncos = ARBOLES.concat(MOBILIARIO).filter((o) => o.tronco).map((o) => ({ c: up(o.a, o.b), rr: (o.tronco + 0.3) / R }));
     this.haces = per.STAGES.flatMap((s, j) => s.xs.map((x, i) => ({ s, x, i, j, tinte: hex(s.cols[i]) })));
     this.focos = per.PLIGHTS.map((q) => ({ p: mulS(up(q[0], q[1]), R + q[2]), c: q[3] }));
   }

@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 
-const { R, D2R, gm, V, T, RX, RY, RZ, mul, mulS, add, dot, norm, up, hex, frame, sobre } = Isla.mate;
+const { R, D2R, gm, V, T, RX, RY, RZ, mul, mulS, add, sub, dot, cross, norm, up, hex, frame, sobre, basis } = Isla.mate;
 const { Builder } = Isla.constructor;
 const { uvFor } = Isla.rotulos;
 const { C } = Isla.paleta;
@@ -277,6 +277,24 @@ function noria(W) {
   return { rotor: RB, cabinas: CB };
 }
 
+// ---- Piezas de servicios (fase 4): siempre arena, violeta, hueso y tinta. Sin rnd(). ----
+// Pizarra de caballete con renglones de tiza (no se lee: es un dibujo, el texto de verdad va en los paneles).
+function pizarra(W, x, z, giro) {
+  W.detalle(1);
+  W.push(mul(T(x, 0, z), RY(giro)));
+  [-1, 1].forEach(function (l) { W.push(mul(T(0, 0, l * 0.28), RX(-l * 0.22))).color(C.bone).box(0.9, 1.45, 0.06, 0, 0, 0).color(C.ink).box(0.76, 1.05, 0.07, 0, 0.3, 0);
+    for (var i = 0; i < 4; i++) W.color(C.bone).box(i % 2 ? 0.4 : 0.55, 0.05, 0.08, i % 2 ? -0.1 : 0, 1.15 - i * 0.22, 0);
+    W.pop(); });
+  W.pop();
+  W.detalle();
+}
+// Taburete de barra.
+function taburete(W, x, z) { W.detalle(1).color(C.ink).cyl(0.05, 0.05, 0.75, 6, x, 0, z).cyl(0.22, 0.22, 0.04, 8, x, 0.04, z).color(C.violet).cyl(0.24, 0.22, 0.1, 10, x, 0.75, z).detalle(); }
+// Papelera: cubo violeta con tapa hueso.
+function papelera(W, a, b) { W.detalle(1).push(frame(a, b, 0, 0)).color(C.violet).cyl(0.32, 0.28, 0.85, 10, 0, 0, 0).color(C.bone).cyl(0.36, 0.36, 0.1, 10, 0, 0.85, 0).color(C.ink).cyl(0.14, 0.14, 0.03, 8, 0, 0.95, 0).pop().detalle(); }
+// Banderines en zigzag (rombos) a lo largo de x, alternando hueso y violeta.
+function banderines(W, x0, x1, y, z, n) { W.detalle(1); for (var i = 0; i < n; i++) W.push(mul(T(x0 + (x1 - x0) * (i + 0.5) / n, y, z), RZ(Math.PI / 4))).color(i % 2 ? C.violet : C.bone).box(0.26, 0.26, 0.04, 0, -0.13, 0).pop(); W.detalle(); }
+
 // TAQUILLA (zona común)
 function taquilla(W) {
   W.push(frame(11.5, -60, 0, 0));
@@ -286,6 +304,12 @@ function taquilla(W) {
   for (var i = 0; i < 6; i++) W.push(mul(T(-2.75 + 0.46 + i * 0.92, 3.3, 2.1), RX(0.42))).color(i % 2 ? C.bone : C.violet).box(0.92, 0.18, 2, 0, 0, 0).pop();
   W.color(C.violet).box(5.8, 0.5, 3.8, 0, 3.6, 0);
   W.color(C.bone).box(5, 1.3, 0.3, 0, 4.1, 1.2, uvFor('TAQUILLA', 5, 1.3));
+  banderines(W, -2.75, 2.75, 2.85, 3.0, 12);                                  // flecos del toldo
+  W.color(C.ink).box(3.4, 0.08, 0.05, 0, 2.05, 1.76).box(0.06, 1.4, 0.05, -0.6, 1.4, 1.76).box(0.06, 1.4, 0.05, 0.6, 1.4, 1.76);   // marco de la ventanilla en tres huecos
+  W.color(C.bone).box(0.1, 2.3, 1.2, 2.72, 0, 0.3).color(C.violet).box(0.08, 2.1, 1, 2.75, 0, 0.3).color(C.bone).sph(0.07, 0.07, 0.07, 2.8, 1.05, 0.65, 6);   // puerta lateral
+  W.color(C.gray).box(1.2, 0.6, 0.9, 1.6, 4.1, -1).color(C.ink).box(1, 0.05, 0.7, 1.6, 4.7, -1);   // máquina del aire en el tejado
+  W.color(C.ink).cyl(0.05, 0.05, 2.6, 6, -2.5, 4.1, -1.4).color(C.violet).box(0.05, 0.7, 1.1, -2.5, 5.9, -0.85);   // banderola
+  pizarra(W, -3.7, 2.2, 0.5);
   W.pop();
 }
 
@@ -297,6 +321,25 @@ function info(W) {
   W.color(C.plaza).sph(2.1, 1.4, 2.1, 0, 3.6, 0, 18);
   W.color(C.bone).box(3.2, 1.2, 0.3, 0, 5.3, 0.2, uvFor('INFO', 3.2, 1.2));
   W.color(C.ink).box(0.25, 0.7, 0.25, 0, 4.7, 0.2);
+  W.color(C.ink).box(1.7, 1, 0.3, 0, 1.15, 1.75).color(C.bone).box(2.2, 0.12, 0.6, 0, 1.1, 2.05).box(2.1, 1.1, 0.1, 0, 0, 2.3);   // ventanilla y mostrador
+  // Revistero: tres baldas inclinadas con folletos
+  W.push(mul(T(2.5, 0, 1.3), RY(-0.5))).color(C.ink).box(0.08, 1.5, 0.08, -0.45, 0, 0).box(0.08, 1.5, 0.08, 0.45, 0, 0);
+  for (var i = 0; i < 3; i++) W.push(mul(T(0, 0.45 + i * 0.4, 0.05), RX(-0.35))).color(C.ink).box(0.95, 0.04, 0.3, 0, 0, 0).color([C.bone, C.violet, C.sand][i]).box(0.22, 0.3, 0.03, -0.25, 0.04, 0.02).box(0.22, 0.3, 0.03, 0.05, 0.04, 0.02).box(0.22, 0.3, 0.03, 0.33, 0.04, 0.02).pop();
+  W.pop();
+  // Mapa del recinto en un atril: la misma rueda de colores que el panel del mapa (el color es el sitio)
+  W.push(mul(T(-2.9, 0, 1.4), RY(0.45)));
+  W.color(C.ink).box(0.1, 1.2, 0.1, -0.7, 0, 0).box(0.1, 1.2, 0.1, 0.7, 0, 0);
+  W.push(mul(T(0, 1.1, 0), RX(-0.25))).color(C.bone).box(1.8, 1.8, 0.12, 0, 0, 0);
+  var cuna = [[0, 42, C.pink], [42, 78, C.grass], [78, 162, C.blue], [162, 198, C.grass], [198, 282, C.yellow], [282, 318, C.grass], [318, 360, C.pink]], cero = [0, 0, 0];
+  cuna.forEach(function (q) {
+    for (var g = q[0]; g < q[1]; g += 6) {
+      var a0 = g * D2R, a1 = Math.min(g + 6, q[1]) * D2R, p = function (an, r) { return [Math.sin(an) * r, 0.9 + Math.cos(an) * r, 0.07]; };
+      W.color(q[2]).tri([0, 0.9, 0.07], p(a0, 0.72), p(a1, 0.72), [0, 0, 1], cero, cero, cero);
+    }
+  });
+  W.color(C.plaza).push(mul(T(0, 0.9, 0.07), RX(Math.PI / 2))).cyl(0.3, 0.3, 0.02, 14, 0, 0, 0).pop();
+  W.color(C.ink).push(mul(T(0, 0.9, 0.07), RX(Math.PI / 2))).cyl(0.09, 0.09, 0.04, 8, 0, 0, 0).pop();   // «estás aquí»: la plaza, en el centro
+  W.pop(); W.pop();
   W.pop();
 }
 
@@ -310,9 +353,26 @@ function comida(W) {
     for (var i = 0; i < 5; i++) W.push(mul(T(-2.3 + i * 1, 3.6, 1.9), RX(0.5))).color(i % 2 ? C.bone : C.violet).box(1, 0.15, 1.4, 0, 0, 0).pop();
     [[-2, 1.4], [3.8, 1.4], [-2, -1.4], [3.8, -1.4]].forEach(function (w) { W.push(mul(T(w[0], 0.85, w[1] + (w[1] > 0 ? -0.2 : 0.2)), RX(Math.PI / 2))).color(C.ink).cyl(0.85, 0.85, 0.5, 14, 0, -0.25, 0).pop(); });
     W.color(C.bone).box(4.4, 1.2, 0.3, -0.3, 4.4, 0, uvFor(t[3], 4.4, 1.2));
+    W.color(C.bone).box(4.2, 0.12, 0.5, -0.3, 1.95, 1.75);                    // repisa del mostrador
+    banderines(W, -2.8, 2.2, 3.15, 2.5, 10);
+    for (var i = 0; i < 6; i++) W.color(C.sand, 1).sph(0.1, 0.12, 0.1, -2.6 + i * 0.9, 3.42, 1.62, 6);   // bombillas bajo el toldo (brillan de noche)
+    [-2, -0.6, 0.8].forEach(function (x) { taburete(W, x, 2.15); });
+    pizarra(W, -3.9, 2, 0.4);
+    if (t[3] === 'COMIDA') {   // en el techo de la cabina: un cucurucho de patatas gigante
+      W.color(C.violet).cyl(0.42, 0.7, 1.2, 12, 4.1, 3.1, 0).color(C.bone).cyl(0.72, 0.72, 0.1, 12, 4.1, 4.3, 0);
+      [[-0.3, 0.1, 0.2], [0, -0.2, -0.15], [0.25, 0.15, 0.1], [-0.1, 0.3, -0.2], [0.35, -0.2, 0.25], [-0.35, -0.25, -0.1]].forEach(function (f) { W.push(mul(T(4.1 + f[0], 4.3, f[1]), RZ(f[2]))).color(C.sand).box(0.14, 0.9, 0.14, 0, 0, 0).pop(); });
+    } else {                   // un vaso de zumo gigante con pajita
+      W.color(C.bone).cyl(0.45, 0.62, 1.3, 14, 4.1, 3.1, 0).color(C.violet).cyl(0.56, 0.59, 0.3, 14, 4.1, 3.6, 0).sph(0.64, 0.25, 0.64, 4.1, 4.4, 0, 12);
+      W.push(mul(T(4.1, 4.5, 0), RZ(-0.3))).color(C.ink).cyl(0.07, 0.07, 1.1, 6, 0, 0, 0).pop();
+    }
     W.pop();
   });
-  [[9, 172], [9, 188], [10.5, 180]].forEach(function (t) { W.push(frame(t[0], t[1], 0, 0)).color(C.bone).cyl(1.2, 1.2, 0.2, 14, 0, 1, 0).color(C.ink).box(0.2, 1, 0.2, 0, 0, 0).box(0.15, 4, 0.15, 0, 1.2, 0).color(C.violet).cyl(2.4, 0, 1, 8, 0, 3.6, 0).pop(); });
+  [[9, 172], [9, 188], [10.5, 180]].forEach(function (t) {
+    W.push(frame(t[0], t[1], 0, 0)).color(C.bone).cyl(1.2, 1.2, 0.2, 14, 0, 1, 0).color(C.ink).box(0.2, 1, 0.2, 0, 0, 0).box(0.15, 4, 0.15, 0, 1.2, 0).color(C.violet).cyl(2.4, 0, 1, 8, 0, 3.6, 0);
+    [-1, 1].forEach(function (l) { W.color(C.ink).box(0.08, 0.5, 1.4, l * 1.7, 0, 0).color(C.bone).box(0.45, 0.1, 1.8, l * 1.7, 0.5, 0); });   // dos bancos
+    W.pop();
+  });
+  papelera(W, 10.6, 172.5); papelera(W, 10.6, 187.5);
 }
 
 // CARPA SECRETA: una mini sala de DJ. Se entra andando por la puerta (mira a la plaza).
@@ -443,6 +503,49 @@ function farolas(W) {
   for (var i = 0; i < 6; i++) { var b = 30 + i * 60; ARBOLES.push({ a: 8.6, b: b, r: gm(0.2), tronco: 0.25 }); W.push(frame(8.6, b, 0, 0)).color(C.ink).cyl(0.16, 0.16, 4.2, 6, 0, 0, 0).color(C.yellow, 1).sph(0.5, 0.5, 0.5, 0, 4.5, 0, 10).color(C.ink).cyl(0.6, 0, 0.4, 8, 0, 4.85, 0).pop(); }
 }
 
+// ---- Plaza y césped (fase 4) ----
+// MOBILIARIO: bancos y mesas que el personaje rodea, como los troncos. Va aparte de ARBOLES para no mover
+// dónde caen los árboles, el público sentado ni las pelotas (todos se colocan mirando ARBOLES).
+var MOBILIARIO = [];
+// Banco de plaza: listones hueso sobre patas tinta, con respaldo. Mira a +z.
+function banco(W) {
+  W.detalle(1);
+  [-0.75, 0.75].forEach(function (x) { W.color(C.ink).box(0.08, 0.45, 0.5, x, 0, 0).box(0.08, 0.95, 0.06, x, 0, -0.27); });
+  for (var i = 0; i < 3; i++) W.color(C.bone).box(1.8, 0.06, 0.15, 0, 0.45, -0.17 + i * 0.17);
+  W.color(C.bone).box(1.8, 0.14, 0.05, 0, 0.7, -0.29).box(1.8, 0.14, 0.05, 0, 0.9, -0.29);
+  W.detalle();
+}
+// Mesa de picnic de madera, con sus dos bancos.
+function mesaPicnic(W) {
+  W.detalle(1);
+  W.color(C.brown).box(2, 0.08, 0.9, 0, 0.75, 0);
+  [-1, 1].forEach(function (l) {
+    W.color(C.brown).box(2, 0.06, 0.3, 0, 0.42, l * 0.65);
+    [-0.8, 0.8].forEach(function (x) { W.push(mul(T(x, 0, l * 0.3), RX(l * 0.45))).color(C.ink).box(0.07, 0.85, 0.07, 0, 0, 0).pop(); });
+  });
+  W.detalle();
+}
+function plazaYCesped(W) {
+  // Bancos junto a cada farola, mirando al centro de la plaza, y una papelera al otro lado.
+  for (var i = 0; i < 6; i++) {
+    var b = 30 + i * 60;
+    W.push(frame(8.4, b + 6, 0, 0)); banco(W); W.pop(); MOBILIARIO.push({ a: 8.4, b: b + 6, tronco: 0.9 });
+    papelera(W, 8.6, b - 4);
+  }
+  // Mesas de picnic bajo los toldos del césped, entre el banco violeta y el poste de delante.
+  // Van en ARBOLES (no en MOBILIARIO) para que los grupos sentados en manta no se pongan encima.
+  [-60, 60, 180].forEach(function (b) { W.push(sobre(19, b, 0, 1.55, 0, 0)); mesaPicnic(W); W.pop(); ARBOLES.push({ a: 19 - gm(1.55), b: b, r: gm(1.6), tronco: 1.1 }); });
+  // Banderolas en cada farola: dos lonas verticales colgadas de un brazo, por debajo del farol.
+  // (Se probaron guirnaldas de farola a farola: a 5 m tapaban los rótulos y más bajas cruzaban la cámara, que va a 4,2 m.)
+  W.detalle(1);
+  for (var k = 0; k < 6; k++) {
+    W.push(frame(8.6, 30 + k * 60, 0, 0)).color(C.ink).box(1.5, 0.08, 0.08, 0, 3.75, 0);
+    [-1, 1].forEach(function (l) { W.color(C.violet).box(0.5, 1.3, 0.05, l * 0.5, 2.45, 0).color(C.bone).box(0.5, 0.18, 0.06, l * 0.5, 2.75, 0); });
+    W.pop();
+  }
+  W.detalle();
+}
+
 const WHEEL = frame(30, -60, 0, 0), HUB = 12.5, CABINA = { r: 8.4, z: 3.6, suelo: -2.78 };   // z: las cabinas cuelgan 3,6 m por delante de la rueda (SOLID de la noria: 5 m)
 
 function construyeRecinto() {
@@ -454,9 +557,10 @@ function construyeRecinto() {
   const { rotor, cabinas } = noria(W);
   [taquilla, info, comida].forEach((f) => f(W));
   const carpa = carpaSecreta(W);
-  [faroReal, cesped, farolas].forEach((f) => f(W));
+  MOBILIARIO.length = 0;
+  [faroReal, cesped, farolas, plazaYCesped].forEach((f) => f(W));
   return { world: W, decals, rotor, cabinas, carpa };
 }
 
-Isla.recinto = { rnd, reiniciaAzar, SEC, dB, ZONES, SOLID, ARBOLES, far, secAt, WHEEL, construyeRecinto, HUB, CABINA, CARPA };
+Isla.recinto = { rnd, reiniciaAzar, SEC, dB, ZONES, SOLID, ARBOLES, MOBILIARIO, far, secAt, WHEEL, construyeRecinto, HUB, CABINA, CARPA };
 })();

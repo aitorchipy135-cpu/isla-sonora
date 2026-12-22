@@ -7,7 +7,7 @@
 - Fase 1 cerrada: fluidez medida en un ordenador (144 fps, tope de su pantalla) y en un iPhone 13 (54–55 fps, 3D al 100 %).
 - Fase 3 cerrada (22 de diciembre): ficha de artista y los 36 artistas del cartel, con retrato 3D, texto y canción.
 - Bugs: ✓ árboles en jardinera (la copa quedaba separada del tronco; ahora el tronco entra hasta media copa). Quedan los que vayas viendo.
-- Fase 4 en marcha. Orden acordado: escenarios con artista en directo ✓ → casetas de servicios → plaza y césped. La playa, más adelante.
+- Fase 4 en marcha. Orden acordado: escenarios con artista en directo ✓ → casetas de servicios ✓ → plaza y césped ✓. Falta: probar en Chrome, Safari y Firefox, y revisar accesibilidad y peso. La playa, más adelante.
 - Sin decidir (de la comparación con las pantallas aprobadas): «TOCA E» en móvil en vez de «PULSA E», entradas y mapa en móvil, paneles en móvil, detalles de textos y la pantalla de noche. Y las decisiones pendientes 1, 3 y 4 de abajo.
 - Los pósters se regeneran desde el navegador: el encuadre está en `PORTADA` (`js/mundo/Mundo.js`).
 
@@ -85,6 +85,10 @@ Hecho (22 de diciembre):
 - Escenarios: torres y viga de truss en Faro, focos colgados en los tres (cristal del color de la zona, brilla de noche), batería en tarima, amplis, monitores, teclado y pie de micro, y escalera de servicio.
 - Artista en directo: en cada escenario toca quien toque a la hora del reloj del juego (`RELOJ` en `datos.js`: viernes, 18:10 de tarde y 23:40 de noche). Es la misma figura que su retrato; quien pincha lleva su cabina. Bota al ritmo (quieto con movimiento reducido).
 - Coste medido: de 236 a 245 dibujos por fotograma (3 artistas × sombra, relleno y contorno) y de 1,22 a 1,29 M triángulos (+6 %). Las piezas finas van sin chaflán para no pasarse.
+- Casetas (siempre arena, violeta, hueso y tinta): taquilla con flecos en el toldo, ventanilla en tres huecos, puerta lateral, máquina del aire, banderola y pizarra; info con ventanilla y mostrador, revistero de folletos y un atril con el mapa del recinto (la misma rueda de colores que el panel del mapa, con «estás aquí» en la plaza); camiones de comida con repisa, flecos, bombillas bajo el toldo (brillan de noche), taburetes, pizarra y un cucurucho de patatas y un vaso de zumo gigantes en el techo.
+- Plaza y césped: un banco junto a cada farola mirando al centro, papeleras, banderolas en las farolas y una mesa de picnic bajo cada toldo. Los bancos se rodean (lista `MOBILIARIO`); las mesas van en `ARBOLES` para que los grupos sentados no se pongan encima (el público sentado ha cambiado de sitio).
+- Se probaron guirnaldas de farola a farola y se quitaron: a 5 m tapaban los rótulos y más bajas cruzaban la cámara (va a 4,2 m).
+- Coste total de la fase hasta aquí: 245 dibujos (antes 236) y 1,32 M triángulos (antes 1,22; +8 %). Bancos, papeleras, banderines y pizarras van sin chaflán.
 - Enriquecer los modelos combinando más formas del constructor, conservando el acabado (adelantado en parte: chaflanes, más polígonos y sombras).
 - Probar en Chrome, Safari y Firefox. Revisar accesibilidad y peso.
 
